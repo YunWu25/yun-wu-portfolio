@@ -34,8 +34,9 @@ const viewToPath: Record<ViewState, string> = {
 };
 
 const getViewFromPath = (path: string): ViewState => {
-  const entry = Object.entries(viewToPath).find(([_, p]) => p === path);
-  return entry ? (entry[0] as ViewState) : ViewState.HOME;
+  return (
+    Object.values(ViewState).find((view) => lookup(viewToPath, view) === path) ?? ViewState.HOME
+  );
 };
 
 const AppContent: React.FC = () => {

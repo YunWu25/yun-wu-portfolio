@@ -424,15 +424,10 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
 (function(){
   /* ---------- language ----------
      Every text is written twice: <span class="zh"> and <span class="en">; CSS shows the one
-     matching <html lang>. ?lang=en|zh wins (the site puts it in the iframe URL); otherwise the
-     site's saved choice (same origin, localStorage "language"); otherwise the browser language.
+     matching <html lang>, which the small script in <head> has already set (?lang=en|zh from
+     the site's iframe URL, else the site's saved "language", else the browser language).
      The site sends {type:'writing-lab:lang'} when its EN / 中文 switch is used. */
-  var LANG=pickLang();
-  function pickLang(){
-    var q=(location.search.match(/[?&]lang=(en|zh)\b/)||[])[1]; if(q) return q;
-    try{ var s=localStorage.getItem('language'); if(s==='en'||s==='zh') return s }catch(e){}
-    return /^zh/i.test(navigator.language||'') ? 'zh' : 'en';
-  }
+  var LANG=document.documentElement.lang==='en' ? 'en' : 'zh';
   var STR={
     zh:{pause:'暂停', resume:'继续', done:'时间到 · ', close:'关闭计时器', tip:function(m){return '点一下开始 '+m+' 分钟倒计时'},
         toneOn:'时间到会轻响一声（点一下关掉）', toneOff:'提示音已关（点一下打开）'},

@@ -13,7 +13,6 @@
    override the hidden attribute and show the keypad / options when they should be gone. */
 [hidden]{display:none!important}
 img{max-width:100%}
-body{margin:0}
 :root{
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -32,7 +31,7 @@ body{margin:0}
   --ok:#6ec898; --slow:#6fb3e8; --miss:#ef9053; --vslow:#b996e6; color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--font-body);line-height:1.55;
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);line-height:1.55;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:8px 32px}
 .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}

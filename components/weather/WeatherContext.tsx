@@ -43,18 +43,20 @@ export const WeatherProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
 
   useEffect(() => {
-    const validTypes = Object.values(WeatherType) as string[];
+    const validTypes = Object.values(WeatherType);
+    const byName = new Map<string, WeatherType>(validTypes.map((t) => [t, t]));
 
     window.__setWeather = (type: string, intensity?: number, isDay?: boolean) => {
       const level = intensity ?? 5;
-      if (!validTypes.includes(type)) {
+      const weatherType = byName.get(type);
+      if (!weatherType) {
         console.log(`[weather debug] Invalid type "${type}". Valid: ${validTypes.join(', ')}`);
         return;
       }
       debugOverrideRef.current = true;
       const isDayResolved = isDay ?? true;
-      const emoji = weatherEmoji(type as WeatherType, isDayResolved, isFullMoon(new Date()));
-      setWeather({ type: type as WeatherType, intensity: Math.max(1, Math.min(10, level)), enabled: true, isDay: isDayResolved });
+      const emoji = weatherEmoji(weatherType, isDayResolved, isFullMoon(new Date()));
+      setWeather({ type: weatherType, intensity: Math.max(1, Math.min(10, level)), enabled: true, isDay: isDayResolved });
       console.log(`[weather debug] ${emoji} Set to ${type} @ intensity ${level} (${isDayResolved ? 'day' : 'night'}) (live updates paused)`);
     };
 
