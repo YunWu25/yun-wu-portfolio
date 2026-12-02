@@ -55,7 +55,11 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       };
     });
 
-    return new Response(JSON.stringify(photos), {
+    // Send only photos the page can show (gallery or shop). A photo with neither flag is
+    // hidden, so it shouldn't leave the server at all.
+    const visible = photos.filter((p) => p.showInGallery || p.forSale);
+
+    return new Response(JSON.stringify(visible), {
       headers: {
         'Content-Type': 'application/json',
         'Cache-Control': 'public, max-age=120',

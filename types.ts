@@ -12,14 +12,6 @@ export enum ViewState {
   WRITING_LAB = 'WRITING_LAB',
 }
 
-export interface ProjectTask {
-  id: string;
-  category: 'Design' | 'Development' | 'Content';
-  title: string;
-  status: 'Pending' | 'In Progress' | 'Completed';
-  date: string;
-}
-
 export interface NavItem {
   label: string;
   view: ViewState;

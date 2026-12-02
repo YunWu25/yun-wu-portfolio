@@ -696,11 +696,33 @@ const SYSTEM_PROMPT_ZH = `你是伍芸的AI小助手，在 yunwustudio.com 为�
 // MAIN HANDLER
 // =============================================================================
 
+// Limits on what a visitor can send. The chat widget sends the conversation so far
+// (user + assistant turns, short questions), so normal use never comes near these.
+// Without them, anyone could post a 'system' message to rewrite the instructions,
+// or a huge history to run up Workers AI usage.
+const MAX_MESSAGES = 20;
+const MAX_MESSAGE_CHARS = 4000;
+
+function cleanMessages(raw: unknown): ChatMessage[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: ChatMessage[] = [];
+  for (const m of raw.slice(-MAX_MESSAGES) as unknown[]) {
+    if (typeof m !== 'object' || m === null) continue;
+    const { role, content } = m as { role?: unknown; content?: unknown };
+    if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') continue;
+    out.push({ role, content: content.slice(0, MAX_MESSAGE_CHARS) });
+  }
+  return out.some((m) => m.role === 'user') ? out : null;
+}
+
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   try {
-    const { messages, language, username } = (await context.request.json()) as ChatRequest;
+    const body = (await context.request.json()) as Partial<Record<keyof ChatRequest, unknown>>;
+    const messages = cleanMessages(body.messages);
+    const language: 'en' | 'zh' = body.language === 'zh' ? 'zh' : 'en';
+    const username = typeof body.username === 'string' ? body.username : undefined;
 
-    if (!messages || !Array.isArray(messages)) {
+    if (!messages) {
       return new Response(JSON.stringify({ error: 'Messages array is required' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
@@ -764,7 +786,12 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
               : 'x');
 
       const today = new Date().toISOString().split('T')[0];
-      const ipHash = clientIP.split('.').slice(-2).join('');
+      // Keep only the last two parts of the address (IPv4 by '.', IPv6 by ':'), never the
+      // whole address. Splitting an IPv6 address on '.' used to keep all of it.
+      const ipParts = clientIP.includes(':')
+        ? clientIP.split(':').filter(Boolean)
+        : clientIP.split('.');
+      const ipHash = ipParts.slice(-2).join('');
       const sessionId = `session_${today}_${ipHash}_${deviceHash}`;
 
       const existingData = await context.env.CHAT_LOGS.get(sessionId);
@@ -866,14 +893,11 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       },
     });
   } catch (error) {
+    // Details go to the Cloudflare log only, not to the visitor.
     console.error('Chat API error:', error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return new Response(
-      JSON.stringify({ error: 'Failed to process chat request', details: errorMessage }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
+    return new Response(JSON.stringify({ error: 'Failed to process chat request' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
   }
 };
