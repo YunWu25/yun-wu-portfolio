@@ -4,348 +4,368 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Writing Lab</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap">
 <style>
-/* Layout: single centred reading column; the three plan tiers are stacked cards.
-   Colours and type follow yunwustudio.com (and the /math page): white / #18181a page,
-   Inter light for text, Space Grotesk for numbers, coral #ff6b6b for anything "chosen".
+/* Type and colour follow the rest of yunwustudio.com (About, Eye Care), not a scale of its own:
+     30px light   page title          (Eye Care "Eye Care Training")
+     24px         section titles      (About h3)
+     20px light   card titles         (Eye Care cards)
+     18px light   body text, gray-600 (TYPOGRAPHY.bodySmall: text-lg font-light leading-loose)
+     16px         secondary text
+     14px         labels: uppercase + wide tracking, gray-400 (TYPOGRAPHY.small)
+   Nothing smaller than 14px. Inter only. Cards and callouts copy Eye Care / About:
+   white cards with a gray-100 border and rounded-xl; quote box gray-50 with a coral left rule.
    Shown inside an iframe sized to its content (components/WritingLab.tsx), so the
    timer bar cannot use position:fixed there — see placeBar() in the script. */
 [hidden]{display:none!important}
+/* ---- two languages: each text is written as <span class="zh"> + <span class="en"> ---- */
+html[lang="en"] .zh{display:none!important}
+html:not([lang="en"]) .en{display:none!important}
 img{max-width:100%}
 :root{
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
-  --bg:#ffffff; --surface:#ffffff; --fg:#111827; --text:#4b5563; --muted:#6b7280; --line:#e5e7eb; --sunk:#f3f4f6;
-  --accent:#ff6b6b; --accent-ink:#d94848; --accent-soft:rgba(255,107,107,.09); --on-accent:#ffffff;
-  --ok:#2f7d55; --ok-soft:rgba(47,125,85,.09); --miss:#c2561a; --miss-soft:rgba(194,86,26,.09);
-  --font-display:'Space Grotesk','Helvetica Neue',sans-serif;
-  --font-body:'Inter',"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  --font-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --bg:#ffffff; --card:#ffffff; --soft:#f9fafb;
+  --fg:#111827; --text:#4b5563; --muted:#6b7280; --faint:#9ca3af;
+  --line:#f3f4f6; --line2:#e5e7eb;
+  --coral:#ff6b6b; --coral-soft:rgba(255,107,107,.08); --on-coral:#ffffff;
+  --ok:#2f7d55; --ok-soft:rgba(47,125,85,.08); --miss:#c2561a; --miss-soft:rgba(194,86,26,.08);
+  --font:'Inter',"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#18181a; --surface:#221f21; --fg:#f2f0f1; --text:#a8a3a5; --muted:#a8a3a5; --line:#333033; --sunk:#2a2729;
-  --accent-ink:#ff8a8a; --accent-soft:rgba(255,107,107,.12);
+  --bg:#18181a; --card:#221f21; --soft:#221f21;
+  --fg:#f2f0f1; --text:#a8a3a5; --muted:#a8a3a5; --faint:#a8a3a5;
+  --line:#333033; --line2:#333033; --coral-soft:rgba(255,107,107,.12);
   --ok:#6ec898; --ok-soft:rgba(110,200,152,.12); --miss:#ef9053; --miss-soft:rgba(239,144,83,.12);
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#18181a; --surface:#221f21; --fg:#f2f0f1; --text:#a8a3a5; --muted:#a8a3a5; --line:#333033; --sunk:#2a2729;
-  --accent-ink:#ff8a8a; --accent-soft:rgba(255,107,107,.12);
+  --bg:#18181a; --card:#221f21; --soft:#221f21;
+  --fg:#f2f0f1; --text:#a8a3a5; --muted:#a8a3a5; --faint:#a8a3a5;
+  --line:#333033; --line2:#333033; --coral-soft:rgba(255,107,107,.12);
   --ok:#6ec898; --ok-soft:rgba(110,200,152,.12); --miss:#ef9053; --miss-soft:rgba(239,144,83,.12);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.7;
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:18px;font-weight:300;line-height:1.9;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-block:8px 48px}
-.wrap{max-width:680px;margin:0 auto}
+  padding-block:24px 64px}
+.wrap{max-width:860px;margin:0 auto}
+strong,b{font-weight:500;color:var(--fg)}
+p{margin:0 0 16px}
+a{color:var(--coral);text-decoration:none;font-weight:400}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
 
 /* ---- head ---- */
-h1{font-size:1.875rem;font-weight:300;margin:0;text-align:center;line-height:1.3;text-wrap:balance}
-@media (min-width:768px){h1{font-size:2.25rem}}
-.intro{font-size:1.125rem;font-weight:300;line-height:1.8;color:var(--text);text-align:center;margin:12px 0 0}
-.intro b{font-weight:500;color:var(--accent)}
+h1{font-size:30px;font-weight:300;color:var(--fg);margin:0;text-align:center;line-height:1.3}
+.intro{text-align:center;margin:12px 0 0;color:var(--text)}
+.intro b{color:var(--coral);font-weight:400}
 
 /* ---- sections ---- */
-.eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--accent);
-  margin:56px 0 4px;padding-top:24px;border-top:1px solid var(--line)}
-h2{font-size:1.5rem;font-weight:300;line-height:1.3;margin:0 0 4px;text-wrap:balance}
-h2 + .sub{color:var(--muted);margin:0 0 20px;font-size:.95rem;font-weight:300}
-h3{font-weight:500;font-size:1.02rem;margin:28px 0 8px}
-p{margin:0 0 14px}
-strong{font-weight:600}
-a{color:var(--accent-ink);text-underline-offset:2px}
-a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:var(--faint);line-height:1.5;
+  margin:72px 0 6px}
+h2{font-size:24px;font-weight:400;color:var(--fg);line-height:1.4;margin:0 0 6px}
+h2 + .sub{margin:0 0 24px}
+h3{font-size:20px;font-weight:400;color:var(--fg);line-height:1.4;margin:40px 0 12px}
 
 /* ---- tiers ---- */
-.tiers{display:grid;gap:14px;margin:20px 0}
-.tier{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.tier.rec{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.tier-head{padding:16px 18px;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
-.tier-tag{flex:0 0 100%;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:500;color:var(--muted);margin:0}
-.tier.rec .tier-tag{color:var(--accent)}
-.tier-time{flex:none;font-family:var(--font-display);font-size:1.7rem;font-weight:700;line-height:1.15;margin:0;
-  font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.tier-who{flex:1 1 11rem;min-width:0;font-size:.88rem;color:var(--muted);font-weight:300;margin:0}
-.tier-body{padding:16px 18px 18px;border-top:1px solid var(--line)}
-
-.blk-h{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:500;color:var(--muted);margin:0 0 8px}
-.wk{margin:0 0 16px;padding-left:18px;font-size:.93rem;font-weight:300}
+.tiers{display:grid;gap:20px;margin:24px 0 32px}
+.tier{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:box-shadow .3s,border-color .3s}
+.tier:hover{box-shadow:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.06);border-color:var(--line2)}
+.tier.rec{border-color:var(--coral)}
+.tier-head{padding:24px 28px 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;min-width:0}
+.tier-tag{flex:0 0 100%;font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:var(--faint);margin:0;line-height:1.5}
+.tier.rec .tier-tag{color:var(--coral)}
+.tier-time{flex:none;font-size:30px;font-weight:300;color:var(--fg);line-height:1.3;margin:0;font-variant-numeric:tabular-nums}
+.tier-who{flex:1 1 14rem;min-width:0;margin:0;font-size:16px;color:var(--muted)}
+.tier-body{padding:20px 28px 24px;border-top:1px solid var(--line)}
+.blk-h{font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:var(--faint);margin:0 0 8px;line-height:1.5}
+.slots{display:grid;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.slots li{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:baseline;min-width:0}
+.slots li > b,.slots li > .tbtn{font-family:var(--font);font-size:14px;font-weight:500;color:var(--coral);font-variant-numeric:tabular-nums;line-height:1.5}
+.slots li > .tbtn{background:var(--coral-soft);border:1px solid transparent;border-radius:999px;padding:4px 0;cursor:pointer;text-align:center;
+  transition:background .2s,border-color .2s,color .2s}
+.slots li > .tbtn:hover{border-color:var(--coral)}
+.slots li > .tbtn[aria-pressed="true"]{background:var(--coral);color:var(--on-coral)}
+.wk{margin:0 0 20px;padding-left:20px}
 .wk li{margin-bottom:6px}
-.wk strong{font-weight:500}
-.src{margin:6px 0 0;padding-left:16px;list-style:none}
-.src li{margin-bottom:4px;font-size:.87rem;color:var(--muted);text-indent:-12px;padding-left:12px}
-.src li::before{content:"·";color:var(--accent);font-weight:700;margin-right:7px}
-.src a{white-space:nowrap;font-weight:500}
-.slots{display:grid;gap:9px;margin:0 0 16px;padding:0;list-style:none}
-.slots li{display:grid;grid-template-columns:3.6rem 1fr;gap:10px;font-size:.94rem;font-weight:300;min-width:0}
-.slots li strong{font-weight:500}
-.slots a{font-weight:500;white-space:nowrap}
-.slots li > b,.slots li > .tbtn{font-family:var(--font-display);font-size:.8rem;font-weight:700;color:var(--accent-ink);
-  font-variant-numeric:tabular-nums;padding-top:2px}
-.slots li > .tbtn{background:var(--accent-soft);border:1px solid transparent;border-radius:999px;padding:3px 4px;
-  cursor:pointer;text-align:center;align-self:start;line-height:1.3;transition:border-color .15s,background .15s}
-.slots li > .tbtn:hover{border-color:var(--accent)}
-.slots li > .tbtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-.tier-note{font-size:.88rem;color:var(--muted);font-weight:300;margin:0;padding-top:12px;border-top:1px dashed var(--line)}
-.tier-note strong{color:var(--fg);font-weight:500}
+.src{margin:6px 0 0;padding-left:0;list-style:none}
+.src li{font-size:16px;color:var(--muted);margin-bottom:2px}
+.src li::before{content:"·";color:var(--coral);font-weight:700;margin-right:8px}
+.src a{white-space:nowrap}
+.tier-note{font-size:16px;color:var(--muted);margin:0;padding-top:16px;border-top:1px solid var(--line)}
 
 /* ---- timer bar ---- */
 .tbar{position:fixed;left:0;right:0;bottom:0;z-index:20;
-  background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.08);
-  padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  background:var(--card);border-top:1px solid var(--line2);box-shadow:0 -6px 20px rgba(0,0,0,.08);
+  padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 /* In the site's iframe: placed by script at the bottom of the visible part of the frame. */
-html.framed .tbar{position:absolute;bottom:auto;top:0;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.tbar.done{background:var(--accent-soft);border-top-color:var(--accent)}
-html.framed .tbar.done{background:var(--surface);box-shadow:inset 0 0 0 999px var(--accent-soft),0 -4px 18px rgba(0,0,0,.08)}
-.tbar-in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px;min-width:0}
-.tbar-task{flex:1;min-width:0;font-size:.88rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tbar.done .tbar-task{color:var(--accent-ink);font-weight:500}
-.tbar-time{font-family:var(--font-display);font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
-.tbar.done .tbar-time{color:var(--accent)}
-.tctl{font-family:var(--font-body);font-size:.84rem;font-weight:500;cursor:pointer;flex:none;
-  background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
-.tctl:hover{border-color:var(--accent);color:var(--accent-ink)}
+html.framed .tbar{position:absolute;bottom:auto;top:0;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+.tbar.done{box-shadow:inset 0 0 0 999px var(--coral-soft),0 -6px 20px rgba(0,0,0,.08);border-top-color:var(--coral)}
+.tbar-in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;min-width:0}
+.tbar-task{flex:1;min-width:0;font-size:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+.tbar.done .tbar-task{color:var(--coral);font-weight:400}
+.tbar-time{font-size:24px;font-weight:300;color:var(--fg);font-variant-numeric:tabular-nums;flex:none;line-height:1.3}
+.tbar.done .tbar-time{color:var(--coral)}
+.tctl{font-family:var(--font);font-size:14px;font-weight:400;cursor:pointer;flex:none;line-height:1.5;
+  background:transparent;color:var(--muted);border:1px solid var(--line2);border-radius:8px;padding:5px 12px;transition:color .2s,border-color .2s}
+.tctl:hover{border-color:var(--coral);color:var(--coral)}
 
-/* ---- callout ---- */
-.key{background:var(--sunk);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:16px 18px;margin:22px 0;
-  font-weight:300}
-.key strong{font-weight:500}
+/* ---- callout (About's quote box) ---- */
+.key{background:var(--soft);border-left:4px solid var(--coral);border-radius:0 8px 8px 0;padding:18px 22px;margin:28px 0}
 .key > :last-child{margin-bottom:0}
-.key.warn{border-left-color:var(--miss)}
+.key p{margin-bottom:8px}
 
 /* ---- method + worked examples ---- */
-.method{margin:18px 0 20px;padding:0;list-style:none;counter-reset:m;display:grid;gap:16px}
-.method > li{counter-increment:m;display:grid;grid-template-columns:28px 1fr;gap:12px;min-width:0;font-weight:300}
-.method > li strong{font-weight:500}
+.method{margin:20px 0 28px;padding:0;list-style:none;counter-reset:m;display:grid;gap:22px}
+.method > li{counter-increment:m;display:grid;grid-template-columns:36px 1fr;gap:16px;min-width:0}
 .method > li > *{grid-column:2}
-.method > li::before{content:counter(m);grid-column:1;grid-row:1;font-family:var(--font-display);font-size:.82rem;font-weight:700;
-  color:var(--accent-ink);background:var(--accent-soft);border-radius:50%;width:28px;height:28px;display:grid;place-items:center}
-.method p{margin:0 0 4px}
-.method p:last-child{margin-bottom:0}
-.m-when{font-family:var(--font-display);font-size:.74rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.method > li::before{content:counter(m);grid-column:1;grid-row:1;font-size:16px;font-weight:400;color:var(--coral);
+  background:var(--coral-soft);border-radius:50%;width:36px;height:36px;display:grid;place-items:center}
+.method p{margin:0}
+.m-when{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);line-height:1.5;margin:6px 0 2px!important}
 
-.wcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:12px;margin:14px 0 18px}
-.wcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
-.wcard-word{font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--accent);margin:0 0 10px;overflow-wrap:anywhere}
-.wcard dl{margin:0;display:grid;gap:9px}
-.wcard dt{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;font-weight:500;color:var(--muted);margin-bottom:2px}
-.wcard dd{margin:0;font-size:.89rem;font-weight:300;overflow-wrap:anywhere}
-.wcard dd.fam{font-family:var(--font-mono);font-size:.79rem}
-.wcard em{color:var(--accent-ink);font-style:normal;font-weight:600}
+.wcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:20px;margin:16px 0 24px}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;min-width:0}
+.wcard-word{font-size:20px;font-weight:400;color:var(--coral);margin:0 0 14px;line-height:1.4;overflow-wrap:anywhere}
+.wcard dl{margin:0;display:grid;gap:12px}
+.wcard dt{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);line-height:1.5}
+.wcard dd{margin:0;font-size:16px;line-height:1.7;overflow-wrap:anywhere}
+.wcard dd.fam{font-family:var(--mono);font-size:14px}
+.wcard em{color:var(--coral);font-style:normal;font-weight:500}
 
 /* ---- word grid ---- */
-.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:5px 12px;margin:16px 0 18px;padding:0;list-style:none}
-.words li{font-family:var(--font-mono);font-size:.82rem;color:var(--fg);min-width:0;overflow-wrap:anywhere}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:4px 16px;margin:16px 0 24px;padding:0;list-style:none}
+.words li{font-size:16px;color:var(--fg);min-width:0;overflow-wrap:anywhere;line-height:1.8}
 
 /* ---- links & lists ---- */
-ul.links{margin:12px 0 16px;padding:0;list-style:none;display:grid;gap:12px}
+ul.links{margin:16px 0 20px;padding:0;list-style:none;display:grid;gap:16px}
 ul.links li{display:grid;gap:2px;min-width:0}
-ul.links a{font-weight:500;overflow-wrap:anywhere}
-ul.links span{font-size:.87rem;color:var(--muted);font-weight:300}
-ul.plain{margin:0 0 16px;padding-left:18px;font-weight:300}
-ul.plain li{margin-bottom:7px}
-ul.plain strong{font-weight:500}
-ul.plain em{font-style:normal;font-family:var(--font-mono);font-size:.88em;color:var(--accent-ink)}
+ul.links a{overflow-wrap:anywhere}
+ul.links span{font-size:16px;color:var(--muted);line-height:1.7}
+ul.plain{margin:0 0 20px;padding-left:22px}
+ul.plain li{margin-bottom:4px}
+ul.plain em{font-style:normal;color:var(--coral)}
 
 /* ---- table ---- */
-.tbl-wrap{overflow-x:auto;margin:18px 0}
-table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:29rem;font-weight:300}
-th{text-align:left;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;
-  padding:0 12px 8px 0;border-bottom:1px solid var(--line)}
-td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl-wrap{overflow-x:auto;margin:20px 0 24px}
+table{width:100%;border-collapse:collapse;font-size:16px;min-width:32rem}
+th{text-align:left;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:400;
+  padding:0 16px 10px 0;border-bottom:1px solid var(--line2);line-height:1.5}
+td{padding:14px 16px 14px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.7}
 td:last-child,th:last-child{padding-right:0}
-.cat{font-weight:500;white-space:nowrap}
-.wrong,.right{font-family:var(--font-mono);font-size:.8rem;padding:2px 6px;border-radius:5px}
+.cat{color:var(--fg);font-weight:400;white-space:nowrap}
+.wrong,.right{font-size:16px;padding:2px 8px;border-radius:6px}
 .wrong{color:var(--miss);background:var(--miss-soft);text-decoration:line-through;text-decoration-thickness:1px}
 .right{color:var(--ok);background:var(--ok-soft)}
 
-hr{border:0;border-top:1px solid var(--line);margin:56px 0 0}
-footer{margin-top:16px;font-size:.8rem;color:var(--muted);font-weight:300}
+hr{border:0;border-top:1px solid var(--line2);margin:72px 0 0}
+footer{margin-top:16px;font-size:14px;color:var(--faint)}
+
+@media (max-width:640px){
+  body{font-size:16px;line-height:1.8}
+  h1{font-size:24px}
+  h2{font-size:20px}
+  h3{font-size:18px}
+  .eyebrow{margin-top:56px}
+  .tier-head{padding:20px 20px 16px}
+  .tier-body{padding:16px 20px 20px}
+  .tier-time{font-size:24px}
+  .slots li{grid-template-columns:72px 1fr;gap:12px}
+  .wcard{padding:20px}
+}
 </style>
+<script>
+/* Pick the language before first paint, so the other language never flashes. */
+(function(){var l=(location.search.match(/[?&]lang=(en|zh)\b/)||[])[1];
+if(!l){try{var s=localStorage.getItem('language');if(s==='en'||s==='zh')l=s}catch(e){}}
+if(!l)l=/^zh/i.test(navigator.language||'')?'zh':'en';
+document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
+</script>
 </head>
 <body>
 <div class="wrap">
 
   <h1>Writing Lab</h1>
-  <p class="intro">挑一个强度，照着做。<b>点时间</b>开始倒计时。</p>
+  <p class="intro"><span class="zh">挑一个强度，照着做。<b>点时间</b>开始倒计时。</span><span class="en">Pick a level and follow it. <b>Tap a time</b> to start a countdown.</span></p>
 
-  <p class="eyebrow">每天做的事</p>
-  <h2>三个强度，挑一个</h2>
-  <p class="sub">挑你<strong>最累的那天也做得到</strong>的那个，不是你「应该」做到的那个。</p>
+  <p class="eyebrow"><span class="zh">每天做的事</span><span class="en">Every day</span></p>
+  <h2><span class="zh">三个强度，挑一个</span><span class="en">Three levels — pick one</span></h2>
+  <p class="sub"><span class="zh">挑你<strong>最累的那天也做得到</strong>的那个，不是你「应该」做到的那个。</span><span class="en">Pick the one you <strong>can still do on your most tired day</strong>, not the one you think you "should" do.</span></p>
 
   <div class="tiers">
 
     <div class="tier">
       <div class="tier-head">
         <p class="tier-tag">Push</p>
-        <p class="tier-time">50 分钟</p>
-        <p class="tier-who">寒假、季度之间、想加速的时候</p>
+        <p class="tier-time"><span class="zh">50 分钟</span><span class="en">50 min</span></p>
+        <p class="tier-who"><span class="zh">寒假、季度之间、想加速的时候</span><span class="en">Winter break, between quarters, when you want to speed up</span></p>
       </div>
       <div class="tier-body">
-        <p class="blk-h">每天</p>
+        <p class="blk-h"><span class="zh">每天</span><span class="en">Daily</span></p>
         <ul class="slots">
-          <li><b>20 min</b><span>写 <strong>200 词</strong>。</span></li>
-          <li><b>10 min</b><span>错题本 ＋ 把昨天批改过的那段<strong>重写一遍</strong>，不看修改稿。</span></li>
-          <li><b>10 min</b><span><a href="awl.html">AWL 单词</a>。</span></li>
-          <li><b>10 min</b><span>读英文。</span></li>
+          <li><b>20 min</b><span><span class="zh">写 <strong>200 词</strong>。</span><span class="en">Write <strong>200 words</strong>.</span></span></li>
+          <li><b>10 min</b><span><span class="zh">错题本 ＋ 把昨天批改过的那段<strong>重写一遍</strong>，不看修改稿。</span><span class="en">Mistake log + <strong>rewrite</strong> yesterday's corrected paragraph without looking at the corrections.</span></span></li>
+          <li><b>10 min</b><span><span class="zh"><a href="awl.html">AWL 单词</a>。</span><span class="en"><a href="awl.html">AWL words</a>.</span></span></li>
+          <li><b>10 min</b><span><span class="zh">读英文。</span><span class="en">Read English.</span></span></li>
         </ul>
-        <p class="blk-h">每周</p>
+        <p class="blk-h"><span class="zh">每周</span><span class="en">Weekly</span></p>
         <ul class="wk">
-          <li><strong>周日：</strong>错题本从头读一遍，找出重复出现的那几条。</li>
-          <li><strong>读 40 分钟真实英文，不读教材：</strong>
+          <li><span class="zh"><strong>周日：</strong>错题本从头读一遍，找出重复出现的那几条。</span><span class="en"><strong>Sunday:</strong> read the whole mistake log and find the ones that keep coming back.</span></li>
+          <li><span class="zh"><strong>读 40 分钟真实英文，不读教材：</strong></span><span class="en"><strong>Read 40 minutes of real English, not textbooks:</strong></span>
             <ul class="src">
-              <li><a href="https://news.ycombinator.com/" target="_blank" rel="noopener">Hacker News</a> — 评论区的英文最接近真实工作场景</li>
-              <li><a href="https://www.reddit.com/r/homelab/" target="_blank" rel="noopener">r/homelab</a> — 看别人怎么描述一个技术问题</li>
-              <li><a href="https://tasmota.github.io/docs/" target="_blank" rel="noopener">Tasmota 文档</a> — 短句、祈使句，最好读的一类</li>
-              <li><a href="https://community.home-assistant.io/" target="_blank" rel="noopener">HA 社区</a> — 大量「我遇到了什么问题」的真实叙述</li>
+              <li><a href="https://news.ycombinator.com/" target="_blank" rel="noopener">Hacker News</a> <span class="zh">— 评论区的英文最接近真实工作场景</span><span class="en">— the comments are the closest thing to English at work</span></li>
+              <li><a href="https://www.reddit.com/r/homelab/" target="_blank" rel="noopener">r/homelab</a> <span class="zh">— 看别人怎么描述一个技术问题</span><span class="en">— see how people describe a technical problem</span></li>
+              <li><a href="https://tasmota.github.io/docs/" target="_blank" rel="noopener"><span class="zh">Tasmota 文档</span><span class="en">Tasmota docs</span></a> <span class="zh">— 短句、祈使句，最好读的一类</span><span class="en">— short, imperative sentences; the easiest kind to read</span></li>
+              <li><a href="https://community.home-assistant.io/" target="_blank" rel="noopener"><span class="zh">HA 社区</span><span class="en">HA community</span></a> <span class="zh">— 大量「我遇到了什么问题」的真实叙述</span><span class="en">— lots of real "here's the problem I ran into" stories</span></li>
             </ul>
           </li>
         </ul>
-        <p class="tier-note">「重写昨天改过的」是这一档最值钱的部分。被改过一遍不等于学会了，自己默写出来才算。</p>
+        <p class="tier-note"><span class="zh">「重写昨天改过的」是这一档最值钱的部分。被改过一遍不等于学会了，自己默写出来才算。</span><span class="en">Rewriting yesterday's corrected paragraph is the most valuable part of this level. Being corrected once isn't learning it — writing it again from memory is.</span></p>
       </div>
     </div>
 
     <div class="tier rec">
       <div class="tier-head">
-        <p class="tier-tag">Standard · 推荐</p>
-        <p class="tier-time">30 分钟</p>
-        <p class="tier-who">正常上课的日子。从这档开始。</p>
+        <p class="tier-tag"><span class="zh">Standard · 推荐</span><span class="en">Standard · Recommended</span></p>
+        <p class="tier-time"><span class="zh">30 分钟</span><span class="en">30 min</span></p>
+        <p class="tier-who"><span class="zh">正常上课的日子。从这档开始。</span><span class="en">Normal school days. Start here.</span></p>
       </div>
       <div class="tier-body">
-        <p class="blk-h">每天</p>
+        <p class="blk-h"><span class="zh">每天</span><span class="en">Daily</span></p>
         <ul class="slots">
-          <li><b>15 min</b><span>写 <strong>150 词</strong>。不查词典，不用 AI。</span></li>
-          <li><b>5 min</b><span>读一遍错题本。</span></li>
-          <li><b>10 min</b><span><a href="awl.html">AWL 单词</a>，或读一篇英文（二选一，交替来）。</span></li>
+          <li><b>15 min</b><span><span class="zh">写 <strong>150 词</strong>。不查词典，不用 AI。</span><span class="en">Write <strong>150 words</strong>. No dictionary, no AI.</span></span></li>
+          <li><b>5 min</b><span><span class="zh">读一遍错题本。</span><span class="en">Read through the mistake log.</span></span></li>
+          <li><b>10 min</b><span><span class="zh"><a href="awl.html">AWL 单词</a>，或读一篇英文（二选一，交替来）。</span><span class="en"><a href="awl.html">AWL words</a>, or read one English article (alternate between them).</span></span></li>
         </ul>
-        <p class="blk-h">每周</p>
+        <p class="blk-h"><span class="zh">每周</span><span class="en">Weekly</span></p>
         <ul class="wk">
-          <li><strong>周日：</strong>错题本从头读一遍，找出重复出现的那几条。</li>
-          <li><strong>读 20 分钟真实英文，不读教材：</strong>
+          <li><span class="zh"><strong>周日：</strong>错题本从头读一遍，找出重复出现的那几条。</span><span class="en"><strong>Sunday:</strong> read the whole mistake log and find the ones that keep coming back.</span></li>
+          <li><span class="zh"><strong>读 20 分钟真实英文，不读教材：</strong></span><span class="en"><strong>Read 20 minutes of real English, not textbooks:</strong></span>
             <ul class="src">
-              <li><a href="https://news.ycombinator.com/" target="_blank" rel="noopener">Hacker News</a> — 评论区的英文最接近真实工作场景</li>
-              <li><a href="https://www.reddit.com/r/homelab/" target="_blank" rel="noopener">r/homelab</a> — 看别人怎么描述一个技术问题</li>
-              <li><a href="https://tasmota.github.io/docs/" target="_blank" rel="noopener">Tasmota 文档</a> — 短句、祈使句，最好读的一类</li>
-              <li><a href="https://community.home-assistant.io/" target="_blank" rel="noopener">HA 社区</a> — 大量「我遇到了什么问题」的真实叙述</li>
+              <li><a href="https://news.ycombinator.com/" target="_blank" rel="noopener">Hacker News</a> <span class="zh">— 评论区的英文最接近真实工作场景</span><span class="en">— the comments are the closest thing to English at work</span></li>
+              <li><a href="https://www.reddit.com/r/homelab/" target="_blank" rel="noopener">r/homelab</a> <span class="zh">— 看别人怎么描述一个技术问题</span><span class="en">— see how people describe a technical problem</span></li>
+              <li><a href="https://tasmota.github.io/docs/" target="_blank" rel="noopener"><span class="zh">Tasmota 文档</span><span class="en">Tasmota docs</span></a> <span class="zh">— 短句、祈使句，最好读的一类</span><span class="en">— short, imperative sentences; the easiest kind to read</span></li>
+              <li><a href="https://community.home-assistant.io/" target="_blank" rel="noopener"><span class="zh">HA 社区</span><span class="en">HA community</span></a> <span class="zh">— 大量「我遇到了什么问题」的真实叙述</span><span class="en">— lots of real "here's the problem I ran into" stories</span></li>
             </ul>
           </li>
         </ul>
-        <p class="tier-note">先在这一档做满两周。两周不断线之后，再考虑要不要升到 Push。</p>
+        <p class="tier-note"><span class="zh">先在这一档做满两周。两周不断线之后，再考虑要不要升到 Push。</span><span class="en">Do this level for two full weeks first. Only after two unbroken weeks, think about moving up to Push.</span></p>
       </div>
     </div>
 
     <div class="tier">
       <div class="tier-head">
         <p class="tier-tag">Light</p>
-        <p class="tier-time">15 分钟</p>
-        <p class="tier-who">期末周、作业爆炸、生病的时候</p>
+        <p class="tier-time"><span class="zh">15 分钟</span><span class="en">15 min</span></p>
+        <p class="tier-who"><span class="zh">期末周、作业爆炸、生病的时候</span><span class="en">Finals week, homework overload, or when you're sick</span></p>
       </div>
       <div class="tier-body">
-        <p class="blk-h">每天</p>
+        <p class="blk-h"><span class="zh">每天</span><span class="en">Daily</span></p>
         <ul class="slots">
-          <li><b>10 min</b><span>写 <strong>100 词</strong>。不查词典，不用 AI。</span></li>
-          <li><b>5 min</b><span>读一遍错题本。只读，不改。</span></li>
+          <li><b>10 min</b><span><span class="zh">写 <strong>100 词</strong>。不查词典，不用 AI。</span><span class="en">Write <strong>100 words</strong>. No dictionary, no AI.</span></span></li>
+          <li><b>5 min</b><span><span class="zh">读一遍错题本。只读，不改。</span><span class="en">Read through the mistake log. Just read, don't edit.</span></span></li>
         </ul>
-        <p class="blk-h">每周</p>
+        <p class="blk-h"><span class="zh">每周</span><span class="en">Weekly</span></p>
         <ul class="wk">
-          <li><strong>周日：</strong>错题本从头读一遍。</li>
+          <li><span class="zh"><strong>周日：</strong>错题本从头读一遍。</span><span class="en"><strong>Sunday:</strong> read the whole mistake log.</span></li>
         </ul>
-        <p class="tier-note">这一档唯一的目标是<strong>不断线</strong>。写得烂没关系，次数比质量重要。连续做比做得好有用。</p>
+        <p class="tier-note"><span class="zh">这一档唯一的目标是<strong>不断线</strong>。写得烂没关系，次数比质量重要。连续做比做得好有用。</span><span class="en">The only goal at this level is <strong>not breaking the streak</strong>. Writing badly is fine — showing up matters more than quality.</span></p>
       </div>
     </div>
 
   </div>
 
-  <div class="key warn">
-    <p><strong>所有强度共用的一条规则：写的时候不查词典、不用 AI。</strong></p>
-    <p>遇到不会的词就绕过去 —— 这个「绕」就是考试时你真正需要的能力。写完之后再查、再改、再记进错题本。顺序不能反。</p>
+  <div class="key">
+    <p><span class="zh"><strong>所有强度共用的一条规则：写的时候不查词典、不用 AI。</strong></span><span class="en"><strong>One rule for every level: no dictionary and no AI while you write.</strong></span></p>
+    <p><span class="zh">遇到不会的词就绕过去 —— 这个「绕」就是考试时你真正需要的能力。写完之后再查、再改、再记进错题本。顺序不能反。</span><span class="en">When you don't know a word, write around it — that "writing around" is exactly the skill you need in an exam. Look things up, fix and log mistakes only after you finish. Never the other way round.</span></p>
   </div>
 
-  <h3>写什么（想不出来就从这里挑）</h3>
+  <h3><span class="zh">写什么（想不出来就从这里挑）</span><span class="en">What to write (pick one if you're stuck)</span></h3>
   <ul class="plain">
-    <li>今天解决了一个什么问题？怎么解决的？</li>
-    <li>给一个外行解释一件你懂的事（Home Assistant、eBay 发货流程、刷 Tasmota）</li>
-    <li>这周课上最难懂的一点是什么？为什么难？</li>
-    <li>一个你后悔的决定，现在你会怎么做？</li>
-    <li>描述你桌上的一样东西 —— 不准用 <em>good</em>、<em>nice</em>、<em>very</em></li>
+    <li><span class="zh">今天解决了一个什么问题？怎么解决的？</span><span class="en">What problem did you solve today? How?</span></li>
+    <li><span class="zh">给一个外行解释一件你懂的事（Home Assistant、eBay 发货流程、刷 Tasmota）</span><span class="en">Explain something you know to a beginner (Home Assistant, shipping on eBay, flashing Tasmota)</span></li>
+    <li><span class="zh">这周课上最难懂的一点是什么？为什么难？</span><span class="en">What was the hardest thing in class this week? Why was it hard?</span></li>
+    <li><span class="zh">一个你后悔的决定，现在你会怎么做？</span><span class="en">A decision you regret — what would you do now?</span></li>
+    <li><span class="zh">描述你桌上的一样东西 —— 不准用 <em>good</em>、<em>nice</em>、<em>very</em></span><span class="en">Describe something on your desk — without using <em>good</em>, <em>nice</em> or <em>very</em></span></li>
   </ul>
 
-  <p class="eyebrow">优先级最高 · 现在最大的失分点</p>
-  <h2>你的错题本</h2>
-  <p class="sub">三栏：我写的 → 正确的 → 为什么。每次批改后加几行，周日全读一遍。</p>
+  <p class="eyebrow"><span class="zh">优先级最高 · 现在最大的失分点</span><span class="en">Top priority · where you lose the most points</span></p>
+  <h2><span class="zh">你的错题本</span><span class="en">Your mistake log</span></h2>
+  <p class="sub"><span class="zh">三栏：我写的 → 正确的 → 为什么。每次批改后加几行，周日全读一遍。</span><span class="en">Three columns: what I wrote → what's correct → why. Add a few lines after every correction; read it all on Sunday.</span></p>
 
   <div class="tbl-wrap">
     <table>
-      <thead><tr><th>类别</th><th>你写的</th><th>应该是</th></tr></thead>
+      <thead><tr><th><span class="zh">类别</span><span class="en">Type</span></th><th><span class="zh">你写的</span><span class="en">You wrote</span></th><th><span class="zh">应该是</span><span class="en">Should be</span></th></tr></thead>
       <tbody>
-        <tr><td class="cat">时态</td><td><span class="wrong">Before I study&nbsp;…</span></td><td><span class="right">Before I studied&nbsp;…</span></td></tr>
-        <tr><td class="cat">时态</td><td><span class="wrong">I have no idea</span>（讲过去）</td><td><span class="right">I had no idea</span></td></tr>
-        <tr><td class="cat">单复数</td><td><span class="wrong">no ideas</span> / <span class="wrong">the truths</span></td><td><span class="right">no idea</span> / <span class="right">the truth</span></td></tr>
-        <tr><td class="cat">状态动词</td><td><span class="wrong">I'm feeling I still have&nbsp;…</span></td><td><span class="right">I feel I still have&nbsp;…</span></td></tr>
-        <tr><td class="cat">逗号粘连</td><td><span class="wrong">…my knowledge, I understand…</span></td><td>断成两句，或加 <span class="right">and</span> / <span class="right">which</span></td></tr>
-        <tr><td class="cat">介词</td><td><span class="wrong">In the end of the quarter</span></td><td><span class="right">At the end of the quarter</span></td></tr>
-        <tr><td class="cat">缺主语</td><td><span class="wrong">many things need to learn</span></td><td><span class="right">many things I need to learn</span></td></tr>
+        <tr><td class="cat"><span class="zh">时态</span><span class="en">Tense</span></td><td><span class="wrong">Before I study&nbsp;…</span></td><td><span class="right">Before I studied&nbsp;…</span></td></tr>
+        <tr><td class="cat"><span class="zh">时态</span><span class="en">Tense</span></td><td><span class="wrong">I have no idea</span> <span class="zh">（讲过去）</span><span class="en">(about the past)</span></td><td><span class="right">I had no idea</span></td></tr>
+        <tr><td class="cat"><span class="zh">单复数</span><span class="en">Singular / plural</span></td><td><span class="wrong">no ideas</span> / <span class="wrong">the truths</span></td><td><span class="right">no idea</span> / <span class="right">the truth</span></td></tr>
+        <tr><td class="cat"><span class="zh">状态动词</span><span class="en">Stative verbs</span></td><td><span class="wrong">I'm feeling I still have&nbsp;…</span></td><td><span class="right">I feel I still have&nbsp;…</span></td></tr>
+        <tr><td class="cat"><span class="zh">逗号粘连</span><span class="en">Comma splice</span></td><td><span class="wrong">…my knowledge, I understand…</span></td><td><span class="zh">断成两句，或加</span><span class="en">Split into two sentences, or add</span> <span class="right">and</span> / <span class="right">which</span></td></tr>
+        <tr><td class="cat"><span class="zh">介词</span><span class="en">Prepositions</span></td><td><span class="wrong">In the end of the quarter</span></td><td><span class="right">At the end of the quarter</span></td></tr>
+        <tr><td class="cat"><span class="zh">缺主语</span><span class="en">Missing subject</span></td><td><span class="wrong">many things need to learn</span></td><td><span class="right">many things I need to learn</span></td></tr>
       </tbody>
     </table>
   </div>
 
-  <p>这七条是你现在最大的失分点，不是词汇量。练到不用想就对，写作会有一次明显的跳跃。</p>
+  <p><span class="zh">这七条是你现在最大的失分点，不是词汇量。练到不用想就对，写作会有一次明显的跳跃。</span><span class="en">These seven cost you more points right now than vocabulary does. Drill them until you get them right without thinking, and your writing will take a clear jump.</span></p>
 
-  <p class="eyebrow">第二优先 · 一周 5 个慢慢推</p>
-  <h2>单词：先拿下这 60 个</h2>
-  <p class="sub">学术词表 Sublist 1 —— 570 词表里最高频的一组，单独覆盖学术文章的 3.6%。</p>
+  <p class="eyebrow"><span class="zh">第二优先 · 一周 5 个慢慢推</span><span class="en">Second priority · 5 a week, slowly</span></p>
+  <h2><span class="zh">单词：先拿下这 60 个</span><span class="en">Vocabulary: master these 60 first</span></h2>
+  <p class="sub"><span class="zh">学术词表 Sublist 1 —— 570 词表里最高频的一组，单独覆盖学术文章的 3.6%。</span><span class="en">Academic Word List, Sublist 1 — the most frequent group of the 570 words; on its own it covers 3.6% of academic text.</span></p>
 
   <div class="key">
-    <p><strong>练习页在这里 → <a href="awl.html">AWL Sublist 1</a></strong></p>
-    <p>60 个词每个带词族和搭配，可以标「在练 / 拿下」、写自己的句子，进度自动保存。</p>
+    <p><span class="zh"><strong>练习页在这里 → <a href="awl.html">AWL Sublist 1</a></strong></span><span class="en"><strong>Practice page → <a href="awl.html">AWL Sublist 1</a></strong></span></p>
+    <p><span class="zh">60 个词每个带词族和搭配，可以标「在练 / 拿下」、写自己的句子，进度自动保存。</span><span class="en">All 60 words with word families and collocations. Mark each one "Practicing" or "Mastered" and write your own sentences; progress saves automatically.</span></p>
   </div>
 
-  <h3>怎么学：一周 5 个，12 周走完</h3>
-  <p>60 ÷ 5 = 12 周，差不多一个季度。不单独背 —— 塞进你本来就在写的那 150 词里。</p>
+  <h3><span class="zh">怎么学：一周 5 个，12 周走完</span><span class="en">How: 5 a week, done in 12 weeks</span></h3>
+  <p><span class="zh">60 ÷ 5 = 12 周，差不多一个季度。不单独背 —— 塞进你本来就在写的那 150 词里。</span><span class="en">60 ÷ 5 = 12 weeks, about one quarter. Don't memorize them on their own — work them into the 150 words you're already writing.</span></p>
 
   <ol class="method">
     <li>
-      <p class="m-when">周一 · 10 分钟</p>
-      <p>从下面清单挑 <strong>5 个词</strong>。每个词做三件事：写出词族、找两个搭配、用它造一句<strong>关于你自己的话</strong>。</p>
+      <p class="m-when"><span class="zh">周一 · 10 分钟</span><span class="en">Monday · 10 min</span></p>
+      <p><span class="zh">从下面清单挑 <strong>5 个词</strong>。每个词做三件事：写出词族、找两个搭配、用它造一句<strong>关于你自己的话</strong>。</span><span class="en">Pick <strong>5 words</strong> from the list below. For each: write out the word family, find two collocations, and write one sentence <strong>about yourself</strong>.</span></p>
     </li>
     <li>
-      <p class="m-when">周二 — 周六</p>
-      <p>这 5 个词<strong>必须出现在每天的写作练习里</strong>。不管当天题目是什么，硬塞进去。塞得别扭也要塞 —— 别扭的地方就是你还没真会的地方。</p>
+      <p class="m-when"><span class="zh">周二 — 周六</span><span class="en">Tuesday – Saturday</span></p>
+      <p><span class="zh">这 5 个词<strong>必须出现在每天的写作练习里</strong>。不管当天题目是什么，硬塞进去。塞得别扭也要塞 —— 别扭的地方就是你还没真会的地方。</span><span class="en">These 5 words <strong>must appear in every day's writing</strong>, whatever the topic. Force them in even if it feels awkward — the awkward spots are exactly what you haven't really learned yet.</span></p>
     </li>
     <li>
-      <p class="m-when">周日 · 5 分钟</p>
-      <p>不看笔记，每个词造一句。写得出来就是拿下了；写不出来的滚到下周，和新词凑满 5 个。</p>
+      <p class="m-when"><span class="zh">周日 · 5 分钟</span><span class="en">Sunday · 5 min</span></p>
+      <p><span class="zh">不看笔记，每个词造一句。写得出来就是拿下了；写不出来的滚到下周，和新词凑满 5 个。</span><span class="en">Without notes, write one sentence per word. If you can, it's mastered; if not, it rolls over to next week and joins the new words to make 5.</span></p>
     </li>
   </ol>
 
-  <p>第 1 步长这样：</p>
+  <p><span class="zh">第 1 步长这样：</span><span class="en">Step 1 looks like this:</span></p>
 
   <div class="wcards">
     <div class="wcard">
       <p class="wcard-word">significant</p>
       <dl>
-        <dt>词族</dt><dd class="fam">significance · significantly · insignificant</dd>
-        <dt>搭配</dt><dd>a significant difference · significantly higher · a significant impact on</dd>
-        <dt>你的句子</dt><dd>There is a <em>significant</em> difference between flashing a plug over WiFi and by wire.</dd>
+        <dt><span class="zh">词族</span><span class="en">Word family</span></dt><dd class="fam">significance · significantly · insignificant</dd>
+        <dt><span class="zh">搭配</span><span class="en">Collocations</span></dt><dd>a significant difference · significantly higher · a significant impact on</dd>
+        <dt><span class="zh">你的句子</span><span class="en">Your sentence</span></dt><dd>There is a <em>significant</em> difference between flashing a plug over WiFi and by wire.</dd>
       </dl>
     </div>
     <div class="wcard">
       <p class="wcard-word">require</p>
       <dl>
-        <dt>词族</dt><dd class="fam">requirement · required · requisite</dd>
-        <dt>搭配</dt><dd>meet the requirements · required for · a key requirement</dd>
-        <dt>你的句子</dt><dd>Cloudcutter <em>requires</em> a WiFi adapter that supports AP mode.</dd>
+        <dt><span class="zh">词族</span><span class="en">Word family</span></dt><dd class="fam">requirement · required · requisite</dd>
+        <dt><span class="zh">搭配</span><span class="en">Collocations</span></dt><dd>meet the requirements · required for · a key requirement</dd>
+        <dt><span class="zh">你的句子</span><span class="en">Your sentence</span></dt><dd>Cloudcutter <em>requires</em> a WiFi adapter that supports AP mode.</dd>
       </dl>
     </div>
   </div>
 
-  <p>搭配（collocation）那一栏最容易被跳过，但学术英语有一半是固定搭配 —— 母语者说 <strong>conduct research</strong>，不说 <em>do research</em>。记搭配比单记一个词管用得多。</p>
+  <p><span class="zh">搭配（collocation）那一栏最容易被跳过，但学术英语有一半是固定搭配 —— 母语者说 <strong>conduct research</strong>，不说 <em>do research</em>。记搭配比单记一个词管用得多。</span><span class="en">The collocation column is the easiest one to skip, but half of academic English is fixed word partners — native writers say <strong>conduct research</strong>, not <em>do research</em>. Learning collocations pays off far more than learning single words.</span></p>
 
-  <h3>60 个词</h3>
+  <h3><span class="zh">60 个词</span><span class="en">The 60 words</span></h3>
 
   <ul class="words">
     <li>analyse</li><li>approach</li><li>area</li><li>assess</li><li>assume</li><li>authority</li>
@@ -360,31 +380,31 @@ footer{margin-top:16px;font-size:.8rem;color:var(--muted);font-weight:300}
     <li>similar</li><li>source</li><li>specific</li><li>structure</li><li>theory</li><li>vary</li>
   </ul>
 
-  <h3>工具和出处</h3>
+  <h3><span class="zh">工具和出处</span><span class="en">Tools and sources</span></h3>
   <ul class="links">
-    <li><a href="https://learninglab.rmit.edu.au/writing-fundamentals/academic-word-list-tool/index.html" target="_blank" rel="noopener">RMIT Learning Lab —— AWL 练习工具</a><span>按子表分组，带游戏和小测。从 List 1 &amp; 2 开始，做完再往后。</span></li>
-    <li><a href="https://courses.edx.org/asset-v1:UQx%2BIELTSx%2B3T2015%2Btype%40asset%2Bblock/Academic_Word_List.pdf" target="_blank" rel="noopener">完整 570 词 PDF（昆士兰大学）</a><span>字母顺序排列，每个词后面标着它属于第几个子表。打印出来当查表用。</span></li>
-    <li><a href="https://www.wgtn.ac.nz/lals/resources/academicwordlist/information/thesublists" target="_blank" rel="noopener">AWL 官方说明（惠灵顿维多利亚大学）</a><span>词表的出处，说明每个子表的覆盖率。不列词，只讲原理。</span></li>
+    <li><a href="https://learninglab.rmit.edu.au/writing-fundamentals/academic-word-list-tool/index.html" target="_blank" rel="noopener"><span class="zh">RMIT Learning Lab —— AWL 练习工具</span><span class="en">RMIT Learning Lab — AWL practice tool</span></a><span><span class="zh">按子表分组，带游戏和小测。从 List 1 &amp; 2 开始，做完再往后。</span><span class="en">Grouped by sublist, with games and quizzes. Start with Lists 1 &amp; 2, then move on.</span></span></li>
+    <li><a href="https://courses.edx.org/asset-v1:UQx%2BIELTSx%2B3T2015%2Btype%40asset%2Bblock/Academic_Word_List.pdf" target="_blank" rel="noopener"><span class="zh">完整 570 词 PDF（昆士兰大学）</span><span class="en">Full 570-word PDF (University of Queensland)</span></a><span><span class="zh">字母顺序排列，每个词后面标着它属于第几个子表。打印出来当查表用。</span><span class="en">Alphabetical, with each word's sublist number. Print it as a lookup sheet.</span></span></li>
+    <li><a href="https://www.wgtn.ac.nz/lals/resources/academicwordlist/information/thesublists" target="_blank" rel="noopener"><span class="zh">AWL 官方说明（惠灵顿维多利亚大学）</span><span class="en">About the AWL (Victoria University of Wellington)</span></a><span><span class="zh">词表的出处，说明每个子表的覆盖率。不列词，只讲原理。</span><span class="en">Where the list comes from and how much each sublist covers. Explains the idea; doesn't list the words.</span></span></li>
   </ul>
 
-  <p class="eyebrow">每月检查一次</p>
-  <h2>怎么知道自己在进步</h2>
-  <p class="sub">日常感觉不到，所以要留证据。两个指标就够。</p>
+  <p class="eyebrow"><span class="zh">每月检查一次</span><span class="en">Check once a month</span></p>
+  <h2><span class="zh">怎么知道自己在进步</span><span class="en">How to know you're improving</span></h2>
+  <p class="sub"><span class="zh">日常感觉不到，所以要留证据。两个指标就够。</span><span class="en">You won't feel it day to day, so keep evidence. Two measures are enough.</span></p>
 
   <ul class="plain">
-    <li><strong>每月一篇存档 —— 题目必须是同一个。</strong>每月找一天写 300 词，存起来不改。题目每次都换就没法比 —— 从上面「写什么」里挑一个，之后每个月都写它。</li>
-    <li><strong>数错题本里的重复条目。</strong>老错误重复出现的次数变少 ＝ 在进步。</li>
+    <li><span class="zh"><strong>每月一篇存档 —— 题目必须是同一个。</strong>每月找一天写 300 词，存起来不改。题目每次都换就没法比 —— 从上面「写什么」里挑一个，之后每个月都写它。</span><span class="en"><strong>One saved piece a month — always the same topic.</strong> Once a month, write 300 words and save them unedited. If the topic changes you can't compare — pick one from "What to write" above and write it every month.</span></li>
+    <li><span class="zh"><strong>数错题本里的重复条目。</strong>老错误重复出现的次数变少 ＝ 在进步。</span><span class="en"><strong>Count repeats in the mistake log.</strong> Old mistakes showing up less often = progress.</span></li>
   </ul>
 
   <div class="key">
-    <p><strong>建议固定用这个题目：</strong></p>
-    <p>「给一个完全不懂的人解释我现在在学什么，以及为什么。」</p>
-    <p>这个题目你一年后还答得上，内容会随你变，但难度不变 —— 所以两篇放在一起，差别全是英语水平的差别，不是题目难易的差别。</p>
+    <p><span class="zh"><strong>建议固定用这个题目：</strong></span><span class="en"><strong>Suggested fixed topic:</strong></span></p>
+    <p><span class="zh">「给一个完全不懂的人解释我现在在学什么，以及为什么。」</span><span class="en">"Explain to someone with no background what I'm studying now, and why."</span></p>
+    <p><span class="zh">这个题目你一年后还答得上，内容会随你变，但难度不变 —— 所以两篇放在一起，差别全是英语水平的差别，不是题目难易的差别。</span><span class="en">You can still answer this a year from now. The content changes with you but the difficulty doesn't — so when you put two pieces side by side, every difference is your English, not the topic.</span></p>
   </div>
 
   <hr>
   <footer>
-    词表来源：Coxhead (2000), <em>A New Academic Word List</em>，惠灵顿维多利亚大学。
+    <span class="zh">词表来源：Coxhead (2000), <em>A New Academic Word List</em>，惠灵顿维多利亚大学。</span><span class="en">Word list: Coxhead (2000), <em>A New Academic Word List</em>, Victoria University of Wellington.</span>
   </footer>
 
 </div>
@@ -393,19 +413,36 @@ footer{margin-top:16px;font-size:.8rem;color:var(--muted);font-weight:300}
   <div class="tbar-in">
     <span class="tbar-task" id="ttask"></span>
     <span class="tbar-time" id="ttime">00:00</span>
-    <button class="tctl" id="tpause" type="button">暂停</button>
-    <button class="tctl" id="tstop" type="button" aria-label="关闭计时器">✕</button>
+    <button class="tctl" id="tpause" type="button"></button>
+    <button class="tctl" id="tstop" type="button">✕</button>
   </div>
 </div>
 
 <script>
 (function(){
+  /* ---------- language ----------
+     Every text is written twice: <span class="zh"> and <span class="en">; CSS shows the one
+     matching <html lang>. ?lang=en|zh wins (the site puts it in the iframe URL); otherwise the
+     site's saved choice (same origin, localStorage "language"); otherwise the browser language.
+     The site sends {type:'writing-lab:lang'} when its EN / 中文 switch is used. */
+  var LANG=pickLang();
+  function pickLang(){
+    var q=(location.search.match(/[?&]lang=(en|zh)\b/)||[])[1]; if(q) return q;
+    try{ var s=localStorage.getItem('language'); if(s==='en'||s==='zh') return s }catch(e){}
+    return /^zh/i.test(navigator.language||'') ? 'zh' : 'en';
+  }
+  var STR={
+    zh:{pause:'暂停', resume:'继续', done:'时间到 · ', close:'关闭计时器', tip:function(m){return '点一下开始 '+m+' 分钟倒计时'}},
+    en:{pause:'Pause', resume:'Resume', done:"Time's up · ", close:'Close timer', tip:function(m){return 'Tap to start a '+m+'-minute countdown'}}
+  };
+  function s(k){ return STR[LANG][k] }
+
   var bar=document.getElementById('tbar'),
       taskEl=document.getElementById('ttask'),
       timeEl=document.getElementById('ttime'),
       pauseBtn=document.getElementById('tpause'),
       stopBtn=document.getElementById('tstop');
-  var left=0, iv=null, paused=false, active=null, label='';
+  var left=0, iv=null, paused=false, active=null, finished=false, btns=[];
 
   /* ---------- inside the site's iframe ----------
      The frame is as tall as this page, so position:fixed would put the bar at the very
@@ -432,7 +469,7 @@ footer{margin-top:16px;font-size:.8rem;color:var(--muted);font-weight:300}
     });
   }
 
-  /* 把每个时间格子换成可点的按钮 */
+  /* 把每个时间格子换成可点的按钮 · turn each time label into a timer button */
   document.querySelectorAll('.slots li > b').forEach(function(b){
     var mins=parseInt(b.textContent,10);
     if(!mins) return;
@@ -441,31 +478,39 @@ footer{margin-top:16px;font-size:.8rem;color:var(--muted);font-weight:300}
     btn.className='tbtn';
     btn.textContent=b.textContent.trim();
     btn.setAttribute('aria-pressed','false');
-    btn.title='点一下开始 '+mins+' 分钟倒计时';
-    var li=b.parentNode, span=li.querySelector('span');
-    var name=(span?span.textContent:'').replace(/\s+/g,' ').trim();
-    if(name.length>34) name=name.slice(0,34)+'…';
+    btn._mins=mins;
+    btn._task=b.parentNode.querySelector('span');
     btn.addEventListener('click',function(){
       if(btn.getAttribute('aria-pressed')==='true'){ stop(); return }
-      start(mins,name,btn);
+      start(btn);
     });
     b.replaceWith(btn);
+    btns.push(btn);
   });
 
-  function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+  /* The task name in the current language (the span holds both versions). */
+  function taskName(btn){
+    var el=btn._task && (btn._task.querySelector('.'+LANG) || btn._task);
+    var name=(el?el.textContent:'').replace(/\s+/g,' ').trim();
+    return name.length>34 ? name.slice(0,34)+'…' : name;
+  }
+  function fmt(x){var m=Math.floor(x/60),r=x%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
   function render(){ timeEl.textContent=fmt(left) }
+  function labels(){
+    btns.forEach(function(b){ b.title=s('tip')(b._mins) });
+    pauseBtn.textContent=paused ? s('resume') : s('pause');
+    stopBtn.setAttribute('aria-label',s('close'));
+    if(active||finished) taskEl.textContent=(finished?s('done'):'')+taskName(active||finished);
+  }
 
-  function start(mins,name,btn){
+  function start(btn){
     stop(true);
-    active=btn; btn.setAttribute('aria-pressed','true');
-    left=mins*60; paused=false; label=name;
-    taskEl.textContent=name;
+    active=btn; finished=false; btn.setAttribute('aria-pressed','true');
+    left=btn._mins*60; paused=false;
     bar.classList.remove('done');
-    pauseBtn.textContent='暂停';
     pauseBtn.hidden=false;
     bar.hidden=false;
-    render();
-    placeBar();
+    labels(); render(); placeBar();
     iv=setInterval(tick,1000);
   }
   function tick(){
@@ -477,14 +522,14 @@ footer{margin-top:16px;font-size:.8rem;color:var(--muted);font-weight:300}
   function finish(){
     clearInterval(iv); iv=null;
     bar.classList.add('done');
-    taskEl.textContent='时间到 · '+label;
+    finished=active;
     pauseBtn.hidden=true;
     if(active){ active.setAttribute('aria-pressed','false'); active=null }
-    placeBar();
+    labels(); placeBar();
     beep();
   }
   function stop(keepOpen){
-    clearInterval(iv); iv=null; paused=false;
+    clearInterval(iv); iv=null; paused=false; finished=false;
     if(active){ active.setAttribute('aria-pressed','false'); active=null }
     bar.classList.remove('done');
     if(!keepOpen) bar.hidden=true;
@@ -506,11 +551,22 @@ footer{margin-top:16px;font-size:.8rem;color:var(--muted);font-weight:300}
     }catch(e){}
   }
 
-  pauseBtn.addEventListener('click',function(){
-    paused=!paused;
-    pauseBtn.textContent = paused ? '继续' : '暂停';
-  });
+  pauseBtn.addEventListener('click',function(){ paused=!paused; labels() });
   stopBtn.addEventListener('click',function(){ stop(false) });
+
+  /* ---------- switching language without losing a running timer ---------- */
+  function setLang(l){
+    if(l!=='en'&&l!=='zh') return;
+    LANG=l;
+    document.documentElement.lang = l==='zh' ? 'zh-CN' : 'en';
+    labels(); placeBar();
+  }
+  window.addEventListener('message',function(e){
+    if(e.origin!==location.origin || !e.data || e.data.type!=='writing-lab:lang') return;
+    setLang(e.data.lang);
+  });
+  window.addEventListener('storage',function(e){ if(e.key==='language') setLang(e.newValue) });
+  setLang(LANG);
 })();
 </script>
 </body>
