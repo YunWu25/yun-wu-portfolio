@@ -85,8 +85,8 @@ const MainContent: React.FC<MainContentProps> = ({
     { label: language === 'en' ? 'Design' : '设计', view: ViewState.DESIGN },
     { label: language === 'en' ? 'Video' : '影片', view: ViewState.VIDEO },
     { label: language === 'en' ? 'Gallery' : '画廊', view: ViewState.PHOTOGRAPHY },
-    { label: language === 'en' ? 'Writing Lab' : '写作练习', view: ViewState.WRITING_LAB },
     { label: language === 'en' ? 'Math' : '数学', view: ViewState.MATH },
+    { label: language === 'en' ? 'Writing Lab' : '写作练习', view: ViewState.WRITING_LAB },
     { label: language === 'en' ? 'Eye Care' : '护眼训练', view: ViewState.EYE_CARE },
     { label: language === 'en' ? "Let's Game" : '游戏时间', view: ViewState.GAME },
   ];
@@ -175,16 +175,30 @@ const MainContent: React.FC<MainContentProps> = ({
         return language === 'en' ? 'Design' : '设计';
       case ViewState.TIME:
         return language === 'en' ? 'Time' : '时光';
-      /*
-      case ViewState.GAME:
-        return language === 'en' ? 'Game' : '游戏';
+      case ViewState.MATH:
+        return language === 'en' ? 'Math' : '数学';
+      case ViewState.WRITING_LAB:
+        return language === 'en' ? 'Writing Lab' : '写作练习';
       case ViewState.EYE_CARE:
-        return language === 'en' ? 'Eye Care' : '护眼';
-      */
+        return language === 'en' ? 'Eye Care' : '护眼训练';
+      case ViewState.GAME:
+        return language === 'en' ? "Let's Game" : '游戏时间';
       default:
         return language === 'en' ? 'Yun Wu' : '伍芸';
     }
   };
+
+  // The centre title sits between the ☰ button and the language switch on phones (~200px),
+  // and in the middle third of the header from md up. Long titles ("Writing Lab", "护眼训练")
+  // get a smaller size below lg so they don't run under those. Width estimate in em:
+  // a CJK character is ~1em, a Latin letter in Playfair ~0.47em.
+  const centerTitle = getCenterTitle();
+  const titleEm = Array.from(centerTitle).reduce(
+    (w, ch) => w + (/[\u3000-\u9fff]/.test(ch) ? 1 : 0.47),
+    0
+  );
+  const centerTitleSize =
+    titleEm > 3.4 ? 'text-[40px] md:text-5xl lg:text-8xl' : 'text-6xl md:text-8xl';
 
   return (
     <div id="container-card" className="w-screen h-screen bg-white dark:bg-dark-bg">
@@ -359,9 +373,9 @@ const MainContent: React.FC<MainContentProps> = ({
             >
               <h1
                 data-wobble-target
-                className={`font-serif text-6xl md:text-8xl ${COLORS.coral} tracking-tight leading-none group-hover:opacity-90 transition-opacity whitespace-nowrap`}
+                className={`font-serif ${centerTitleSize} ${COLORS.coral} tracking-tight leading-none group-hover:opacity-90 transition-opacity whitespace-nowrap`}
               >
-                {getCenterTitle()}
+                {centerTitle}
               </h1>
               <div className="w-32 md:w-64 mt-4 mx-auto opacity-90">
                 <span data-wobble-target className="inline-block">
