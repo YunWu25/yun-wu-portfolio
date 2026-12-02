@@ -361,7 +361,21 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
 
   /* ---------- question banks ---------- */
   var MF=[3,4,6,7,8,9,11,12];
-  function mulBank(){var o=[];MF.forEach(function(a){MF.forEach(function(b){o.push({t:a+' × '+b,ans:a*b})})});return o}
+  /* 11 × a single digit (11 × 7 = 77) is a free answer, so 11 only meets 11 and 12 here;
+     its other partners are 13–18, where the "spread the digits, add the middle" trick is the skill. */
+  var H_11=L('11 × ab：两边拉开，中间相加（11 × 16 = 1|7|6）','11 × ab: spread the digits, add the middle (11 × 16 = 1|7|6)');
+  function mulBank(){
+    var o=[];
+    MF.forEach(function(a){MF.forEach(function(b){
+      if((a===11&&b<10)||(b===11&&a<10)) return;
+      o.push({t:a+' × '+b,ans:a*b});
+    })});
+    [13,14,15,16,17,18].forEach(function(n){
+      o.push({t:'11 × '+n,ans:11*n,h:H_11});
+      o.push({t:n+' × 11',ans:11*n,h:H_11});
+    });
+    return o;
+  }
   function divBank(){var o=[];MF.forEach(function(a){MF.forEach(function(b){o.push({t:(a*b)+' ÷ '+b,ans:a})})});return o}
   function sqBank(){var o=[];for(var n=2;n<=20;n++)o.push({t:n+sup(2),ans:n*n});return o}
   function sqrtBank(){var o=[];for(var n=2;n<=20;n++)o.push({t:'√'+(n*n),ans:n});return o}
@@ -870,7 +884,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
   var NOW=L('现在','Now'), OPT=L('可选','Optional'), LATER=L('以后','Later');
   var GROUPS=[
     {id:'arith', nm:L('算术','Arithmetic'), st:NOW, mods:[
-      {k:'mul', nm:L('乘法表','Times tables'), eg:'7 × 8', d:L('3–12 互乘，去掉 2、5、10 这些送分的','3–12 times each other, skipping the easy 2s, 5s and 10s'), bank:mulBank, th:2000, on:true},
+      {k:'mul', nm:L('乘法表','Times tables'), eg:'7 × 8', d:L('3–12 互乘，去掉 2、5、10 这些送分的；11 只乘 11–18（11 × 一位数太简单）','3–12 times each other, skipping the easy 2s, 5s and 10s; 11 only meets 11–18 (11 × a single digit is too easy)'), bank:mulBank, th:2000, on:true},
       {k:'div', nm:L('除法','Division'), eg:'72 ÷ 8', d:L('反着认乘法表 —— 约分、化简全靠它','Times tables in reverse — the key to reducing and simplifying'), bank:divBank, th:2500, on:true},
       {k:'sq',  nm:L('平方','Squares'), eg:'14²', d:L('1–20 的平方 —— 因式分解、二次公式','Squares of 1–20 — for factoring and the quadratic formula'), bank:sqBank, th:2000, on:true},
       {k:'sqrt',nm:L('开平方','Square roots'), eg:'√196', d:L('化简根式的瓶颈，12 月的缺口之一','The bottleneck in simplifying radicals; one of December’s gaps'), bank:sqrtBank, th:2500, on:true}]},
@@ -1055,7 +1069,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
      Floor MIN_W = 0.7 was tuned by simulation (4000 rounds, default pool of 264): a mastered question
      still appears in ~5% of 20-question rounds (an unseen one: ~7.6%), so a skill
      that slips still gets caught; untouched for 14+ days, it goes back to "never seen" (1).
-     Never seen = 1. So 3 × 11 answered in 1.2 s comes back only now and then (~5% of rounds), and 9 × 7 missed twice
+     Never seen = 1. So 6 × 4 answered in 1.2 s comes back only now and then (~5% of rounds), and 9 × 7 missed twice
      scores 10 and is always pulled in (up to 40% of a round is reserved for scores ≥ 5). */
   var HIST_N=12, MUST=5;
   function attemptScore(a,th){
