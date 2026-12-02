@@ -229,7 +229,6 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     <p class="hint" id="hintline"></p>
     <div class="toolrow">
       <button type="button" class="padtoggle" id="autoToggle" aria-pressed="true" hidden></button>
-      <button type="button" class="padtoggle" id="toneToggle" aria-pressed="true" hidden></button>
       <button type="button" class="padtoggle" id="padToggle" aria-pressed="false" hidden data-i="padToggle"></button>
     </div>
     <div class="pad" id="pad" hidden></div>
@@ -313,8 +312,6 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     typeHintManual:L('按 Enter 提交 · 负号用 <b>-</b>，小数用 <b>.</b>，分数用 <b>/</b>','Press Enter to submit · use <b>-</b> for negatives, <b>.</b> for decimals, <b>/</b> for fractions'),
     typeHintPadManual:L('点 ✓ 提交 · 也可以按 Enter','Tap ✓ to submit · Enter works too'),
     autoOn:L('⏩ 答对自动跳','⏩ Auto-advance when right'), autoOff:L('⏸ 手动按 Enter','⏸ Manual: press Enter'),
-    toneOn:L('🔔 超时提示音','🔔 Time-up tone'), toneOff:L('🔕 超时提示音','🔕 Time-up tone'),
-    toneTip:L('到时限还没开始答，轻响一声','A soft tone when the time limit passes before you start answering'),
     typeHintPad:L('答对自动跳下一题 · 答错点 ✓','Right answers move on by themselves · tap ✓ to give up on a wrong one'),
     speedTitle:L('平均反应速度','Average reaction time'),
     saved:L('已记在这台设备的浏览器里 ✓','Saved in this browser on this device ✓'),
@@ -1164,10 +1161,6 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     var typed=!secDrill.hidden && !inp.hidden;
     padBtn.hidden=!typed;
     autoBtn.hidden=!typed;
-    toneBtn.hidden=secDrill.hidden;          // choice questions have a time limit too
-    toneBtn.textContent=s(toneOn?'toneOn':'toneOff');
-    toneBtn.title=s('toneTip');
-    toneBtn.setAttribute('aria-pressed',String(toneOn));
     autoBtn.textContent=s(autoOn?'autoOn':'autoOff');
     autoBtn.setAttribute('aria-pressed',String(autoOn));
     pad.hidden=!(typed && padOn);
@@ -1186,48 +1179,6 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     if(qs[idx] && !busy){ questionText(); autoCheck() }
     inp.focus({preventScroll:true});
   });
-  /* Time-up tone: one soft "ding" when a question's time limit passes and nothing has been typed
-     or tapped yet (the limit is measured to the first keystroke, so after that it can't run out).
-     Once per question; no tone if the tab is in the background. Default on; remembered. */
-  var toneBtn=$('toneToggle'), TONEKEY='mathdrill.tone', toneT=0, actx=null;
-  var toneOn=(function(){ try{ return localStorage.getItem(TONEKEY)!=='0' }catch(e){ return true } })();
-  // Browsers only allow sound after the visitor has clicked or typed, so the audio is set up then.
-  function wakeAudio(){
-    try{
-      var C=window.AudioContext||window.webkitAudioContext; if(!C) return;
-      if(!actx) actx=new C();
-      if(actx.state==='suspended') actx.resume();
-    }catch(e){}
-  }
-  document.addEventListener('pointerdown',wakeAudio,true);
-  document.addEventListener('keydown',wakeAudio,true);
-  function ding(){
-    if(!actx || actx.state!=='running') return;
-    try{
-      var t0=actx.currentTime, o=actx.createOscillator(), g=actx.createGain();
-      o.type='sine'; o.frequency.setValueAtTime(880,t0); o.frequency.exponentialRampToValueAtTime(660,t0+0.25);
-      g.gain.setValueAtTime(0.0001,t0);
-      g.gain.exponentialRampToValueAtTime(0.07,t0+0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001,t0+0.4);
-      o.connect(g); g.connect(actx.destination);
-      o.start(t0); o.stop(t0+0.42);
-    }catch(e){}
-  }
-  function armTone(q){
-    clearTimeout(toneT);
-    if(!toneOn) return;
-    var at=idx;
-    toneT=setTimeout(function(){
-      if(idx===at && qs[idx]===q && !busy && !firstKey && !secDrill.hidden && !document.hidden) ding();
-    }, MAP[q.m].th);
-  }
-  toneBtn.addEventListener('click',function(){
-    toneOn=!toneOn;
-    try{ localStorage.setItem(TONEKEY, toneOn?'1':'0') }catch(e){}
-    syncPad();
-    if(toneOn){ ding(); if(qs[idx] && !busy && !firstKey) armTone(qs[idx]) } else clearTimeout(toneT);   // a sample, so you know what it sounds like
-    if(!inp.hidden) inp.focus({preventScroll:true});
-  });
   padBtn.addEventListener('click',function(){
     padOn=!padOn;
     try{ localStorage.setItem(PADKEY, padOn?'1':'0') }catch(e){}
@@ -1240,7 +1191,6 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     busy=false;
     $('bar').style.width=(idx/qs.length*100)+'%';
     shown=performance.now(); firstKey=0;
-    armTone(q);
     box.textContent='';
     if(q.pool||q.opts){
       inp.hidden=true; box.hidden=false;
@@ -1308,7 +1258,6 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
   function weakOf(){ return res.filter(function(r){return r.v!=='ok'}) }
 
   function finish(){
-    clearTimeout(toneT);
     secDrill.hidden=true; secDone.hidden=false; syncPad();
     toTop();
     save(weakOf());   // first, so the speed chart can read this round next to the history
@@ -1488,7 +1437,6 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     LANG=l;
     applyStatic(); pickerText(); refresh();
     try{ renderHistory() }catch(e){ $('hist').hidden=true }
-    syncPad();   // switch labels (auto-advance, tone, number pad)
     if(!secDrill.hidden && qs[idx] && !busy) questionText();
     if(!secDone.hidden) results();
   }
