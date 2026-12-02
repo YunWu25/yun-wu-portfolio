@@ -11,6 +11,9 @@
    Card state: 1 = 在练 (amber), 2 = 拿下 (coral, the site's "chosen" colour).
    Progress is kept in this browser (localStorage "awl1.local"). */
 [hidden]{display:none!important}
+/* ---- two languages: each text is written as <span class="zh"> + <span class="en"> ---- */
+html[lang="en"] .zh{display:none!important}
+html:not([lang="en"]) .en{display:none!important}
 img{max-width:100%}
 :root{
   padding-top:env(safe-area-inset-top,0px);
@@ -58,7 +61,7 @@ h1{font-size:30px;font-weight:300;color:var(--fg);margin:0;text-align:center;lin
 .bar-title{font-size:24px;font-weight:400;color:var(--fg);margin:0;line-height:1.4}
 .count{font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;margin:0}
 .count b{color:var(--coral);font-size:24px;font-weight:300}
-.count span{color:var(--learn);font-weight:500}
+.count #learning{color:var(--learn);font-weight:500}
 .track{display:block;height:4px;background:var(--line2);border-radius:99px;margin:12px 0 18px;overflow:hidden}
 .fill{display:block;height:100%;width:0;background:var(--coral);border-radius:99px;transition:width .3s ease}
 @media (prefers-reduced-motion:reduce){.fill{transition:none}}
@@ -104,34 +107,38 @@ textarea::placeholder{color:var(--faint)}
   .card{padding:20px}
 }
 </style>
+<script>
+/* Pick the language before first paint, so the other language never flashes. */
+(function(){var l=(location.search.match(/[?&]lang=(en|zh)\b/)||[])[1];
+if(!l){try{var s=localStorage.getItem('language');if(s==='en'||s==='zh')l=s}catch(e){}}
+if(!l)l=/^zh/i.test(navigator.language||'')?'zh':'en';
+document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
+</script>
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="index.html">← 回到 Writing Lab</a>
+  <a class="back" href="index.html"><span class="zh">← 回到 Writing Lab</span><span class="en">← Back to Writing Lab</span></a>
 
   <h1>AWL Sublist 1</h1>
-  <p class="intro">
-    一周挑 <strong>5 个</strong>按「在练」，整周硬塞进每天的写作里。周日不看笔记造句 —— 写得出来就按「拿下」，写不出来留着下周。
-    <strong>你的句子自己写</strong>，这一栏不给答案。
-  </p>
+  <p class="intro"><span class="zh">一周挑 <strong>5 个</strong>按「在练」，整周硬塞进每天的写作里。周日不看笔记造句 —— 写得出来就按「拿下」，写不出来留着下周。<strong>你的句子自己写</strong>，这一栏不给答案。</span><span class="en">Each week, pick <strong>5 words</strong> and mark them "Practicing", then force them into every day's writing. On Sunday, write a sentence for each without notes — if you can, mark it "Mastered"; if not, keep it for next week. <strong>Write your own sentences</strong> — this page doesn't give answers.</span></p>
 
   <div class="bar">
     <div class="bar-top">
-      <p class="bar-title">60 个词</p>
-      <p class="count"><b id="done">0</b> / 60 拿下　·　<span id="learning">0</span> 在练</p>
+      <p class="bar-title"><span class="zh">60 个词</span><span class="en">60 words</span></p>
+      <p class="count"><b id="done">0</b> / 60 <span class="zh">拿下</span><span class="en">mastered</span>　·　<span id="learning">0</span> <span class="zh">在练</span><span class="en">practicing</span></p>
     </div>
     <span class="track"><span class="fill" id="fill"></span></span>
     <div class="chips">
-      <button class="chip" data-f="all" aria-pressed="true">全部</button>
-      <button class="chip" data-f="1" aria-pressed="false">在练</button>
-      <button class="chip" data-f="2" aria-pressed="false">拿下</button>
-      <button class="chip" data-f="0" aria-pressed="false">没学</button>
+      <button class="chip" data-f="all" aria-pressed="true"><span class="zh">全部</span><span class="en">All</span></button>
+      <button class="chip" data-f="1" aria-pressed="false"><span class="zh">在练</span><span class="en">Practicing</span></button>
+      <button class="chip" data-f="2" aria-pressed="false"><span class="zh">拿下</span><span class="en">Mastered</span></button>
+      <button class="chip" data-f="0" aria-pressed="false"><span class="zh">没学</span><span class="en">Not started</span></button>
     </div>
   </div>
 
   <ul class="grid" id="grid"></ul>
 
-  <p class="sync" id="sync">进度存在这台设备的浏览器里，换设备或清浏览器数据会看不到。</p>
+  <p class="sync" id="sync"><span class="zh">进度存在这台设备的浏览器里，换设备或清浏览器数据会看不到。</span><span class="en">Progress is saved in this device's browser. It won't show on another device or after clearing browser data.</span></p>
 </div>
 
 <script>
@@ -150,7 +157,7 @@ var WORDS=[
 ["context","contextual · contextualise","in this context · social context · taken out of context"],
 ["contract","contractor · contractual","sign a contract · under contract · a contractual obligation"],
 ["create","creation · creative · creativity · creator","create an opportunity · the creation of · a creative solution"],
-["data","(用作名词，无词族变化)","collect data · analyse data · the data suggest that"],
+["data","","collect data · analyse data · the data suggest that"],
 ["define","definition · definable · redefine · undefined","define a term · a clear definition · by definition"],
 ["derive","derivation · derivative · derived","derive from · be derived from · derive benefit from"],
 ["distribute","distribution · distributor · redistribute","distribute resources · the distribution of · evenly distributed"],
@@ -198,6 +205,16 @@ var WORDS=[
 ["vary","variation · variable · various · variety","vary widely · a wide variety of · vary depending on"]
 ];
 
+/* ---------- language (same rules as writing-lab/index.html) ---------- */
+var LANG=document.documentElement.lang==='en'?'en':'zh';
+var STR={
+  zh:{fam:'词族',col:'搭配',mine:'你的句子',ph:'用这个词写一句关于你自己的话…',st:['没学','在练','拿下'],
+      noFam:'（只当名词用，没有别的形式）',empty:'这一类还没有词。换个筛选看看。',noSave:'这台浏览器不让保存，刷新后改动会丢。'},
+  en:{fam:'Word family',col:'Collocations',mine:'Your sentence',ph:'Write a sentence about yourself with this word…',st:['Not started','Practicing','Mastered'],
+      noFam:'(used as a noun only; no other forms)',empty:'No words here yet. Try another filter.',noSave:"This browser won't let the page save; changes will be lost on refresh."}
+};
+function t(k){ return STR[LANG][k] }
+
 var LS='awl1.local';
 var state={}, filter='all', timers={};
 try{ state=JSON.parse(localStorage.getItem(LS)||'{}')||{} }catch(e){ state={} }
@@ -217,14 +234,14 @@ function build(){
     li.setAttribute('data-s',String(st.s));
     li.innerHTML=
       '<p class="w">'+esc(w)+'</p>'+
-      '<p class="lbl">词族</p><p class="fam">'+esc(row[1])+'</p>'+
-      '<p class="lbl">搭配</p><p class="col">'+esc(row[2])+'</p>'+
-      '<p class="lbl">你的句子</p>'+
-      '<textarea placeholder="用这个词写一句关于你自己的话…" aria-label="'+esc(w)+' 你的句子"></textarea>'+
+      '<p class="lbl">'+t('fam')+'</p><p class="fam">'+esc(row[1]||t('noFam'))+'</p>'+
+      '<p class="lbl">'+t('col')+'</p><p class="col">'+esc(row[2])+'</p>'+
+      '<p class="lbl">'+t('mine')+'</p>'+
+      '<textarea placeholder="'+esc(t('ph'))+'" aria-label="'+esc(w+' · '+t('mine'))+'"></textarea>'+
       '<div class="states">'+
-        '<button class="sbtn" data-v="0">没学</button>'+
-        '<button class="sbtn" data-v="1">在练</button>'+
-        '<button class="sbtn" data-v="2">拿下</button>'+
+        '<button class="sbtn" data-v="0">'+t('st')[0]+'</button>'+
+        '<button class="sbtn" data-v="1">'+t('st')[1]+'</button>'+
+        '<button class="sbtn" data-v="2">'+t('st')[2]+'</button>'+
       '</div>';
     var ta=li.querySelector('textarea');
     ta.value=st.t||'';
@@ -240,7 +257,7 @@ function build(){
     g.appendChild(li);
   });
   if(!shown){
-    g.innerHTML='<li class="empty">这一类还没有词。换个筛选看看。</li>';
+    g.innerHTML='<li class="empty">'+t('empty')+'</li>';
   }
   tally();
 }
@@ -261,17 +278,32 @@ function set(w,patch){
   state[w]={s:(patch.s!==undefined?patch.s:cur.s), t:(patch.t!==undefined?patch.t:cur.t)};
   tally();
   try{ localStorage.setItem(LS,JSON.stringify(state)) }
-  catch(e){ document.getElementById('sync').textContent='这台浏览器不让保存，刷新后改动会丢。' }
+  catch(e){ document.getElementById('sync').textContent=t('noSave') }
 }
 
-/* A sentence typed in the last 400 ms is saved even if the page is left right away. */
-window.addEventListener('pagehide',function(){
+/* Save sentences typed in the last 400 ms (before leaving, or before the cards are rebuilt). */
+function flush(){
   Object.keys(timers).forEach(function(w){ clearTimeout(timers[w]) });
   document.querySelectorAll('#grid .card').forEach(function(li){
     var w=li.querySelector('.w').textContent, ta=li.querySelector('textarea');
-    if(ta && (state[w]||{}).t!==ta.value) set(w,{t:ta.value});
+    if(ta && ((state[w]||{}).t||'')!==ta.value) set(w,{t:ta.value});
   });
+}
+window.addEventListener('pagehide',flush);
+
+/* Switching language rebuilds the cards (their labels, placeholder and buttons). */
+function setLang(l){
+  if((l!=='en'&&l!=='zh') || l===LANG) return;
+  flush();
+  LANG=l;
+  document.documentElement.lang = l==='zh' ? 'zh-CN' : 'en';
+  build();
+}
+window.addEventListener('message',function(e){
+  if(e.origin!==location.origin || !e.data || e.data.type!=='writing-lab:lang') return;
+  setLang(e.data.lang);
 });
+window.addEventListener('storage',function(e){ if(e.key==='language') setLang(e.newValue) });
 
 document.querySelectorAll('.chip').forEach(function(c){
   c.addEventListener('click',function(){
