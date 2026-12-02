@@ -114,6 +114,7 @@ html.framed .tbar{position:absolute;bottom:auto;top:0;padding-bottom:12px;border
 .tctl{font-family:var(--font);font-size:14px;font-weight:400;cursor:pointer;flex:none;line-height:1.5;
   background:transparent;color:var(--muted);border:1px solid var(--line2);border-radius:8px;padding:5px 12px;transition:color .2s,border-color .2s}
 .tctl:hover{border-color:var(--coral);color:var(--coral)}
+.tctl.tone{padding:5px 9px}
 
 /* ---- callout (About's quote box) ---- */
 .key{background:var(--soft);border-left:4px solid var(--coral);border-radius:0 8px 8px 0;padding:18px 22px;margin:28px 0}
@@ -413,6 +414,7 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
   <div class="tbar-in">
     <span class="tbar-task" id="ttask"></span>
     <span class="tbar-time" id="ttime">00:00</span>
+    <button class="tctl tone" id="ttone" type="button"></button>
     <button class="tctl" id="tpause" type="button"></button>
     <button class="tctl" id="tstop" type="button">✕</button>
   </div>
@@ -432,8 +434,10 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
     return /^zh/i.test(navigator.language||'') ? 'zh' : 'en';
   }
   var STR={
-    zh:{pause:'暂停', resume:'继续', done:'时间到 · ', close:'关闭计时器', tip:function(m){return '点一下开始 '+m+' 分钟倒计时'}},
-    en:{pause:'Pause', resume:'Resume', done:"Time's up · ", close:'Close timer', tip:function(m){return 'Tap to start a '+m+'-minute countdown'}}
+    zh:{pause:'暂停', resume:'继续', done:'时间到 · ', close:'关闭计时器', tip:function(m){return '点一下开始 '+m+' 分钟倒计时'},
+        toneOn:'时间到会轻响一声（点一下关掉）', toneOff:'提示音已关（点一下打开）'},
+    en:{pause:'Pause', resume:'Resume', done:"Time's up · ", close:'Close timer', tip:function(m){return 'Tap to start a '+m+'-minute countdown'},
+        toneOn:'A soft chime plays when time is up (tap to turn off)', toneOff:'Chime off (tap to turn on)'}
   };
   function s(k){ return STR[LANG][k] }
 
@@ -441,8 +445,9 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
       taskEl=document.getElementById('ttask'),
       timeEl=document.getElementById('ttime'),
       pauseBtn=document.getElementById('tpause'),
-      stopBtn=document.getElementById('tstop');
-  var left=0, iv=null, paused=false, active=null, finished=false, btns=[];
+      stopBtn=document.getElementById('tstop'),
+      toneBtn=document.getElementById('ttone');
+  var left=0, iv=null, endT=null, endAt=0, paused=false, active=null, finished=false, btns=[];
 
   /* ---------- inside the site's iframe ----------
      The frame is as tall as this page, so position:fixed would put the bar at the very
@@ -499,59 +504,95 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
   function labels(){
     btns.forEach(function(b){ b.title=s('tip')(b._mins) });
     pauseBtn.textContent=paused ? s('resume') : s('pause');
+    toneBtn.textContent=toneOn ? '🔔' : '🔕';
+    toneBtn.title=s(toneOn?'toneOn':'toneOff');
+    toneBtn.setAttribute('aria-label',s(toneOn?'toneOn':'toneOff'));
+    toneBtn.setAttribute('aria-pressed',String(toneOn));
     stopBtn.setAttribute('aria-label',s('close'));
     if(active||finished) taskEl.textContent=(finished?s('done'):'')+taskName(active||finished);
   }
 
+  /* The countdown works from an end time, not by counting ticks: browsers slow timers down
+     in background tabs, and you'll often be writing in another tab while it runs. */
   function start(btn){
     stop(true);
+    wakeAudio();               // this click is what lets the page play sound later
     active=btn; finished=false; btn.setAttribute('aria-pressed','true');
     left=btn._mins*60; paused=false;
     bar.classList.remove('done');
     pauseBtn.hidden=false;
     bar.hidden=false;
     labels(); render(); placeBar();
-    iv=setInterval(tick,1000);
+    run();
   }
+  function run(){
+    endAt=Date.now()+left*1000;
+    clearInterval(iv); clearTimeout(endT);
+    iv=setInterval(tick,250);
+    endT=setTimeout(tick,left*1000+20);   // one timer aimed at the end, so the chime is on time
+  }
+  function halt(){ clearInterval(iv); clearTimeout(endT); iv=null; endT=null }
   function tick(){
-    if(paused) return;
-    left--;
-    if(left<=0){ left=0; render(); finish(); return }
+    if(paused || !active) return;
+    left=Math.max(0,Math.ceil((endAt-Date.now())/1000));
     render();
+    if(left<=0) finish();
   }
   function finish(){
-    clearInterval(iv); iv=null;
+    halt();
     bar.classList.add('done');
     finished=active;
     pauseBtn.hidden=true;
     if(active){ active.setAttribute('aria-pressed','false'); active=null }
     labels(); placeBar();
-    beep();
+    if(toneOn) chime();
   }
   function stop(keepOpen){
-    clearInterval(iv); iv=null; paused=false; finished=false;
+    halt(); paused=false; finished=false;
     if(active){ active.setAttribute('aria-pressed','false'); active=null }
     bar.classList.remove('done');
     if(!keepOpen) bar.hidden=true;
   }
-  function beep(){
+
+  /* ---------- the time-up chime ----------
+     Two soft sine notes (G5 → C6), quiet and short. On by default; 🔔 / 🔕 in the bar
+     turns it off, and the choice is remembered. */
+  var TONEKEY='writinglab.tone', actx=null;
+  var toneOn=(function(){ try{ return localStorage.getItem(TONEKEY)!=='0' }catch(e){ return true } })();
+  function wakeAudio(){
     try{
       var C=window.AudioContext||window.webkitAudioContext; if(!C) return;
-      var ac=new C();
-      [0,0.28].forEach(function(off){
-        var o=ac.createOscillator(), g=ac.createGain();
-        o.connect(g); g.connect(ac.destination);
-        o.frequency.value=680;
-        var t0=ac.currentTime+off;
+      if(!actx) actx=new C();
+      if(actx.state==='suspended') actx.resume();
+    }catch(e){}
+  }
+  function chime(){
+    try{
+      if(!actx) return;
+      if(actx.state==='suspended') actx.resume();
+      [[784,0],[1047,0.22]].forEach(function(n){
+        var t0=actx.currentTime+0.05+n[1], o=actx.createOscillator(), g=actx.createGain();
+        o.type='sine'; o.frequency.value=n[0];
         g.gain.setValueAtTime(0.0001,t0);
-        g.gain.exponentialRampToValueAtTime(0.15,t0+0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001,t0+0.22);
-        o.start(t0); o.stop(t0+0.24);
+        g.gain.exponentialRampToValueAtTime(0.08,t0+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,t0+0.9);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t0); o.stop(t0+0.95);
       });
     }catch(e){}
   }
+  toneBtn.addEventListener('click',function(){
+    toneOn=!toneOn;
+    try{ localStorage.setItem(TONEKEY, toneOn?'1':'0') }catch(e){}
+    labels();
+    if(toneOn){ wakeAudio(); chime() }   // a sample, so you know what it sounds like
+  });
 
-  pauseBtn.addEventListener('click',function(){ paused=!paused; labels() });
+  pauseBtn.addEventListener('click',function(){
+    paused=!paused;
+    if(paused) halt(); else run();
+    labels();
+  });
   stopBtn.addEventListener('click',function(){ stop(false) });
 
   /* ---------- switching language without losing a running timer ---------- */
