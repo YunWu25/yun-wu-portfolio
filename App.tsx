@@ -30,6 +30,7 @@ const viewToPath: Record<ViewState, string> = {
   [ViewState.GAME]: '/game',
   [ViewState.EYE_CARE]: '/eye-care',
   [ViewState.MATH]: '/math',
+  [ViewState.WRITING_LAB]: '/writing-lab',
 };
 
 const getViewFromPath = (path: string): ViewState => {

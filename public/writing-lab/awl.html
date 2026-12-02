@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AWL Sublist 1 · Writing Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@300;400;500;600&display=swap">
+<style>
+/* Layout: progress header over a responsive grid of word cards.
+   Same tokens as writing-lab/index.html and /math (yunwustudio.com colours).
+   Card state: 1 = 在练 (amber), 2 = 拿下 (coral, the site's "chosen" colour).
+   Progress is kept in this browser (localStorage "awl1.local"). */
+[hidden]{display:none!important}
+img{max-width:100%}
+:root{
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#ffffff; --surface:#ffffff; --fg:#111827; --text:#4b5563; --muted:#6b7280; --line:#e5e7eb; --sunk:#f3f4f6;
+  --accent:#ff6b6b; --accent-ink:#d94848; --accent-soft:rgba(255,107,107,.08); --on-accent:#ffffff;
+  --learn:#b4751f; --learn-soft:rgba(180,117,31,.07);
+  --font-display:'Space Grotesk','Helvetica Neue',sans-serif;
+  --font-body:'Inter',"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#18181a; --surface:#221f21; --fg:#f2f0f1; --text:#a8a3a5; --muted:#a8a3a5; --line:#333033; --sunk:#2a2729;
+  --accent-ink:#ff8a8a; --accent-soft:rgba(255,107,107,.11); --learn:#e0a44e; --learn-soft:rgba(224,164,78,.09);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#18181a; --surface:#221f21; --fg:#f2f0f1; --text:#a8a3a5; --muted:#a8a3a5; --line:#333033; --sunk:#2a2729;
+  --accent-ink:#ff8a8a; --accent-soft:rgba(255,107,107,.11); --learn:#e0a44e; --learn-soft:rgba(224,164,78,.09);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:8px 48px}
+.wrap{max-width:960px;margin:0 auto}
+a{color:var(--accent-ink);text-underline-offset:2px}
+.back{display:inline-block;font-size:.9rem;font-weight:500;text-decoration:none;margin:0 0 14px}
+.back:hover{text-decoration:underline}
+
+/* ---- head ---- */
+h1{font-size:1.875rem;font-weight:300;margin:0;text-align:center;line-height:1.3}
+@media (min-width:768px){h1{font-size:2.25rem}}
+.intro{font-size:1.05rem;font-weight:300;line-height:1.8;color:var(--text);text-align:center;margin:10px auto 0;max-width:600px}
+.intro strong{font-weight:500;color:var(--accent)}
+
+.bar{margin:28px 0 20px;padding-top:20px;border-top:1px solid var(--line)}
+.bar-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;min-width:0}
+.bar-title{font-size:1.1rem;font-weight:400;margin:0}
+.count{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;margin:0}
+.count b{font-family:var(--font-display);color:var(--accent);font-size:1.25rem;font-weight:700}
+.count span{font-family:var(--font-display);color:var(--learn);font-weight:700}
+.track{display:block;height:4px;background:var(--line);border-radius:99px;margin:10px 0 14px;overflow:hidden}
+.fill{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s ease}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;background:var(--sunk);padding:4px;border-radius:11px;width:fit-content;max-width:100%}
+.chip{font-family:var(--font-body);font-size:.86rem;font-weight:400;cursor:pointer;
+  background:transparent;color:var(--muted);border:none;border-radius:8px;padding:6px 14px}
+.chip[aria-pressed="true"]{background:var(--surface);color:var(--accent-ink);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.09)}
+.chip:focus-visible,.sbtn:focus-visible,textarea:focus-visible,.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---- cards ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px 18px;min-width:0;
+  display:flex;flex-direction:column}
+.card[data-s="1"]{border-color:var(--learn);background:var(--learn-soft)}
+.card[data-s="2"]{border-color:var(--accent);background:var(--accent-soft)}
+.w{font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--fg);margin:0 0 10px;overflow-wrap:anywhere}
+.card[data-s="1"] .w{color:var(--learn)}
+.card[data-s="2"] .w{color:var(--accent)}
+.lbl{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;font-weight:500;color:var(--muted);margin:0 0 2px}
+.fam{font-family:var(--font-mono);font-size:.76rem;margin:0 0 10px;overflow-wrap:anywhere;color:var(--fg)}
+.col{font-size:.86rem;font-weight:300;margin:0 0 12px;overflow-wrap:anywhere}
+textarea{font:inherit;font-size:.9rem;font-weight:300;width:100%;min-height:3.6rem;resize:vertical;
+  background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 12px}
+textarea:focus{border-color:var(--accent);outline:none}
+textarea::placeholder{color:var(--muted);opacity:.8}
+.states{display:flex;gap:6px;margin-top:auto}
+.sbtn{font-family:var(--font-body);font-size:.8rem;font-weight:500;cursor:pointer;flex:1;min-width:0;
+  background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 6px}
+.sbtn:hover{color:var(--fg)}
+.sbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sbtn[data-v="1"][aria-pressed="true"]{background:var(--learn);border-color:var(--learn);color:#fff}
+.sbtn[data-v="0"][aria-pressed="true"]{background:var(--muted);border-color:var(--muted);color:var(--bg)}
+
+.empty{color:var(--muted);font-size:.92rem;padding:32px 0;text-align:center;grid-column:1/-1}
+.sync{font-size:.8rem;color:var(--muted);font-weight:300;margin:20px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← 回到 Writing Lab</a>
+
+  <h1>AWL Sublist 1</h1>
+  <p class="intro">
+    一周挑 <strong>5 个</strong>按「在练」，整周硬塞进每天的写作里。周日不看笔记造句 —— 写得出来就按「拿下」，写不出来留着下周。
+    <strong>你的句子自己写</strong>，这一栏不给答案。
+  </p>
+
+  <div class="bar">
+    <div class="bar-top">
+      <p class="bar-title">60 个词</p>
+      <p class="count"><b id="done">0</b> / 60 拿下　·　<span id="learning">0</span> 在练</p>
+    </div>
+    <span class="track"><span class="fill" id="fill"></span></span>
+    <div class="chips">
+      <button class="chip" data-f="all" aria-pressed="true">全部</button>
+      <button class="chip" data-f="1" aria-pressed="false">在练</button>
+      <button class="chip" data-f="2" aria-pressed="false">拿下</button>
+      <button class="chip" data-f="0" aria-pressed="false">没学</button>
+    </div>
+  </div>
+
+  <ul class="grid" id="grid"></ul>
+
+  <p class="sync" id="sync">进度存在这台设备的浏览器里，换设备或清浏览器数据会看不到。</p>
+</div>
+
+<script>
+var WORDS=[
+["analyse","analysis · analyst · analytical · analysed","analyse data · a detailed analysis · an analytical approach"],
+["approach","approached · approaching · approachable","a new approach to · take an approach · approach a problem"],
+["area","areas","a key area · in this area · the surrounding area"],
+["assess","assessment · assessable · reassess","assess the impact · a risk assessment · difficult to assess"],
+["assume","assumption · assuming · assumed","make an assumption · assume responsibility · it is widely assumed"],
+["authority","authorities · authoritative · authorise","local authorities · an authority on · have the authority to"],
+["available","availability · unavailable","widely available · make available · the availability of"],
+["benefit","beneficial · beneficiary · benefited","benefit from · mutual benefit · of great benefit"],
+["concept","conception · conceptual · conceptually","a key concept · the concept of · a conceptual framework"],
+["consist","consists · consisted · consisting","consist of · consist mainly of"],
+["constitute","constituent · constitution · constitutional","constitute a threat · what constitutes · constitute a majority"],
+["context","contextual · contextualise","in this context · social context · taken out of context"],
+["contract","contractor · contractual","sign a contract · under contract · a contractual obligation"],
+["create","creation · creative · creativity · creator","create an opportunity · the creation of · a creative solution"],
+["data","(用作名词，无词族变化)","collect data · analyse data · the data suggest that"],
+["define","definition · definable · redefine · undefined","define a term · a clear definition · by definition"],
+["derive","derivation · derivative · derived","derive from · be derived from · derive benefit from"],
+["distribute","distribution · distributor · redistribute","distribute resources · the distribution of · evenly distributed"],
+["economy","economic · economical · economically · economist","the global economy · economic growth · economically viable"],
+["environment","environmental · environmentally · environmentalist","the natural environment · environmental impact · a safe environment"],
+["establish","establishment · established · well-established","establish a system · a well-established fact · establish that"],
+["estimate","estimation · estimated · underestimate · overestimate","an estimated cost · it is estimated that · a rough estimate"],
+["evident","evidence · evidently · evidence-based","it is evident that · clear evidence · provide evidence"],
+["export","exporter · exported · exports","export goods · a major export · export to"],
+["factor","factors","a key factor · a contributing factor · a factor in"],
+["finance","financial · financially · financier","financial support · finance a project · financially viable"],
+["formula","formulas/formulae · formulate · formulation","apply a formula · formulate a plan · a standard formula"],
+["function","functional · functionally · malfunction","function as · a key function · fully functional"],
+["identify","identification · identifiable · unidentified","identify a problem · correctly identify · identify with"],
+["income","incomes · low-income","household income · a source of income · annual income"],
+["indicate","indication · indicator · indicative","indicate that · a clear indication · a key indicator"],
+["individual","individually · individualism · individuality","an individual case · individual needs · individually assessed"],
+["interpret","interpretation · interpreter · misinterpret","interpret the results · open to interpretation · interpret data"],
+["involve","involvement · involved · uninvolved","involve risk · be involved in · involvement in"],
+["issue","issues · issued","raise an issue · a key issue · address an issue"],
+["labour","laborious · labourer · labour-intensive","manual labour · the labour market · labour costs"],
+["legal","legally · illegal · legality","legal requirements · legally binding · take legal action"],
+["legislate","legislation · legislative · legislator","pass legislation · a legislative body · new legislation"],
+["major","majority","a major factor · the vast majority · play a major role"],
+["method","methodical · methodology · methodological","a research method · a reliable method · the methodology used"],
+["occur","occurrence · occurring · recur","occur frequently · a common occurrence · it occurred to me"],
+["percent","percentage","a high percentage · percent of · a small percentage"],
+["period","periodic · periodically","over a period of · a short period · periodically review"],
+["policy","policies","government policy · a policy on · implement a policy"],
+["principle","principles · principled","a basic principle · in principle · the underlying principle"],
+["proceed","procedure · procedural · proceedings","proceed with · follow the procedure · standard procedure"],
+["process","processing · processed · processor","the learning process · process data · in the process of"],
+["require","requirement · required · requisite","meet the requirements · required for · a key requirement"],
+["research","researcher · researched","conduct research · research shows that · a research method"],
+["respond","response · responsive · respondent","respond to · in response to · a positive response"],
+["role","roles","play a role in · a key role · the role of"],
+["section","sections · sectional","in this section · a cross-section · the next section"],
+["sector","sectors","the public sector · the private sector · the tech sector"],
+["significant","significance · significantly · insignificant","a significant difference · significantly higher · a significant impact on"],
+["similar","similarly · similarity · dissimilar","similar to · a similar approach · a striking similarity"],
+["source","sources · sourced · outsource","a reliable source · the source of · cite a source"],
+["specific","specifically · specify · specification","be specific about · a specific example · technical specifications"],
+["structure","structural · structured · restructure","the structure of · a well-structured essay · structural change"],
+["theory","theoretical · theoretically · theorist","in theory · a theory of · a theoretical framework"],
+["vary","variation · variable · various · variety","vary widely · a wide variety of · vary depending on"]
+];
+
+var LS='awl1.local';
+var state={}, filter='all', timers={};
+try{ state=JSON.parse(localStorage.getItem(LS)||'{}')||{} }catch(e){ state={} }
+
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+function build(){
+  var g=document.getElementById('grid');
+  g.innerHTML='';
+  var shown=0;
+  WORDS.forEach(function(row){
+    var w=row[0], st=state[w]||{s:0,t:''};
+    if(filter!=='all' && String(st.s)!==filter) return;
+    shown++;
+    var li=document.createElement('li');
+    li.className='card';
+    li.setAttribute('data-s',String(st.s));
+    li.innerHTML=
+      '<p class="w">'+esc(w)+'</p>'+
+      '<p class="lbl">词族</p><p class="fam">'+esc(row[1])+'</p>'+
+      '<p class="lbl">搭配</p><p class="col">'+esc(row[2])+'</p>'+
+      '<p class="lbl">你的句子</p>'+
+      '<textarea placeholder="用这个词写一句关于你自己的话…" aria-label="'+esc(w)+' 你的句子"></textarea>'+
+      '<div class="states">'+
+        '<button class="sbtn" data-v="0">没学</button>'+
+        '<button class="sbtn" data-v="1">在练</button>'+
+        '<button class="sbtn" data-v="2">拿下</button>'+
+      '</div>';
+    var ta=li.querySelector('textarea');
+    ta.value=st.t||'';
+    ta.addEventListener('input',function(){
+      clearTimeout(timers[w]);
+      timers[w]=setTimeout(function(){ set(w,{t:ta.value}) },400);
+    });
+    li.querySelectorAll('.sbtn').forEach(function(b){
+      var v=+b.getAttribute('data-v');
+      b.setAttribute('aria-pressed', st.s===v ? 'true':'false');
+      b.addEventListener('click',function(){ clearTimeout(timers[w]); set(w,{s:v,t:ta.value}); build() });
+    });
+    g.appendChild(li);
+  });
+  if(!shown){
+    g.innerHTML='<li class="empty">这一类还没有词。换个筛选看看。</li>';
+  }
+  tally();
+}
+
+function tally(){
+  var d=0,l=0;
+  WORDS.forEach(function(r){
+    var s=(state[r[0]]||{}).s;
+    if(s===2) d++; else if(s===1) l++;
+  });
+  document.getElementById('done').textContent=d;
+  document.getElementById('learning').textContent=l;
+  document.getElementById('fill').style.width=(d/WORDS.length*100)+'%';
+}
+
+function set(w,patch){
+  var cur=state[w]||{s:0,t:''};
+  state[w]={s:(patch.s!==undefined?patch.s:cur.s), t:(patch.t!==undefined?patch.t:cur.t)};
+  tally();
+  try{ localStorage.setItem(LS,JSON.stringify(state)) }
+  catch(e){ document.getElementById('sync').textContent='这台浏览器不让保存，刷新后改动会丢。' }
+}
+
+/* A sentence typed in the last 400 ms is saved even if the page is left right away. */
+window.addEventListener('pagehide',function(){
+  Object.keys(timers).forEach(function(w){ clearTimeout(timers[w]) });
+  document.querySelectorAll('#grid .card').forEach(function(li){
+    var w=li.querySelector('.w').textContent, ta=li.querySelector('textarea');
+    if(ta && (state[w]||{}).t!==ta.value) set(w,{t:ta.value});
+  });
+});
+
+document.querySelectorAll('.chip').forEach(function(c){
+  c.addEventListener('click',function(){
+    filter=c.getAttribute('data-f');
+    document.querySelectorAll('.chip').forEach(function(x){
+      x.setAttribute('aria-pressed', x===c ? 'true':'false');
+    });
+    build();
+  });
+});
+
+build();
+</script>
+</body>
+</html>

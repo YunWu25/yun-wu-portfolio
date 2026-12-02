@@ -16,6 +16,7 @@ const Time = lazy(() => import('./Time'));
 const EyeCare = lazy(() => import('./EyeCare'));
 const Game = lazy(() => import('./Game'));
 const MathDrill = lazy(() => import('./MathDrill'));
+const WritingLab = lazy(() => import('./WritingLab'));
 // Loading skeleton component
 const PageLoader: React.FC = () => (
   <div className="flex items-center justify-center min-h-[200px]">
@@ -67,6 +68,7 @@ const MainContent: React.FC<MainContentProps> = ({
       activeView === ViewState.DESIGN ||
       activeView === ViewState.EYE_CARE ||
       activeView === ViewState.GAME ||
+      activeView === ViewState.WRITING_LAB ||
       activeView === ViewState.MATH ||
       activeView === ViewState.VIDEO ||
       activeView === ViewState.TIME
@@ -83,6 +85,7 @@ const MainContent: React.FC<MainContentProps> = ({
     { label: language === 'en' ? 'Design' : '设计', view: ViewState.DESIGN },
     { label: language === 'en' ? 'Video' : '影片', view: ViewState.VIDEO },
     { label: language === 'en' ? 'Gallery' : '画廊', view: ViewState.PHOTOGRAPHY },
+    { label: language === 'en' ? 'Writing Lab' : '写作练习', view: ViewState.WRITING_LAB },
     { label: language === 'en' ? 'Math' : '数学', view: ViewState.MATH },
     { label: language === 'en' ? 'Eye Care' : '护眼训练', view: ViewState.EYE_CARE },
     { label: language === 'en' ? "Let's Game" : '游戏时间', view: ViewState.GAME },
@@ -136,6 +139,12 @@ const MainContent: React.FC<MainContentProps> = ({
         return (
           <Suspense fallback={<PageLoader />}>
             <MathDrill language={language} />
+          </Suspense>
+        );
+      case ViewState.WRITING_LAB:
+        return (
+          <Suspense fallback={<PageLoader />}>
+            <WritingLab language={language} />
           </Suspense>
         );
       case ViewState.TIME:
@@ -254,6 +263,7 @@ const MainContent: React.FC<MainContentProps> = ({
                           activeView === ViewState.VIDEO ||
                           activeView === ViewState.TIME ||
                           activeView === ViewState.GAME ||
+                          activeView === ViewState.WRITING_LAB ||
                           activeView === ViewState.MATH ||
                           activeView === ViewState.EYE_CARE))
                         ? 'opacity-100 scale-100'
@@ -270,6 +280,7 @@ const MainContent: React.FC<MainContentProps> = ({
                           activeView === ViewState.VIDEO ||
                           activeView === ViewState.TIME ||
                           activeView === ViewState.GAME ||
+                          activeView === ViewState.WRITING_LAB ||
                           activeView === ViewState.MATH ||
                           activeView === ViewState.EYE_CARE))
                         ? `${COLORS.gray900} font-medium`

@@ -9,6 +9,7 @@ export enum ViewState {
   GAME = 'GAME',
   EYE_CARE = 'EYE_CARE',
   MATH = 'MATH',
+  WRITING_LAB = 'WRITING_LAB',
 }
 
 export interface ProjectTask {
