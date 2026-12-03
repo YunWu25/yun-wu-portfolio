@@ -213,3 +213,30 @@ test('Trouble Maker game: 3 spins, then 2 more 6 hours later; no repeats; both l
   expect(await page.evaluate(() => localStorage.getItem('language'))).toBe('zh');
   expect(errors).toEqual([]);
 });
+
+test("Trouble Maker game changes its theme by date, like Let's Game", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    localStorage.setItem('language', 'en');
+  });
+  const errors = collectErrors(page);
+  const cases: [date: string, theme: string | undefined, banner: string][] = [
+    ['2026-12-25T12:00', 'xmas', 'Merry Christmas'],
+    ['2027-02-06T12:00', 'cny', 'Happy Lunar New Year'],
+    ['2027-09-15T12:00', 'midautumn', 'Mid-Autumn'],
+    ['2026-10-31T12:00', 'halloween', 'Happy Halloween'],
+    ['2026-11-26T12:00', 'thanksgiving', 'Happy Thanksgiving'],
+    ['2027-06-08T12:00', 'birthday', 'Happy Birthday Yun'],
+    ['2026-12-03T12:00', undefined, ''],
+  ];
+  for (const [date, theme, banner] of cases) {
+    await page.clock.setFixedTime(new Date(date));
+    await page.goto('/trouble-maker-app/index.html');
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
+      .toBe(theme);
+    if (banner) await expect(page.locator('#themebar')).toContainText(banner);
+    else await expect(page.locator('#themebar')).toBeHidden();
+  }
+  expect(errors).toEqual([]);
+});

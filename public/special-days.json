@@ -1,0 +1,27 @@
+{
+ "_about": "Special days shared by Let's Game (components/Game.tsx) and the Trouble Maker game (public/trouble-maker-app/). Birthdays: date is MM-DD. Lunar dates move every year, so they are listed per year (YYYY-MM-DD); add new years as needed.",
+ "birthdays": [
+  { "name": "Let's Game", "date": "08-04", "en": "🎮 Happy Birthday Let's Game! 🎮", "zh": "🎮 Let's Game 周年快乐！🎮" },
+  { "name": "Casey", "date": "08-05", "en": "Happy Birthday Casey!", "zh": "祝 Casey 生日快乐！" },
+  { "name": "Yun", "date": "06-08", "en": "Happy Birthday Yun!", "zh": "祝 Yun 生日快乐！" },
+  { "name": "Sequoia", "date": "12-05", "en": "Happy Birthday Sequoia!", "zh": "祝 Sequoia 生日快乐！" },
+  { "name": "苏月凤", "date": "11-14", "en": "Happy Birthday 苏月凤!", "zh": "祝苏月凤生日快乐！" },
+  { "name": "Mom", "date": "11-18", "en": "Happy Birthday Mom!", "zh": "祝妈妈生日快乐！" },
+  { "name": "Shelina C", "date": "01-11", "en": "Happy Birthday Shelina!", "zh": "祝 Shelina 生日快乐！" },
+  { "name": "Sourav", "date": "06-03", "en": "Happy Birthday Sourav!", "zh": "祝 Sourav 生日快乐！" },
+  { "name": "Ryan Chandler", "date": "07-16", "en": "Happy Birthday Ryan!", "zh": "祝 Ryan 生日快乐！" },
+  { "name": "Kamala Omarova", "date": "09-19", "en": "Happy Birthday Kamala!", "zh": "祝 Kamala 生日快乐！" },
+  { "name": "婷姐", "date": "11-23", "en": "Happy Birthday 婷姐!", "zh": "祝婷姐生日快乐！" },
+  { "name": "Teresa Wu", "date": "03-03", "en": "Happy Birthday Teresa!", "zh": "祝 Teresa 生日快乐！" }
+ ],
+ "chineseNewYear": {
+  "2024": "2024-02-10", "2025": "2025-01-29", "2026": "2026-02-17", "2027": "2027-02-06",
+  "2028": "2028-01-26", "2029": "2029-02-13", "2030": "2030-02-03", "2031": "2031-01-23",
+  "2032": "2032-02-11", "2033": "2033-01-31", "2034": "2034-02-19", "2035": "2035-02-08"
+ },
+ "midAutumn": {
+  "2026": "2026-09-25", "2027": "2027-09-15", "2028": "2028-10-03", "2029": "2029-09-22",
+  "2030": "2030-09-12", "2031": "2031-10-01", "2032": "2032-09-19", "2033": "2033-09-08",
+  "2034": "2034-09-27", "2035": "2035-09-16"
+ }
+}
