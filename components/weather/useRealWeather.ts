@@ -133,10 +133,12 @@ function applyWindOverride(result: MappedWeather, windSpeed: number): MappedWeat
 
 async function getLocationByIp(): Promise<{ lat: number; lon: number }> {
   try {
-    const res = await fetch('http://ip-api.com/json/?fields=lat,lon');
+    // Our own endpoint (functions/api/location.ts): Cloudflare's city-level lookup, so
+    // the visitor's IP isn't sent to a third party. Not available on the Vite dev server.
+    const res = await fetch('/api/location');
     if (!res.ok) throw new Error('IP geo failed');
-    const data: IpGeoResponse = await res.json();
-    if (data.lat && data.lon) {
+    const data = await res.json<Partial<IpGeoResponse>>();
+    if (typeof data.lat === 'number' && typeof data.lon === 'number') {
       return { lat: data.lat, lon: data.lon };
     }
   } catch { /* fallback below */ }
