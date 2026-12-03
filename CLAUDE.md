@@ -94,4 +94,5 @@ main 分支即线上。合并后自动部署，有 build 检查。
 ## 页面
 - /math — 数学反应速度测试，单文件，无依赖（`public/math-drill/index.html`，由 `components/MathDrill.tsx` 用 iframe 嵌入）
 - /writing-lab — 写作练习，两个独立页面（`public/writing-lab-app/index.html` 和 `awl.html`，由 `components/WritingLab.tsx` 用 iframe 嵌入）。文件夹名不能和页面路径相同，否则直接打开 /writing-lab 会进到文件夹，不是网站页面
-- /trouble-maker — 麻烦公司（Trouble Maker），React 页面 `components/TroubleMaker.tsx`，四张等级卡片（小/中/大/剧情麻烦），中英双语。点任何一张都进入游戏 `public/trouble-maker-app/index.html`（水晶球，来自 claude.ai artifact「麻烦公司 原型」的独立版：进度存在访客浏览器 localStorage `trouble-v1`，题库用页面内置的，没有 AI 和后台）
+- /trouble-maker — 麻烦公司（Trouble Maker），React 页面 `components/TroubleMaker.tsx`，四张等级卡片，中英双语。点任何一张都进入游戏 `public/trouble-maker-app/index.html`（水晶球，claude.ai artifact「麻烦公司 原型」的独立版，中英双语，跟网站同一个 localStorage `language`）。规则：每天 3 次，用完后每 6 小时再送 2 次；进度存在访客浏览器 `trouble-v1`。
+  - 限时麻烦在 `public/trouble-maker-app/events.json`（每条：id、lv s/m/b、ev/ev_en 活动名、text/text_en 任务、from/to 日期 YYYY-MM-DD）。每月定时任务只往里**新增**，不改不删；属于内容改动，可直接提交 main
