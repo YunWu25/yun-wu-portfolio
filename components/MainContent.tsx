@@ -90,8 +90,8 @@ const MainContent: React.FC<MainContentProps> = ({
     { label: language === 'en' ? 'Math' : '数学', view: ViewState.MATH },
     { label: language === 'en' ? 'Eye Care' : '护眼训练', view: ViewState.EYE_CARE },
     { label: language === 'en' ? 'Writing Lab' : '写作练习', view: ViewState.WRITING_LAB },
-    { label: language === 'en' ? 'Trouble Maker' : '麻烦公司', view: ViewState.TROUBLE_MAKER },
     { label: language === 'en' ? "Let's Game" : '游戏时间', view: ViewState.GAME },
+    { label: language === 'en' ? 'Trouble Maker' : '麻烦公司', view: ViewState.TROUBLE_MAKER },
   ];
 
   const renderBodyContent = () => {

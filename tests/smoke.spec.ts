@@ -95,8 +95,8 @@ const MENU_ORDER = [
   'Math',
   'Eye Care',
   'Writing Lab',
-  'Trouble Maker',
   "Let's Game",
+  'Trouble Maker',
 ];
 
 for (const width of [1280, 390]) {

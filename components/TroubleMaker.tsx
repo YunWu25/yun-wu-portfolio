@@ -59,9 +59,10 @@ const TroubleMaker: React.FC<TroubleMakerProps> = ({ language }) => {
   const tr = (text: Record<Language, string>) => (language === 'en' ? text.en : text.zh);
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-6 py-8">
+    <div className="w-full max-w-4xl mx-auto px-6 pb-8">
+      {/* Same style and place as the Gallery intro */}
       <div className="mb-12 text-center">
-        <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{tr(SLOGAN)}</p>
+        <p className={`${TYPOGRAPHY.body} ${COLORS.gray500}`}>{tr(SLOGAN)}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
