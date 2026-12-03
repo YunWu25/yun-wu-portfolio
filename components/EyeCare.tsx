@@ -73,13 +73,15 @@ const EyeCare: React.FC<EyeCareProps> = ({ language }) => {
   ];
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-6 pb-8">
-      {/* Header: same style and place as the Gallery intro */}
+    <div className="w-full pb-8">
+      {/* Header: same style, place and full width as the Gallery intro */}
       <div className="mb-12 text-center">
         <p className={`${TYPOGRAPHY.body} ${COLORS.gray500}`}>
           {t.subtitle}
         </p>
       </div>
+
+      <div className="max-w-4xl mx-auto px-6">
 
       {/* Module Selection Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -133,6 +135,7 @@ const EyeCare: React.FC<EyeCareProps> = ({ language }) => {
             {t.selectModule}
           </p>
         )}
+      </div>
       </div>
     </div>
   );

@@ -65,13 +65,13 @@ const TroubleMaker: React.FC<TroubleMakerProps> = ({ language }) => {
   const tr = (text: Record<Language, string>) => (language === 'en' ? text.en : text.zh);
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-6 pb-8">
-      {/* Same style and place as the Gallery intro */}
+    <div className="w-full pb-8">
+      {/* Same style, place and full width as the Gallery intro */}
       <div className="mb-12 text-center">
         <p className={`${TYPOGRAPHY.body} ${COLORS.gray500}`}>{tr(TEXT.slogan)}</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+      <div className="max-w-4xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         {LEVELS.map((level) => (
           <a
             key={level.key}
