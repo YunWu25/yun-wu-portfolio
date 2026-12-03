@@ -73,10 +73,10 @@ const EyeCare: React.FC<EyeCareProps> = ({ language }) => {
   ];
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-6 py-8">
-      {/* Header */}
+    <div className="w-full max-w-4xl mx-auto px-6 pb-8">
+      {/* Header: same style and place as the Gallery intro */}
       <div className="mb-12 text-center">
-        <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>
+        <p className={`${TYPOGRAPHY.body} ${COLORS.gray500}`}>
           {t.subtitle}
         </p>
       </div>

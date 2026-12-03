@@ -1,0 +1,272 @@
+[
+ {
+  "id": "e0",
+  "lv": "s",
+  "ev": "告别 2026",
+  "ev_en": "Goodbye 2026",
+  "text": "翻出今年拍的第一张照片，发给照片里的人或者当时一起的人。",
+  "text_en": "Dig out the first photo you took this year and send it to the person in it, or whoever was with you.",
+  "from": "2026-12-01",
+  "to": "2026-12-31"
+ },
+ {
+  "id": "e1",
+  "lv": "m",
+  "ev": "告别 2026",
+  "ev_en": "Goodbye 2026",
+  "text": "写下 2026 年最尴尬的 3 件事，念给一个朋友听。",
+  "text_en": "Write down your 3 most embarrassing moments of 2026 and read them to a friend.",
+  "from": "2026-12-01",
+  "to": "2026-12-31"
+ },
+ {
+  "id": "e2",
+  "lv": "b",
+  "ev": "告别 2026",
+  "ev_en": "Goodbye 2026",
+  "text": "把今年说了要做却一直没做的一件事，在 12 月 31 日前做完。",
+  "text_en": "Finish the one thing you kept saying you'd do this year, before December 31.",
+  "from": "2026-12-01",
+  "to": "2026-12-31"
+ },
+ {
+  "id": "e3",
+  "lv": "s",
+  "ev": "圣诞",
+  "ev_en": "Christmas",
+  "text": "给一个不太熟的同事或邻居送一张手写贺卡。",
+  "text_en": "Give a handwritten card to a coworker or neighbor you don't know well.",
+  "from": "2026-12-20",
+  "to": "2026-12-26"
+ },
+ {
+  "id": "e4",
+  "lv": "m",
+  "ev": "圣诞",
+  "ev_en": "Christmas",
+  "text": "用 20 块钱给朋友准备一份最离谱但用得上的圣诞礼物。",
+  "text_en": "With $5, put together the most ridiculous but actually useful Christmas gift for a friend.",
+  "from": "2026-12-20",
+  "to": "2026-12-26"
+ },
+ {
+  "id": "e5",
+  "lv": "s",
+  "ev": "元旦",
+  "ev_en": "New Year",
+  "text": "新年第一句话，对第一个见到的人说一句真心夸奖。",
+  "text_en": "Make your first words of the new year a sincere compliment to the first person you see.",
+  "from": "2026-12-30",
+  "to": "2027-01-03"
+ },
+ {
+  "id": "e6",
+  "lv": "m",
+  "ev": "元旦",
+  "ev_en": "New Year",
+  "text": "写一张给 2027 年底自己的纸条，藏到 12 月才会翻到的地方。",
+  "text_en": "Write a note to yourself for the end of 2027 and hide it somewhere you'll only find in December.",
+  "from": "2026-12-30",
+  "to": "2027-01-03"
+ },
+ {
+  "id": "e7",
+  "lv": "b",
+  "ev": "元旦",
+  "ev_en": "New Year",
+  "text": "1 月 1 日早起看日出，拍下 2027 年的第一道光。",
+  "text_en": "Get up early on January 1 and photograph the first light of 2027.",
+  "from": "2026-12-30",
+  "to": "2027-01-03"
+ },
+ {
+  "id": "e8",
+  "lv": "s",
+  "ev": "1 月：新的自己",
+  "ev_en": "January: a new you",
+  "text": "换一个从没试过的发型或穿搭，出门一整天。",
+  "text_en": "Try a hairstyle or outfit you've never tried, and wear it out all day.",
+  "from": "2027-01-01",
+  "to": "2027-01-31"
+ },
+ {
+  "id": "e9",
+  "lv": "m",
+  "ev": "1 月：新的自己",
+  "ev_en": "January: a new you",
+  "text": "删掉手机里 50 张没用的照片，把最喜欢的一张设成壁纸。",
+  "text_en": "Delete 50 useless photos from your phone and set your favorite as the wallpaper.",
+  "from": "2027-01-01",
+  "to": "2027-01-31"
+ },
+ {
+  "id": "e10",
+  "lv": "b",
+  "ev": "1 月：新的自己",
+  "ev_en": "January: a new you",
+  "text": "报名一个你一直想学的课程，今天就上第一节。",
+  "text_en": "Sign up for a class you've always wanted to take, and do the first lesson today.",
+  "from": "2027-01-01",
+  "to": "2027-01-31"
+ },
+ {
+  "id": "e11",
+  "lv": "s",
+  "ev": "春节",
+  "ev_en": "Lunar New Year",
+  "text": "用一句方言或外语给家人拜年。",
+  "text_en": "Wish your family a happy new year in a dialect or another language.",
+  "from": "2027-02-01",
+  "to": "2027-02-20"
+ },
+ {
+  "id": "e12",
+  "lv": "m",
+  "ev": "春节",
+  "ev_en": "Lunar New Year",
+  "text": "学会包一种你从没包过的饺子或做一种年糕。",
+  "text_en": "Learn to make a kind of dumpling or rice cake you've never made.",
+  "from": "2027-02-01",
+  "to": "2027-02-20"
+ },
+ {
+  "id": "e13",
+  "lv": "m",
+  "ev": "春节",
+  "ev_en": "Lunar New Year",
+  "text": "给亲戚出一道脑筋急转弯，答不出来就要讲一个他小时候的糗事。",
+  "text_en": "Give a relative a riddle; if they can't answer, they have to tell an embarrassing story from their own childhood.",
+  "from": "2027-02-01",
+  "to": "2027-02-20"
+ },
+ {
+  "id": "e14",
+  "lv": "b",
+  "ev": "春节",
+  "ev_en": "Lunar New Year",
+  "text": "年夜饭上组织一个所有人都参加的小游戏，拍一张全家大合照。",
+  "text_en": "At the New Year's Eve dinner, run a little game everyone joins, and take a big family photo.",
+  "from": "2027-02-01",
+  "to": "2027-02-20"
+ },
+ {
+  "id": "e15",
+  "lv": "s",
+  "ev": "情人节",
+  "ev_en": "Valentine's Day",
+  "text": "给一个重要的人发一句你从没说出口的感谢。",
+  "text_en": "Send someone important a thank-you you've never said out loud.",
+  "from": "2027-02-10",
+  "to": "2027-02-15"
+ },
+ {
+  "id": "e16",
+  "lv": "m",
+  "ev": "情人节",
+  "ev_en": "Valentine's Day",
+  "text": "给自己写一封情书，读完封起来，一年后再打开。",
+  "text_en": "Write yourself a love letter, read it, seal it, and open it a year from now.",
+  "from": "2027-02-10",
+  "to": "2027-02-15"
+ },
+ {
+  "id": "e17",
+  "lv": "s",
+  "ev": "腊八节",
+  "ev_en": "Laba Festival",
+  "text": "腊八节：给一个老朋友发消息，用正好 8 个字总结你们认识以来最好笑的一件事。",
+  "text_en": "Laba Festival: message an old friend and sum up the funniest thing since you met in exactly 8 words.",
+  "from": "2027-01-12",
+  "to": "2027-01-15"
+ },
+ {
+  "id": "e18",
+  "lv": "m",
+  "ev": "腊八节",
+  "ev_en": "Laba Festival",
+  "text": "腊八节：只用家里现有的东西凑齐 8 种食材，煮一碗属于你的“野生腊八粥”，燕麦、花生、红枣都算。",
+  "text_en": "Laba Festival: gather 8 ingredients you already have at home and cook your own “wild Laba porridge”; oats, peanuts and dates all count.",
+  "from": "2027-01-12",
+  "to": "2027-01-15"
+ },
+ {
+  "id": "e19",
+  "lv": "s",
+  "ev": "大寒",
+  "ev_en": "Great Cold",
+  "text": "大寒前后，在冷窗户上哈一口气，画一幅只能存活 10 秒的画，赶在消失前拍下来。",
+  "text_en": "Around the Great Cold, breathe on a cold window, draw a picture that lasts 10 seconds, and photograph it before it fades.",
+  "from": "2027-01-17",
+  "to": "2027-01-20"
+ },
+ {
+  "id": "e20",
+  "lv": "m",
+  "ev": "大寒",
+  "ev_en": "Great Cold",
+  "text": "大寒：做一锅热乎乎的炖菜或小火锅，邀一个人来吃，规定饭桌上只许聊小时候的冬天。",
+  "text_en": "Great Cold: cook a warm stew or a small hot pot, invite someone over, and only talk about childhood winters at the table.",
+  "from": "2027-01-17",
+  "to": "2027-01-20"
+ },
+ {
+  "id": "e21",
+  "lv": "s",
+  "ev": "小年",
+  "ev_en": "Little New Year",
+  "text": "小年扫尘第一步：花 5 分钟给手机桌面大扫除，所有图标只许留在一屏里。",
+  "text_en": "Little New Year cleaning, step one: spend 5 minutes tidying your phone's home screen until every icon fits on one page.",
+  "from": "2027-01-27",
+  "to": "2027-01-31"
+ },
+ {
+  "id": "e22",
+  "lv": "m",
+  "ev": "小年",
+  "ev_en": "Little New Year",
+  "text": "小年扫尘：把家里最乱的一个抽屉整个倒出来重新整理，直到找到一件你以为早就丢了的东西。",
+  "text_en": "Little New Year cleaning: empty your messiest drawer and sort it until you find something you thought was long gone.",
+  "from": "2027-01-27",
+  "to": "2027-01-31"
+ },
+ {
+  "id": "e23",
+  "lv": "m",
+  "ev": "爆米花日",
+  "ev_en": "Popcorn Day",
+  "text": "美国爆米花日：用锅自己爆一锅爆米花，调一种你从没试过的口味（酱油、抹茶、辣椒面都行），请别人盲猜。",
+  "text_en": "National Popcorn Day: pop a pot of popcorn yourself in a flavor you've never tried (soy sauce, matcha, chili powder…) and have someone guess it blind.",
+  "from": "2027-01-17",
+  "to": "2027-01-19"
+ },
+ {
+  "id": "e24",
+  "lv": "b",
+  "ev": "志愿服务日",
+  "ev_en": "Day of Service",
+  "text": "美国把马丁·路德·金纪念日当作“志愿服务日”：花一天参加一次志愿活动，比如社区清洁、图书馆整理或动物救助站帮忙。",
+  "text_en": "In the US, MLK Day is a day of service: spend a day volunteering, like a neighborhood cleanup, sorting at a library or helping at an animal shelter.",
+  "from": "2027-01-14",
+  "to": "2027-01-18"
+ },
+ {
+  "id": "e25",
+  "lv": "s",
+  "ev": "本月热点",
+  "ev_en": "This month's buzz",
+  "text": "“坏回暖”上热搜了：今天出门前猜最高气温，晚上对答案，误差超过 2 度就给天气预报写一句表扬或道歉。",
+  "text_en": "Odd January warm spells are in the news: guess today's high before you go out, check it tonight, and if you're off by more than 2 degrees, write the forecast a compliment or an apology.",
+  "from": "2027-01-01",
+  "to": "2027-01-15"
+ },
+ {
+  "id": "e26",
+  "lv": "b",
+  "ev": "本月热点",
+  "ev_en": "This month's buzz",
+  "text": "趁冬天难得回暖，步行走完你城市里一条完整路线（一段河岸、一条老街或一整条公交线），每走一公里拍一张照。",
+  "text_en": "Make the most of a rare winter warm spell: walk one complete route in your city (a riverbank, an old street or a whole bus line) and take a photo every half mile.",
+  "from": "2027-01-01",
+  "to": "2027-01-15"
+ }
+]

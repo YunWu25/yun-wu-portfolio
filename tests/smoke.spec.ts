@@ -95,8 +95,8 @@ const MENU_ORDER = [
   'Math',
   'Eye Care',
   'Writing Lab',
-  'Trouble Maker',
   "Let's Game",
+  'Trouble Maker',
 ];
 
 for (const width of [1280, 390]) {
@@ -135,18 +135,81 @@ for (const width of [1280, 390]) {
 
 test('every Trouble Maker card opens the game, and its back link returns', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('language', 'en');
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('language', 'en');
+    }
   });
   for (const name of ['Small Trouble', 'Medium Trouble', 'Big Trouble', 'Story Trouble']) {
     await page.goto('/trouble-maker');
     await page.getByRole('link').filter({ hasText: name }).click();
     await expect(page).toHaveURL(/\/trouble-maker-app\//);
-    await expect(page.locator('h1')).toHaveText('麻烦公司');
+    await expect(page.locator('h1')).toHaveText('Trouble Maker', { useInnerText: true });
   }
-  const errors = collectErrors(page);
-  await page.locator('#draw').click();
-  await expect(page.locator('#task')).not.toBeEmpty();
   await page.getByRole('link', { name: '← Back to Trouble Maker' }).click();
   await expect(page).toHaveURL((url) => url.pathname === '/trouble-maker');
+});
+
+// A 1x1 PNG, used as "photo proof" in the game test.
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64'
+);
+
+test('Trouble Maker game: 3 spins, then 2 more 6 hours later; no repeats; both languages', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('language', 'en');
+    }
+  });
+  const errors = collectErrors(page);
+  await page.goto('/trouble-maker-app/index.html');
+  const spins = page.locator('#spins');
+  const draw = page.locator('#draw');
+  await expect(spins).toHaveText('Spins left: 3');
+
+  const drawn: string[] = [];
+  const spinOnce = async () => {
+    await draw.click();
+    await expect(page.locator('#lv')).toBeVisible();
+    drawn.push(await page.locator('#task').innerText());
+    // Finish it (no skipping: skips build black holes, which force a super trouble).
+    // Small troubles run on honor; the others take a photo (kept on the device).
+    await page.locator('#done').click();
+    if (await page.locator('#proof').isVisible()) {
+      await page
+        .locator('#photo')
+        .setInputFiles({ name: 'proof.png', mimeType: 'image/png', buffer: PNG });
+      await page.locator('#check').click();
+    }
+    await expect(page.locator('#lv')).toBeHidden();
+  };
+  for (const left of [2, 1]) {
+    await spinOnce();
+    await expect(spins).toHaveText(`Spins left: ${String(left)}`);
+  }
+  await spinOnce();
+  expect(new Set(drawn).size).toBe(3);
+  await expect(spins).toHaveText(/^Next 2 spins in (6h 0m|5h 59m)$/);
+  await expect(draw).toHaveText('Recharging');
+  await expect(draw).toBeDisabled();
+
+  // 6 hours later the ball recharges with 2 more.
+  await page.clock.fastForward('06:00:30');
+  await expect(spins).toHaveText('Spins left: 2');
+  await expect(draw).toBeEnabled();
+  await spinOnce();
+  await spinOnce();
+  await expect(draw).toBeDisabled();
+
+  await page.locator('#langsw').click();
+  await expect(page.locator('h1')).toHaveText('麻烦公司', { useInnerText: true });
+  await expect(draw).toHaveText('水晶球充能中');
+  expect(await page.evaluate(() => localStorage.getItem('language'))).toBe('zh');
   expect(errors).toEqual([]);
 });

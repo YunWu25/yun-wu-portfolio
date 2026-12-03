@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>麻烦公司 Trouble Maker</title>
+<script>(function(){var l;try{l=localStorage.getItem("language")}catch(e){}if(l!=="en"&&l!=="zh")l=/^zh/i.test(navigator.language||"")?"zh":"en";document.documentElement.lang=l==="en"?"en":"zh-CN"})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: dreamy, magical, a little mischievous — the universe hands you trouble
    IDEA: a crystal galaxy orb / oracle; skipped troubles become black holes; done troubles become your constellation
@@ -139,24 +140,30 @@ label{letter-spacing:.02em}
 @media(max-width:600px){.adm-form{grid-template-columns:minmax(0,1fr)}.arow{grid-template-columns:minmax(0,1fr)}}
 .note{font-size:13px;color:var(--mut);margin-top:16px}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.portal{max-width:340px}.row3{grid-template-columns:minmax(0,1fr)}}
+/* Two languages: every text has a .zh and an .en version; <html lang> picks one. */
+html[lang="en"] .zh,html:not([lang="en"]) .en{display:none!important}
+html[lang="en"] body{font-family:"Inter",system-ui,sans-serif}
 /* yunwustudio.com: a way back to the site */
 .back{position:fixed;top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:5;
  font-size:14px;color:var(--mut);text-decoration:none;padding:6px 14px;border-radius:99px;border:1px solid var(--edge);
  background:rgba(7,7,32,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:color .2s,border-color .2s}
 .back:hover{color:#fff;border-color:rgba(200,190,255,.6)}
 .back:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+.langsw{position:fixed;top:max(14px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:5;
+ min-height:0;font:400 14px "Noto Sans SC",sans-serif;padding:6px 14px;color:var(--mut);background:rgba(7,7,32,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.langsw:hover{color:#fff}
 @media(max-width:600px){main{padding-top:40px}}
 </style>
 </head>
 <body>
 <div class="sky"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
-<a class="back" href="/trouble-maker" id="back">← 返回麻烦公司</a>
-<script>try{if(localStorage.getItem("language")==="en")document.getElementById("back").textContent="← Back to Trouble Maker"}catch(e){}</script>
+<a class="back" href="/trouble-maker"><span class="zh">← 返回麻烦公司</span><span class="en">← Back to Trouble Maker</span></a>
+<button class="langsw" id="langsw" type="button"><span class="zh">EN</span><span class="en">中文</span></button>
 <main>
 <section class="band">
- <h1>麻烦公司</h1>
- <p class="sub">生活太无聊？向宇宙许个愿，它会还你一点麻烦。每天转一次。</p>
+ <h1><span class="zh">麻烦公司</span><span class="en">Trouble Maker</span></h1>
+ <p class="sub"><span class="zh">生活太无聊？向宇宙许个愿，它会还你一点麻烦。每天先送 3 次，用完后每 6 小时再送 2 次。</span><span class="en">Life boring? Make a wish to the universe and it will hand you a little trouble. 3 free spins a day, then 2 more every 6 hours after you run out.</span></p>
  <div class="events" id="events"></div>
  <div class="stage">
   <div class="portal" id="portal" role="button" tabindex="0" aria-label="转动水晶球，领取麻烦">
@@ -221,25 +228,26 @@ label{letter-spacing:.02em}
    <p class="task" id="task"></p>
    <div class="btns">
     <button class="pri" id="draw">转动水晶球</button>
-    <button id="done" disabled>搞定了</button>
-    <button id="skip" disabled>怂了，跳过</button>
+    <button id="done" disabled><span class="zh">搞定了</span><span class="en">Done it!</span></button>
+    <button id="skip" disabled><span class="zh">怂了，跳过</span><span class="en">Too scared, skip</span></button>
    </div>
    <div class="proof" id="proof" hidden>
-    <div>这个麻烦需要<b>拍照证明</b>。今日暗号：<b id="req"></b></div>
+    <div><span class="zh">这个麻烦需要<b>拍照证明</b>。今日暗号：</span><span class="en">This one needs <b>photo proof</b>. Today's code: </span><b id="req"></b></div>
     <div class="pick"><input type="file" id="photo" accept="image/*" capture="environment" aria-label="上传证明照片"><img id="prev" alt="照片预览"></div>
-    <div class="btns"><button class="pri" id="check" disabled>提交证明</button><button id="cancelP">再想想</button></div>
+    <div class="btns"><button class="pri" id="check" disabled><span class="zh">提交证明</span><span class="en">Submit proof</span></button><button id="cancelP"><span class="zh">再想想</span><span class="en">Let me think</span></button></div>
     <p class="mut" id="pmsg">照片不会上传或保存。别拍陌生人的脸。</p>
    </div>
-   <p class="mut">水晶球概率：小麻烦 55%｜中麻烦 35%｜大麻烦 10%</p>
+   <p class="mut"><span class="zh">水晶球概率：小麻烦 55%｜中麻烦 35%｜大麻烦 10%</span><span class="en">Crystal ball odds: small 55% | medium 35% | big 10%</span></p>
+   <p class="mut" id="spins"></p>
   </div>
  </div>
- <div class="host"><div class="av">星</div><div class="hostcol"><div class="who"><b>星际主持人</b><span class="tone" id="tone"></span></div><div class="bub"><span id="bub"></span><span class="caret" id="caret"></span></div><span class="sr" id="bubSr" aria-live="polite"></span></div></div>
+ <div class="host"><div class="av"><span class="zh">星</span><span class="en">★</span></div><div class="hostcol"><div class="who"><b><span class="zh">星际主持人</span><span class="en">Star Host</span></b><span class="tone" id="tone"></span></div><div class="bub"><span id="bub"></span><span class="caret" id="caret"></span></div><span class="sr" id="bubSr" aria-live="polite"></span></div></div>
 </section>
 
 <section class="band stack">
  <div class="card">
-  <h2>麻烦黑洞</h2>
-  <p style="margin:0">每跳过一次，就多一个黑洞。三个黑洞连成一线时，水晶球只会转出<b style="color:var(--mg)">超级麻烦</b>，而且不能再跳过。</p>
+  <h2><span class="zh">麻烦黑洞</span><span class="en">Trouble Black Holes</span></h2>
+  <p style="margin:0"><span class="zh">每跳过一次，就多一个黑洞。三个黑洞连成一线时，水晶球只会转出<b style="color:var(--mg)">超级麻烦</b>，而且不能再跳过。</span><span class="en">Every skip adds a black hole. When three line up, the crystal ball only gives <b style="color:var(--mg)">super trouble</b>, and it can't be skipped.</span></p>
   <div class="holes" id="holes"></div>
   <p class="mut" id="debtMsg"></p>
  </div>
@@ -256,12 +264,12 @@ label{letter-spacing:.02em}
   <p class="mut" id="aiMsg">需要授权后，由 Claude 现场生成任务。</p>
  </div>
  <div class="card">
-  <h2>你的麻烦星座</h2>
+  <h2><span class="zh">你的麻烦星座</span><span class="en">Your Trouble Constellation</span></h2>
   <div class="stats" id="stats"></div>
   <div class="fig"><svg id="sky" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet"></svg></div>
-  <div class="legend"><span><i style="background:var(--cy)"></i>小麻烦</span><span><i style="background:var(--gd)"></i>中麻烦</span><span><i style="background:var(--mg)"></i>大麻烦</span><span><i style="background:#fff;box-shadow:0 0 6px #fff"></i>超级麻烦</span><span><i style="background:none;border:1.5px solid #ffc46b"></i>金圈 = AI 审核通过</span></div>
-  <p class="note">每完成一个麻烦，就点亮一颗星。小麻烦靠诚信；中、大、超级麻烦要拍照证明。所有麻烦都可以跳过（超级麻烦除外），不涉及危险、违法或大额花费。</p>
-  <p class="note" id="sync">正在连接你的星空……</p>
+  <div class="legend"><span><i style="background:var(--cy)"></i><span class="zh">小麻烦</span><span class="en">Small</span></span><span><i style="background:var(--gd)"></i><span class="zh">中麻烦</span><span class="en">Medium</span></span><span><i style="background:var(--mg)"></i><span class="zh">大麻烦</span><span class="en">Big</span></span><span><i style="background:#fff;box-shadow:0 0 6px #fff"></i><span class="zh">超级麻烦</span><span class="en">Super</span></span><span><i style="background:none;border:1.5px solid #ffc46b"></i><span class="zh">金圈 = AI 审核通过</span><span class="en">Gold ring = passed AI check</span></span></div>
+  <p class="note"><span class="zh">每完成一个麻烦，就点亮一颗星。小麻烦靠诚信；中、大、超级麻烦要拍照证明。所有麻烦都可以跳过（超级麻烦除外），不涉及危险、违法或大额花费。</span><span class="en">Every trouble you finish lights a star. Small troubles run on honor; medium, big and super troubles need a photo. Any trouble can be skipped (except super trouble), and none involve danger, anything illegal or big spending.</span></p>
+  <p class="note" id="sync"><span class="zh">正在连接你的星空……</span><span class="en">Connecting to your sky…</span></p>
   <div class="btns" id="resetRow" hidden><button id="reset">清空我的星空（测试用）</button></div>
  </div>
  <div class="card" id="admin" hidden>
@@ -295,6 +303,17 @@ const POOL={
  x:["超级麻烦：24 小时内完成 3 个小麻烦 + 1 个中麻烦，全程拍照记录。","超级麻烦：组织一次“陌生饭局”，拉 3 个不同圈子的朋友吃饭。","超级麻烦：做一件你说了一年都没做的事，今天开始，发出第一步的证明。"]};
 const NAME={s:"小麻烦",m:"中麻烦",b:"大麻烦",x:"超级麻烦"};
 const COL={s:"#5fe3ff",m:"#ffc46b",b:"#ff5fc8",x:"#ffffff"};
+/* ---------- two languages (zh / en), same choice as yunwustudio.com ---------- */
+let LANG=document.documentElement.lang==="en"?"en":"zh";
+const L=(zh,en)=>LANG==="en"?en:zh;
+const NAME_EN={s:"Small trouble",m:"Medium trouble",b:"Big trouble",x:"Super trouble"};
+const nm=lv=>(LANG==="en"?NAME_EN:NAME)[lv];
+const POOL_EN={"s": ["Take a different way home today, with at least 3 turns you've never taken.", "Eat a whole meal with your non-dominant hand.", "Message the 17th person in your contacts: “Just thought of you.”", "Today you can't say “um”, “OK” or “haha”.", "Photograph the ugliest thing you see today and give it a compliment.", "Find a song in a language you don't understand and listen to the whole thing.", "Tonight, find the 3 brightest stars and give them names.", "Set your phone wallpaper to the first photo you take today.", "Explain what you did today to a friend using only three emoji.", "Flip a coin to decide what you eat for lunch."], "m": ["Go into a place you've never been and order the 3rd item on the menu, no looking at pictures.", "Ride a bus to the end of the line, stay 30 minutes, then come back.", "Find out the hidden talent of a shop worker or a neighbor.", "Go out with only $5 and get through a whole afternoon.", "Learn a tongue twister and perform it for family or friends tonight.", "Go a whole day without maps; ask for directions instead.", "Pick a random library book, read page 50, and write one sentence about it.", "Call someone you haven't talked to in ages and chat for 5 full minutes.", "Tonight, turn off every light and spend 30 minutes just looking out the window."], "b": ["Flip a coin to pick a direction, ride for 1 hour, get off wherever you are and eat a meal there.", "Spend a day learning a skill you've never touched, and share the result tonight.", "Meet up with an old friend you haven't seen in 5 years.", "Sign up for something you know nothing about: stand-up, pottery, a board-game night.", "Go to the darkest spot near your city and see a real starry sky."], "x": ["Super trouble: within 24 hours, do 3 small troubles + 1 medium trouble, with photos of all of it.", "Super trouble: host a “strangers' dinner” with 3 friends from different circles.", "Super trouble: start the thing you've been talking about for a year, today, and show proof of the first step."]};
+const REQ_EN=["Hold up 3 fingers in the photo", "Show one of your shoes in the photo", "Put a note with today's date in a corner of the photo", "Make a heart with your hands in the photo", "Get something blue in the photo", "Shoot it tilted 45 degrees"];
+const TONES_EN={"mystic": {"n": "Mystic", "greet": ["{t}. The stars whispered to me that you've been a little… too calm today.", "Shh — the universe just turned to your name, and it frowned a little.", "You came. I've waited so long the stars have moved twice."], "draw": ["The star trails have stopped. Fate says: this one.", "The mist in the crystal ball is clearing… do you see it?", "This is no coincidence. The universe is never random."], "x": ["The three black holes have aligned. An old rule wakes: this time, there's no escape.", "The sky dimmed for a moment. Super trouble has arrived."], "event": ["Tonight's sky is special. The door to “{ev}” only opens for a few days.", "I can sense “{ev}” in the air. This star only appears now."], "done": ["Another star is lit. The universe is keeping a record of you.", "I saw it. That light is yours."], "streak": ["{n} days in a row. A path that's yours alone has appeared on the star map.", "{n} days now. Even shooting stars are steering around you."], "skip": ["You turned away. But the black hole… is still watching.", "The starlight dimmed a little. That's fine, the universe is patient."], "clear": ["The black holes scatter, and the sky breathes again."], "used": ["The crystal ball is asleep. In a few hours it will wake for you again.", "This round of fate has been given. Don't be greedy, mortal."], "proof": ["Hand your story to the stars with a photo."], "fail": ["The stars squinted for a long time… they can't find your story in this photo."], "pass": ["The stars nodded. This one goes on your star map."], "reset": ["Everything returns to zero. A new universe begins from a speck of dust."]}, "playful": {"n": "Playful", "greet": ["{t}! Another day of boredom chasing you around? Hehe, I'm here to rescue you.", "Oh, you're here? Want the universe to prank you a little today?", "Ding-dong! Your personal troublemaker is online."], "draw": ["Ta-da! One freshly baked trouble, please sign here~", "Hehe, I really like this one. You will too… probably?", "Got one! Don't run, I saw you thinking about it."], "x": ["Whoa — all three black holes! Your super gift pack has arrived, no returns~"], "event": ["Limited edition! A “{ev}” special, gone when it's gone~", "Hehe, you drew a “{ev}” exclusive. Lucky hands!"], "done": ["Yay! Another one done! Here, have some stardust.", "You actually did it? I thought you'd wriggle out of it, haha."], "streak": ["{n} days in a row! Are you secretly falling for trouble?", "{n} days without a break, more loyal than I am to my shows!"], "skip": ["Aww, chickened out? It's fine, I wrote it in my little notebook~", "Skipping is allowed, but the black hole is giggling, hehe."], "clear": ["You scared the black holes away! Nicely done~"], "used": ["This round is used up! Come play again in a few hours!", "Nope, nope, let the crystal ball recharge first, greedy~"], "proof": ["Come on, show me a photo, I'm so curious!"], "fail": ["Hmm… this photo seems to tell a different story. Take another?"], "pass": ["Approved! You're way more reliable than I thought~"], "reset": ["All cleared! Let's pretend we just met~"]}, "snarky": {"n": "Snarky", "greet": ["{t}. Back again? Your life really must be boring.", "Oh, it's you. Planning another perfectly ordinary day?", "Welcome back, bored earthling."], "draw": ["Here, take it. Don't tell me you can't even do this.", "This one. The universe doesn't indulge picky people.", "Got it. I bet you'll hesitate for three seconds."], "x": ["Three black holes. Time to pay back what you owe, with interest."], "event": ["A “{ev}” exclusive. Everyone else is celebrating; at least do something.", "Congrats, a “{ev}” special. Don't waste it."], "done": ["Fine, you've got something.", "You actually finished? I take back half the sarcasm."], "streak": ["{n} days in a row? OK, I admit you're not just a passing phase.", "{n} days now. Keep this up and I'll need new lines."], "skip": ["Of course. I knew it.", "Skipping? Your comfort zone sure is soft and warm."], "clear": ["Debt paid. Don't run up another one, I'm busy."], "used": ["Can't remember the rules? Wait a few hours.", "You've had this round. Stop stalling and go live."], "proof": ["Talk is cheap. Where's the photo?"], "fail": ["This photo… are you serious? Retake it."], "pass": ["Fine, it passes. Don't get cocky."], "reset": ["Cleared. Hopefully you won't give up so fast this time."]}, "gentle": {"n": "Gentle", "greet": ["{t}. You've worked hard today. How about a small surprise for yourself?", "You're here. However today went, I'm here to find some fun with you.", "Take it slow, no rush. Today's little trouble will lighten things up."], "draw": ["This one is just right. Give it a try; it's fine if you can't.", "I think you'll like this one.", "Go on, I'll be right here when you get back."], "x": ["The three black holes are here. Don't be afraid, I'm with you this time."], "event": ["This little trouble only comes with “{ev}”. Enjoy these few days.", "Happy “{ev}”. This star is for you."], "done": ["How lovely, you've made yourself another small memory.", "Well done. I'm happy for you."], "streak": ["{n} days in a row now. You're changing little by little, truly.", "{n} days. Every single one counts."], "skip": ["If you're tired today, rest. Trying tomorrow is good too.", "That's OK. Skipping is a choice too."], "clear": ["The black holes are gone. You've always been braver than you think."], "used": ["This round is done. Take a break, see you in a few hours.", "New troubles are on the way. Rest a little first."], "proof": ["Take a photo. I'd love to see your little adventure."], "fail": ["Just a tiny bit missing. No rush, try once more."], "pass": ["I see it. You really did it."], "reset": ["Starting over is fine too. There's still time for everything."]}, "drama": {"n": "Drama", "greet": ["{t}!! Oh my, you're finally here, I've waited in this sky until the flowers wilted!", "All rise! The Boredom Terminator has arrived!!", "The wheels of fate… are turning! (They're not, but we need the mood.)"], "draw": ["Here it comes!! The fortune of fate!! Look!!", "At this moment, the whole universe holds its breath!!", "Ahh — it's this one! THIS one! I knew it all along!"], "x": ["Alert! Alert! Three black holes in a line! Super trouble is landing on Earth!!"], "event": ["Extra, extra! “{ev}” limited trouble! Only a few days in the whole universe!!", "Chosen one! You drew the “{ev}” special episode!!"], "done": ["Where's the applause?! Let me hear the whole universe clap!!", "Legend! You're a legend! This goes in the history of the galaxy!"], "streak": ["{n} days in a row!! What superhuman willpower! I'm crying!", "{n}-day combo!! The universe leaderboard is being rewritten for you!!"], "skip": ["Noooo — how could you walk away! The black hole is weeping!!", "My heart is broken… but it's fine, we have another chance tomorrow!!"], "clear": ["The black holes collapsed!! Light returns to the universe!! So moving!!"], "used": ["This round's episodes are over! Tune in again in a few hours!!", "The crystal ball has fainted! Come back in a few hours to wake it!!"], "proof": ["Evidence! I need evidence!! Show me that thrilling moment!"], "fail": ["This… this isn't the finale I wanted! Again!!"], "pass": ["Approved!! The whole universe cheers for you!!"], "reset": ["Time rewinds!! The universe reboots!! Episode one, starting now!!"]}};
+/* Spins: 3 free each day. When they run out, the ball recharges: 2 more, 6 hours after the last spin.
+   (Repeats each time you run out; a new day starts again at 3.) */
+const SPINS=3,REFILL=2,WAIT=6*3600e3;
 const TONES={
  mystic:{n:"神秘",c:"#9fe9ff",
   greet:["{t}好。星星在我耳边说，你今天有点……太平静了。","嘘——宇宙刚刚翻到你的名字，它皱了一下眉。","你来了。我等你很久了，久到星星都换了两次位置。"],
@@ -305,7 +324,7 @@ const TONES={
   streak:["连续 {n} 天。星图上出现了一条只属于你的轨迹。","{n} 天了，连流星都开始绕着你走。"],
   skip:["你转身了。可是黑洞……一直在看着。","星光暗了一点。没关系，宇宙有的是耐心。"],
   clear:["黑洞散去，星空重新呼吸。"],
-  used:["水晶球已经沉睡。明天，它会再为你醒来。","今天的命运已经给出，别贪心，凡人。"],
+  used:["水晶球已经沉睡。几个小时后，它会再为你醒来。","这一轮的命运都已给出，别贪心，凡人。"],
   proof:["用一张照片，把你的故事交给星星吧。"],
   fail:["星星眯着眼看了很久……这张照片，它认不出你的故事。"],
   pass:["星星点头了。这一笔，写进了你的星图。"],
@@ -319,7 +338,7 @@ const TONES={
   streak:["连续 {n} 天！你是不是偷偷爱上麻烦了？","{n} 天不断更，比我追剧还勤快！"],
   skip:["哎呀，怂啦？没事没事，我帮你记小本本上了～","跳过可以，但是黑洞在偷笑哦嘿嘿。"],
   clear:["黑洞被你吓跑啦！干得漂亮～"],
-  used:["今天的份已经用完啦，明天再来找我玩！","不行不行，一天只能转一次，贪心鬼～"],
+  used:["这一轮用完啦，过几个小时再来找我玩！","不行不行，等水晶球充好电再说，贪心鬼～"],
   proof:["来来来，拍张照给我看看，我超好奇！"],
   fail:["嗯……这张照片好像在讲另一个故事耶，再拍一张？"],
   pass:["审核通过！你比我想的靠谱多啦～"],
@@ -333,7 +352,7 @@ const TONES={
   streak:["连续 {n} 天？好吧，我承认你不是三分钟热度。","{n} 天了。再坚持下去，我就得换一套台词了。"],
   skip:["果然。我就知道。","跳过？你的舒适区真是又软又暖啊。"],
   clear:["债还清了。下次别再欠了，我很忙的。"],
-  used:["一天一次，规则都记不住？明天再来。","今天的已经给过了。别磨蹭，去生活。"],
+  used:["规则都记不住？等几个小时再来。","这一轮已经给过了。别磨蹭，去生活。"],
   proof:["口说无凭。照片呢？"],
   fail:["这照片……你是认真的吗？重拍。"],
   pass:["行，过了。别太得意。"],
@@ -347,7 +366,7 @@ const TONES={
   streak:["已经连续 {n} 天了，你在一点点改变，真的。","{n} 天，每一天都算数。"],
   skip:["今天累了就休息吧，明天再试也很好。","没关系，跳过也是一种选择。"],
   clear:["黑洞都散了，你一直比自己想象的勇敢。"],
-  used:["今天的已经完成啦，好好休息，明天见。","明天还有新的麻烦在等你，先睡个好觉吧。"],
+  used:["这一轮已经完成啦，休息一下，过几个小时见。","新的麻烦正在路上，先歇一会儿吧。"],
   proof:["拍一张照片吧，我想看看你的这段小冒险。"],
   fail:["好像还差一点点，不着急，再试一次就好。"],
   pass:["我看到了，你真的做到了。"],
@@ -361,25 +380,31 @@ const TONES={
   streak:["连续 {n} 天！！这是什么神仙毅力！我哭了！","{n} 天连击！！宇宙排行榜要为你改写了！！"],
   skip:["不——！你怎么能转身离开！黑洞在哭泣！！","心碎了……但没关系，明天我们还有机会！！"],
   clear:["黑洞崩塌了！！光明重回宇宙！！感天动地！！"],
-  used:["今日剧集已结束！请于明日同一星空准时收看！！","水晶球累晕过去了！明天再来救醒它！！"],
+  used:["本轮剧集已结束！几小时后同一星空准时收看！！","水晶球累晕过去了！过几个小时再来救醒它！！"],
   proof:["证据！我需要证据！！让我看看那激动人心的瞬间！"],
   fail:["这……这不是我想看的大结局！再来一次！！"],
   pass:["审核通过！！全宇宙为你欢呼！！"],
   reset:["时间倒流！！宇宙重启！！第一集，开播！！"]}};
 const TKEYS=Object.keys(TONES);let lastTone="",recent=[];
-const timeWord=()=>{const h=new Date().getHours();return h<5?"深夜":h<11?"早上":h<14?"中午":h<18?"下午":h<23?"晚上":"深夜"};
+const tones=()=>LANG==="en"?TONES_EN:TONES;
+const timeWord=()=>{const h=new Date().getHours();
+ if(LANG==="en")return h<5?"Hey, night owl":h<12?"Good morning":h<18?"Good afternoon":h<23?"Good evening":"Hey, night owl";
+ return h<5?"深夜":h<11?"早上":h<14?"中午":h<18?"下午":h<23?"晚上":"深夜"};
 function line(key,vars={}){let tk;do tk=pick(TKEYS);while(tk===lastTone&&TKEYS.length>1);lastTone=tk;
- const T=TONES[tk],opts=(T[key]||[]).filter(x=>!recent.includes(x)),src=opts.length?opts:T[key]||["……"];
+ const T=tones()[tk],opts=(T[key]||[]).filter(x=>!recent.includes(x)),src=opts.length?opts:T[key]||["……"];
  const raw=pick(src);recent.push(raw);if(recent.length>12)recent.shift();
  return{text:raw.replace("{t}",timeWord()).replace("{ev}",vars.ev||"").replace("{n}",vars.n||""),tone:tk}}
-const IDLE="水晶球里藏着今天的麻烦。<br>小、中、大，开了才知道。";
+const IDLE=()=>L("水晶球里藏着今天的麻烦。<br>小、中、大，开了才知道。","Today's trouble is hiding in the crystal ball.<br>Small, medium or big: you'll see when it opens.");
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const BLANK=()=>({debt:0,done:[],cur:null,last:"",streak:0,lastDone:""});
+const BLANK=()=>({debt:0,done:[],cur:null,last:"",streak:0,lastDone:"",day:"",left:SPINS,refillAt:0,seen:[]});
 const clean=o=>{const b=BLANK();if(o&&typeof o==="object"){b.debt=Math.max(0,Math.min(3,+o.debt||0));b.done=Array.isArray(o.done)?o.done.slice(-500):[];
- b.cur=o.cur&&NAME[o.cur.lv]&&o.cur.text?{lv:String(o.cur.lv),text:String(o.cur.text),ev:String(o.cur.ev||""),req:o.cur.req?String(o.cur.req):undefined}:null;
- b.last=String(o.last||"");b.streak=+o.streak||0;b.lastDone=String(o.lastDone||"")}return JSON.parse(JSON.stringify(b))};
+ b.cur=o.cur&&NAME[o.cur.lv]&&o.cur.text?{lv:String(o.cur.lv),text:String(o.cur.text),ev:String(o.cur.ev||""),id:o.cur.id?String(o.cur.id):undefined,req:o.cur.req?String(o.cur.req):undefined}:null;
+ b.last=String(o.last||"");b.streak=+o.streak||0;b.lastDone=String(o.lastDone||"");
+ b.day=String(o.day||"");b.left=Math.max(0,Math.min(SPINS,o.left===undefined?SPINS:+o.left||0));b.refillAt=+o.refillAt||0;
+ b.seen=Array.isArray(o.seen)?o.seen.slice(-10).map(String):[];
+ if(!b.day&&b.last){b.day=b.last;b.left=SPINS-1}}  /* older saves: one spin used that day */return JSON.parse(JSON.stringify(b))};
 let st=BLANK();
 try{st=clean(JSON.parse(localStorage.getItem("trouble-v1")||"null"))}catch(e){}
 let sample=null,imgOK=false,db=null,progRef=null,saving=Promise.resolve(),testMode=false,canAdmin=false;
@@ -387,15 +412,16 @@ const save=()=>{try{localStorage.setItem("trouble-v1",JSON.stringify(st))}catch(
  if(progRef){const body=JSON.parse(JSON.stringify(st)),ref=progRef;
   saving=saving.then(()=>ref.set(body)).catch(e=>{if(e&&(e.code==="invalid_argument"||e.code==="revoked"||e.code==="not_granted")){progRef=null;$("sync").textContent="这个账号不能保存进度，进度只存在这台设备。"}})}};
 let sayTok=0;
-function say(msg){const o=typeof msg==="string"?{text:msg,tone:""}:msg,tok=++sayTok,el=$("bub"),cr=$("caret"),T=TONES[o.tone];
- $("tone").textContent=T?T.n:"";$("tone").style.color=T?T.c:"";$("tone").hidden=!T;$("bubSr").textContent=o.text;
+let lastSaid=null;
+function say(msg){const o=typeof msg==="string"?{text:msg,tone:""}:msg,tok=++sayTok,el=$("bub"),cr=$("caret"),T=TONES[o.tone],Tn=tones()[o.tone];lastSaid=o;
+ $("tone").textContent=Tn?Tn.n:"";$("tone").style.color=T?T.c:"";$("tone").hidden=!T;$("bubSr").textContent=o.text;
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=o.text;cr.classList.add("off");return}
  cr.classList.add("off");el.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
  const chars=[...o.text];let i=0;
- const speed=o.tone==="drama"?28:o.tone==="gentle"?62:o.tone==="mystic"?70:o.tone==="snarky"?40:45;
+ const speed=(o.tone==="drama"?28:o.tone==="gentle"?62:o.tone==="mystic"?70:o.tone==="snarky"?40:45)*(LANG==="en"?.45:1);
  setTimeout(function type(){if(tok!==sayTok)return;if(i===0){el.textContent="";cr.classList.remove("off")}
   el.textContent+=chars[i++];if(i>=chars.length){setTimeout(()=>{if(tok===sayTok)cr.classList.add("off")},1800);return}
-  const ch=chars[i-1],p="，、；：".includes(ch)?180:"。！？…".includes(ch)?380:"—～".includes(ch)?120:0;
+  const ch=chars[i-1],p="，、；：,;:".includes(ch)?180:"。！？….!?".includes(ch)?380:"—～~".includes(ch)?120:0;
   setTimeout(type,speed*(.6+Math.random()*.8)+p)},500+Math.random()*500)}
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const todayKey=()=>ymd(new Date());
@@ -403,16 +429,28 @@ const yKey=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
 const today=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}`};
 /* task library: shared db when available, built-in pool otherwise */
 let TASKS=null;
-const EVENTS=[{"id": "e0", "lv": "s", "text": "翻出今年拍的第一张照片，发给照片里的人或者当时一起的人。", "ev": "告别 2026", "from": "2026-12-01", "to": "2026-12-31", "on": true}, {"id": "e1", "lv": "m", "text": "写下 2026 年最尴尬的 3 件事，念给一个朋友听。", "ev": "告别 2026", "from": "2026-12-01", "to": "2026-12-31", "on": true}, {"id": "e2", "lv": "b", "text": "把今年说了要做却一直没做的一件事，在 12 月 31 日前做完。", "ev": "告别 2026", "from": "2026-12-01", "to": "2026-12-31", "on": true}, {"id": "e3", "lv": "s", "text": "给一个不太熟的同事或邻居送一张手写贺卡。", "ev": "圣诞", "from": "2026-12-20", "to": "2026-12-26", "on": true}, {"id": "e4", "lv": "m", "text": "用 20 块钱给朋友准备一份最离谱但用得上的圣诞礼物。", "ev": "圣诞", "from": "2026-12-20", "to": "2026-12-26", "on": true}, {"id": "e5", "lv": "s", "text": "新年第一句话，对第一个见到的人说一句真心夸奖。", "ev": "元旦", "from": "2026-12-30", "to": "2027-01-03", "on": true}, {"id": "e6", "lv": "m", "text": "写一张给 2027 年底自己的纸条，藏到 12 月才会翻到的地方。", "ev": "元旦", "from": "2026-12-30", "to": "2027-01-03", "on": true}, {"id": "e7", "lv": "b", "text": "1 月 1 日早起看日出，拍下 2027 年的第一道光。", "ev": "元旦", "from": "2026-12-30", "to": "2027-01-03", "on": true}, {"id": "e8", "lv": "s", "text": "换一个从没试过的发型或穿搭，出门一整天。", "ev": "1 月：新的自己", "from": "2027-01-01", "to": "2027-01-31", "on": true}, {"id": "e9", "lv": "m", "text": "删掉手机里 50 张没用的照片，把最喜欢的一张设成壁纸。", "ev": "1 月：新的自己", "from": "2027-01-01", "to": "2027-01-31", "on": true}, {"id": "e10", "lv": "b", "text": "报名一个你一直想学的课程，今天就上第一节。", "ev": "1 月：新的自己", "from": "2027-01-01", "to": "2027-01-31", "on": true}, {"id": "e11", "lv": "s", "text": "用一句方言或外语给家人拜年。", "ev": "春节", "from": "2027-02-01", "to": "2027-02-20", "on": true}, {"id": "e12", "lv": "m", "text": "学会包一种你从没包过的饺子或做一种年糕。", "ev": "春节", "from": "2027-02-01", "to": "2027-02-20", "on": true}, {"id": "e13", "lv": "m", "text": "给亲戚出一道脑筋急转弯，答不出来就要讲一个他小时候的糗事。", "ev": "春节", "from": "2027-02-01", "to": "2027-02-20", "on": true}, {"id": "e14", "lv": "b", "text": "年夜饭上组织一个所有人都参加的小游戏，拍一张全家大合照。", "ev": "春节", "from": "2027-02-01", "to": "2027-02-20", "on": true}, {"id": "e15", "lv": "s", "text": "给一个重要的人发一句你从没说出口的感谢。", "ev": "情人节", "from": "2027-02-10", "to": "2027-02-15", "on": true}, {"id": "e16", "lv": "m", "text": "给自己写一封情书，读完封起来，一年后再打开。", "ev": "情人节", "from": "2027-02-10", "to": "2027-02-15", "on": true}, {"id": "e17", "lv": "s", "text": "腊八节：给一个老朋友发消息，用正好 8 个字总结你们认识以来最好笑的一件事。", "ev": "腊八节", "from": "2027-01-12", "to": "2027-01-15", "on": true}, {"id": "e18", "lv": "m", "text": "腊八节：只用家里现有的东西凑齐 8 种食材，煮一碗属于你的“野生腊八粥”，燕麦、花生、红枣都算。", "ev": "腊八节", "from": "2027-01-12", "to": "2027-01-15", "on": true}, {"id": "e19", "lv": "s", "text": "大寒前后，在冷窗户上哈一口气，画一幅只能存活 10 秒的画，赶在消失前拍下来。", "ev": "大寒", "from": "2027-01-17", "to": "2027-01-20", "on": true}, {"id": "e20", "lv": "m", "text": "大寒：做一锅热乎乎的炖菜或小火锅，邀一个人来吃，规定饭桌上只许聊小时候的冬天。", "ev": "大寒", "from": "2027-01-17", "to": "2027-01-20", "on": true}, {"id": "e21", "lv": "s", "text": "小年扫尘第一步：花 5 分钟给手机桌面大扫除，所有图标只许留在一屏里。", "ev": "小年", "from": "2027-01-27", "to": "2027-01-31", "on": true}, {"id": "e22", "lv": "m", "text": "小年扫尘：把家里最乱的一个抽屉整个倒出来重新整理，直到找到一件你以为早就丢了的东西。", "ev": "小年", "from": "2027-01-27", "to": "2027-01-31", "on": true}, {"id": "e23", "lv": "m", "text": "美国爆米花日：用锅自己爆一锅爆米花，调一种你从没试过的口味（酱油、抹茶、辣椒面都行），请别人盲猜。", "ev": "爆米花日", "from": "2027-01-17", "to": "2027-01-19", "on": true}, {"id": "e24", "lv": "b", "text": "美国把马丁·路德·金纪念日当作“志愿服务日”：花一天参加一次志愿活动，比如社区清洁、图书馆整理或动物救助站帮忙。", "ev": "志愿服务日", "from": "2027-01-14", "to": "2027-01-18", "on": true}, {"id": "e25", "lv": "s", "text": "“坏回暖”上热搜了：今天出门前猜最高气温，晚上对答案，误差超过 2 度就给天气预报写一句表扬或道歉。", "ev": "本月热点", "from": "2027-01-01", "to": "2027-01-15", "on": true}, {"id": "e26", "lv": "b", "text": "趁冬天难得回暖，步行走完你城市里一条完整路线（一段河岸、一条老街或一整条公交线），每走一公里拍一张照。", "ev": "本月热点", "from": "2027-01-01", "to": "2027-01-15", "on": true}];
-const fallback=()=>Object.entries(POOL).flatMap(([lv,a])=>a.map((text,i)=>({id:"local-"+lv+i,lv,text,ev:"",from:"",to:"",on:true}))).concat(EVENTS);
+/* Limited-time troubles live in events.json next to this page (both languages), so they can be
+   added each month without touching this code. Loaded below; until then only the regular pool is used. */
+let EVENTS=[];
+const fallback=()=>Object.entries(POOL).flatMap(([lv,a])=>a.map((text,i)=>({id:"local-"+lv+i,lv,text,text_en:POOL_EN[lv][i],ev:"",from:"",to:"",on:true})))
+ .concat(EVENTS);
+const tx=t=>LANG==="en"&&t.text_en?t.text_en:t.text;
+const evn=t=>LANG==="en"&&t.ev_en?t.ev_en:t.ev;
+/* a drawn or finished task, in the current language (found again by id) */
+const locT=c=>{const t=c.id&&lib().find(x=>x.id===c.id);return t?{text:tx(t),ev:evn(t)}:{text:c.text,ev:c.ev||""}};
 const STANDALONE=typeof claude==="undefined";
 const lib=()=>TASKS&&TASKS.length?TASKS:fallback();
 const live=t=>t.on!==false&&(!t.from||t.from<=todayKey())&&(!t.to||todayKey()<=t.to);
-function pickTask(lv){const c=lib().filter(t=>t.lv===lv&&live(t));if(!c.length)return{lv,text:pick(POOL[lv]),ev:""};
- const e=c.filter(t=>t.ev),t=pick(e.length&&Math.random()<.6?e:c);return{lv,text:t.text,ev:t.ev||""}}
-function activeEvents(){const m=new Map();for(const t of lib())if(t.ev&&live(t)){const end=t.to||"";if(!m.has(t.ev)||end>m.get(t.ev))m.set(t.ev,end)}return[...m]}
-const daysLeft=end=>{if(!end)return"";const a=new Date(todayKey()+"T00:00:00"),b=new Date(end+"T00:00:00");const n=Math.round((b-a)/864e5);return n<=0?"今天最后一天":`还剩 ${n+1} 天`};
-const usedToday=()=>st.last===todayKey()&&!st.cur&&!testMode;
+/* With 3 spins a day, don't hand out the same trouble twice in one day (when there are others). */
+function pickTask(lv){const all=lib().filter(t=>t.lv===lv&&live(t)),seen=st.day===todayKey()?st.seen:[],fresh=all.filter(t=>!seen.includes(t.id)),c=fresh.length?fresh:all;if(!c.length){const i=Math.floor(Math.random()*POOL[lv].length);return{lv,id:"local-"+lv+i,text:POOL[lv][i],ev:""}}
+ const e=c.filter(t=>t.ev),t=pick(e.length&&Math.random()<.6?e:c);return{lv,id:t.id,text:t.text,ev:t.ev||""}}
+function activeEvents(){const m=new Map(),nmOf=new Map();for(const t of lib())if(t.ev&&live(t)){const end=t.to||"";nmOf.set(t.ev,evn(t));if(!m.has(t.ev)||end>m.get(t.ev))m.set(t.ev,end)}return[...m].map(([k,e])=>[nmOf.get(k),e])}
+const daysLeft=end=>{if(!end)return"";const a=new Date(todayKey()+"T00:00:00"),b=new Date(end+"T00:00:00");const n=Math.round((b-a)/864e5);return n<=0?L("今天最后一天","last day today"):L(`还剩 ${n+1} 天`,`${n+1} days left`)};
+/* spins left now: a new day gives 3; once out, 2 more after the 6-hour recharge */
+function spinsLeft(){if(st.day!==todayKey())return SPINS;if(st.left<=0&&st.refillAt&&Date.now()>=st.refillAt)return REFILL;return st.left}
+const usedToday=()=>spinsLeft()<=0&&!st.cur&&!testMode;
+const untilRefill=()=>{const ms=Math.max(0,st.refillAt-Date.now()),h=Math.floor(ms/3600e3),m=Math.ceil(ms%3600e3/60e3);
+ const mm=m===60?0:m,hh=m===60?h+1:h;return L(hh?`${hh} 小时 ${mm} 分`:`${mm} 分钟`,hh?`${hh}h ${mm}m`:`${mm} min`)};
 
 /* galaxy inside the orb */
 {const g=$("gal"),C=["#bff6ff","#7fe9ff","#ff9fd8","#ffffff","#d4c2ff","#ffd9a8"];let h="";
@@ -511,29 +549,35 @@ seed();requestAnimationFrame(tick);addEventListener("resize",()=>{seed();if(redu
 function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function drawSky(){
  const d=st.done.slice(-40),svg=$("sky");
- if(!d.length){svg.innerHTML='<text x="300" y="135" text-anchor="middle" fill="#a9addb" font-size="16">还是一片黑暗。完成第一个麻烦，点亮第一颗星。</text>';return}
+ if(!d.length){svg.innerHTML='<text x="300" y="135" text-anchor="middle" fill="#a9addb" font-size="16">'+L("还是一片黑暗。完成第一个麻烦，点亮第一颗星。","Still all dark. Finish your first trouble to light the first star.")+'</text>';return}
  const off=st.done.length-d.length;
  const P=d.map((o,i)=>{const k=i+off;return{x:40+((k*97)%13)/12*520+rnd(k)*20-10,y:30+rnd(k+7)*200,o}});
  let h=`<polyline points="${P.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ")}" fill="none" stroke="rgba(190,180,255,.45)" stroke-width="1.2"/>`;
  h+=P.map(p=>{const c=COL[p.o.lv],r=p.o.lv==="x"?7:p.o.lv==="b"?5.5:p.o.lv==="m"?4.5:3.5;
-  return `<g><title>${esc(NAME[p.o.lv]+(p.o.v?" · 已审核":"")+" · "+p.o.date+" · "+p.o.text)}</title><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r*3}" fill="${c}" opacity=".18"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>${p.o.v?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
+  return `<g><title>${esc(nm(p.o.lv)+(p.o.v?L(" · 已审核"," · verified"):"")+" · "+p.o.date+" · "+locT(p.o).text)}</title><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r*3}" fill="${c}" opacity=".18"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>${p.o.v?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
  svg.innerHTML=h;
 }
 function show(){
  const c=st.cur;
  $("portal").classList.toggle("lit",!!c);
  const used=usedToday();
- if(c){$("lv").hidden=false;$("lv").className="lv "+c.lv;$("lv").textContent=NAME[c.lv]+(c.ev?" · 限时："+c.ev:"");$("task").textContent=c.text}
- else{$("lv").hidden=true;$("task").innerHTML=used?"今天的麻烦已经领过了。<br>明天水晶球会再转起来。":IDLE}
+ if(c){const lc=locT(c);$("lv").hidden=false;$("lv").className="lv "+c.lv;$("lv").textContent=nm(c.lv)+(lc.ev?L(" · 限时："," · Limited: ")+lc.ev:"");$("task").textContent=lc.text;
+  if(c.req){const ri=REQ.indexOf(c.req);$("req").textContent=ri>=0?L(REQ[ri],REQ_EN[ri]):c.req}}
+ else{$("lv").hidden=true;$("task").innerHTML=used?L(`这一轮的机会用完了。<br>${untilRefill()}后水晶球会再转起来，再送 ${REFILL} 次。`,`You're out of spins for now.<br>The crystal ball recharges in ${untilRefill()} with ${REFILL} more.`):IDLE()}
+ const left=spinsLeft();
+ $("spins").textContent=testMode?L("测试模式：不限次数","Test mode: unlimited spins")
+  :left>0?L(`现在还能转 ${left} 次`,`Spins left: ${left}`)
+  :L(`${untilRefill()}后再送 ${REFILL} 次`,`Next ${REFILL} spins in ${untilRefill()}`);
  $("done").disabled=!c;$("skip").disabled=!c||c.lv==="x";$("draw").disabled=!!c||used;$("ai").disabled=!sample||!!c||used;
- $("draw").textContent=used?"明天再来":st.debt>=3?"召唤超级麻烦":"转动水晶球";
- const evs=activeEvents();$("events").innerHTML=evs.map(([n,e])=>`<span class="ev">限时活动：${esc(n)}${e?" · "+esc(daysLeft(e)):""}</span>`).join("");
- $("holes").innerHTML=[0,1,2].map(i=>i<st.debt?'<div class="hole on"><span>黑洞</span></div>':'<div class="hole">星空</div>').join("");
- $("debtMsg").textContent=st.debt>=3?"黑洞连成一线！下一次水晶球只会转出超级麻烦。":`已有 ${st.debt} / 3 个黑洞`;
+ $("draw").textContent=used?L("水晶球充能中","Recharging"):st.debt>=3?L("召唤超级麻烦","Summon super trouble"):L("转动水晶球","Spin the crystal ball");
+ const evs=activeEvents();$("events").innerHTML=evs.map(([n,e])=>`<span class="ev">${L("限时活动：","Limited event: ")}${esc(n)}${e?" · "+esc(daysLeft(e)):""}</span>`).join("");
+ $("holes").innerHTML=[0,1,2].map(i=>i<st.debt?`<div class="hole on"><span>${L("黑洞","Black hole")}</span></div>`:`<div class="hole">${L("星空","Open sky")}</div>`).join("");
+ $("debtMsg").textContent=st.debt>=3?L("黑洞连成一线！下一次水晶球只会转出超级麻烦。","The black holes are in a line! The next spin can only give super trouble."):L(`已有 ${st.debt} / 3 个黑洞`,`${st.debt} / 3 black holes`);
  const n=st.done.length,cnt=k=>st.done.filter(d=>d.lv===k).length;
- const rank=n>=20?"麻烦银河之主":n>=10?"星际捣蛋师":n>=5?"见习魔法师":n>=1?"新生星辰":"无聊的尘埃";
+ const rank=n>=20?L("麻烦银河之主","Lord of the Trouble Galaxy"):n>=10?L("星际捣蛋师","Interstellar Prankster"):n>=5?L("见习魔法师","Apprentice Wizard"):n>=1?L("新生星辰","Newborn Star"):L("无聊的尘埃","Bored Stardust");
  const sk=(st.lastDone===todayKey()||st.lastDone===yKey())?st.streak:0;
- $("stats").innerHTML=`<div><b>${sk} 天</b>连续完成</div><div><b>${n}</b>点亮的星</div><div><b>${cnt("s")} / ${cnt("m")} / ${cnt("b")}</b>小 / 中 / 大</div><div><b>${cnt("x")}</b>超级麻烦</div><div><b>${rank}</b>当前称号</div>`;
+ $("stats").innerHTML=L(`<div><b>${sk} 天</b>连续完成</div><div><b>${n}</b>点亮的星</div><div><b>${cnt("s")} / ${cnt("m")} / ${cnt("b")}</b>小 / 中 / 大</div><div><b>${cnt("x")}</b>超级麻烦</div><div><b>${rank}</b>当前称号</div>`,
+  `<div><b>${sk}</b>day streak</div><div><b>${n}</b>stars lit</div><div><b>${cnt("s")} / ${cnt("m")} / ${cnt("b")}</b>small / medium / big</div><div><b>${cnt("x")}</b>super troubles</div><div><b>${esc(rank)}</b>your title</div>`);
  drawSky();
 }
 function draw(){
@@ -541,29 +585,33 @@ function draw(){
  if(usedToday()){say(line("used"));return}
  const lv=st.debt>=3?"x":(r=>r<.55?"s":r<.9?"m":"b")(Math.random());
  $("portal").classList.add("fast");$("draw").disabled=true;
- setTimeout(()=>{$("portal").classList.remove("fast");st.cur=pickTask(lv);st.last=todayKey();save();show();say(st.cur.ev?line("event",{ev:st.cur.ev}):line(lv==="x"?"x":"draw"))},reduce?0:1100);
+ setTimeout(()=>{$("portal").classList.remove("fast");st.cur=pickTask(lv);countSpin();save();show();const ev=locT(st.cur).ev;say(ev?line("event",{ev}):line(lv==="x"?"x":"draw"))},reduce?0:1100);
+}
+function countSpin(){const tk=todayKey(),left=spinsLeft();if(st.day!==tk){st.day=tk;st.seen=[]}st.last=tk;
+ if(!testMode){st.left=Math.max(0,left-1);st.refillAt=st.left===0?Date.now()+WAIT:0}
+ if(st.cur&&st.cur.id)st.seen=st.seen.concat(st.cur.id).slice(-10)
 }
 $("draw").onclick=draw;$("portal").onclick=draw;
 $("portal").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();draw()}};
 const REQ=["照片里比出 3 根手指","照片里露出你的一只鞋","照片角落放一张写着今天日期的纸条","照片里比一个心","照片里出现一样蓝色的东西","用歪 45 度的角度拍"];
-function finish(verified){const c=st.cur;if(!c)return;st.done.push({lv:c.lv,text:c.text,date:today(),v:!!verified,ev:c.ev||""});
+function finish(verified){const c=st.cur;if(!c)return;st.done.push({lv:c.lv,id:c.id,text:c.text,date:today(),v:!!verified,ev:c.ev||""});
  const tk=todayKey();if(st.lastDone!==tk){st.streak=st.lastDone===yKey()?(st.streak||0)+1:1;st.lastDone=tk}
  if(c.lv==="x"){st.debt=0;say(line("clear"))}else say(line("done"));st.cur=null;closeProof();save();show();if(st.streak>1&&st.lastDone===todayKey())say(line("streak",{n:st.streak}))}
 let photoBlob=null;
-function closeProof(){$("proof").hidden=true;$("photo").value="";photoBlob=null;$("prev").style.display="none";$("check").disabled=true;$("pmsg").textContent=STANDALONE?"照片不会上传或保存。别拍陌生人的脸。":"照片只发给 AI 看一次，不会保存或公开。别拍陌生人的脸。"}
+function closeProof(){$("proof").hidden=true;$("photo").value="";photoBlob=null;$("prev").style.display="none";$("check").disabled=true;$("pmsg").textContent=STANDALONE?L("照片不会上传或保存。别拍陌生人的脸。","Photos aren't uploaded or saved. Don't photograph strangers' faces."):L("照片只发给 AI 看一次，不会保存或公开。别拍陌生人的脸。","The photo is shown to the AI once and isn't saved or shared. Don't photograph strangers' faces.")}
 $("done").onclick=()=>{const c=st.cur;if(!c)return;
  if(c.lv==="s"){finish(false);return}
  if(!c.req){c.req=pick(REQ);save()}
- $("req").textContent=c.req;$("proof").hidden=false;$("photo").focus();say(line("proof"))};
+ {const ri=REQ.indexOf(c.req);$("req").textContent=ri>=0?L(REQ[ri],REQ_EN[ri]):c.req}$("proof").hidden=false;$("photo").focus();say(line("proof"))};
 $("cancelP").onclick=closeProof;
 $("photo").onchange=async()=>{const f=$("photo").files[0];if(!f)return;
  try{const bm=await createImageBitmap(f),k=Math.min(1,1024/Math.max(bm.width,bm.height)),cv2=document.createElement("canvas");
   cv2.width=Math.round(bm.width*k);cv2.height=Math.round(bm.height*k);cv2.getContext("2d").drawImage(bm,0,0,cv2.width,cv2.height);
   photoBlob=await new Promise(r=>cv2.toBlob(r,"image/jpeg",.85));
   $("prev").src=cv2.toDataURL("image/jpeg",.6);$("prev").style.display="block";$("check").disabled=false;
- }catch(e){$("pmsg").textContent="这张图读不出来，换一张试试。"}};
+ }catch(e){$("pmsg").textContent=L("这张图读不出来，换一张试试。","Couldn't read this image, try another one.")}};
 $("check").onclick=async()=>{const c=st.cur;if(!c||!photoBlob)return;
- if(!sample||!imgOK){$("pmsg").textContent=STANDALONE?"已收到照片，按诚信算你完成。":"这里用不了 AI 审核，先按诚信算你完成（星星不带认证标记）。";finish(false);return}
+ if(!sample||!imgOK){$("pmsg").textContent=STANDALONE?L("已收到照片，按诚信算你完成。","Photo received. On your honor, it counts as done."):L("这里用不了 AI 审核，先按诚信算你完成（星星不带认证标记）。","AI checking isn't available here, so it counts on your honor (the star won't get a verified mark).");finish(false);return}
  $("check").disabled=true;$("pmsg").textContent="宇宙正在端详你的照片……";
  const prompt=`你是“麻烦公司”的星际审核官，公正、有点幽默。
 用户的任务：${c.text}
@@ -578,7 +626,27 @@ $("check").onclick=async()=>{const c=st.cur;if(!c||!photoBlob)return;
  }catch(e){$("pmsg").textContent=e&&e.code==="rate_limited"?"审核官累了，过一会儿再试。":e&&e.code==="not_granted"?"没有授权 AI，无法审核。":"审核信号断了，再点一次试试。";$("check").disabled=false}};
 $("skip").onclick=()=>{if(!st.cur||st.cur.lv==="x")return;st.debt=Math.min(3,st.debt+1);st.cur=null;closeProof();save();show();say(line("skip"))};
 $("reset").onclick=()=>{st=BLANK();closeProof();save();show();say(line("reset"))};
-show();
+/* ---------- language switch: also saves the choice for the rest of the site ---------- */
+let syncPair=null;
+function setSync(pair){syncPair=pair;$("sync").textContent=L(pair[0],pair[1])}
+function applyLang(){
+ $("portal").setAttribute("aria-label",L("转动水晶球，领取麻烦","Spin the crystal ball to get a trouble"));
+ $("photo").setAttribute("aria-label",L("上传证明照片","Upload a photo as proof"));$("prev").alt=L("照片预览","Photo preview");
+ $("langsw").setAttribute("aria-label",L("Switch to English","切换到中文"));
+ if(syncPair)$("sync").textContent=L(syncPair[0],syncPair[1]);
+ if($("proof").hidden)closeProof();
+ show()}
+$("langsw").onclick=()=>{LANG=LANG==="en"?"zh":"en";document.documentElement.lang=LANG==="en"?"en":"zh-CN";
+ try{localStorage.setItem("language",LANG)}catch(e){}
+ applyLang();say(usedToday()?line("used"):line("greet"))};
+applyLang();
+/* load the limited-time troubles (checked, so a bad entry can't break the page) */
+fetch("events.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{if(!Array.isArray(a))return;
+ const ok=d=>!d||/^\d{4}-\d{2}-\d{2}$/.test(d);
+ EVENTS=a.filter(t=>t&&typeof t.id==="string"&&NAME[t.lv]&&t.lv!=="x"&&typeof t.text==="string"&&t.text&&ok(t.from)&&ok(t.to))
+  .map(t=>({id:t.id,lv:t.lv,text:t.text.slice(0,200),text_en:String(t.text_en||"").slice(0,300),ev:String(t.ev||"").slice(0,20),ev_en:String(t.ev_en||"").slice(0,40),from:t.from||"",to:t.to||"",on:t.on!==false}));
+ show()}).catch(()=>{});
+setInterval(()=>{if(!st.cur&&st.refillAt)show()},30e3);
 
 $("ai").disabled=true;
 if(STANDALONE){const k=$("ai").closest(".card");if(k)k.hidden=true}
@@ -600,7 +668,7 @@ $("ai").onclick=async()=>{
   const r=await sample(prompt,{cache:false,modelTier:"quick"});
   const m=r.text.match(/\{[\s\S]*\}/);const j=JSON.parse(m?m[0]:r.text);
   if(!j.task)throw new Error("empty");
-  st.cur={lv,text:String(j.task).slice(0,200),ev:""};st.last=todayKey();save();show();say(j.host?String(j.host).slice(0,60):line("draw"));
+  st.cur={lv,text:String(j.task).slice(0,200),ev:""};countSpin();save();show();say(j.host?String(j.host).slice(0,60):line("draw"));
   $("aiMsg").textContent="宇宙已出题，看上面。";
  }catch(e){
   $("aiMsg").textContent=e&&e.code==="rate_limited"?"宇宙累了，过一会儿再试。":e&&e.code==="not_granted"?"没有授权，AI 生成不可用。":"这次信号没接上，再点一次试试。";
@@ -642,7 +710,7 @@ $("aList").onclick=async e=>{const b=e.target.closest("button");if(!b||!db)retur
 (async()=>{
  let user=null;try{user=await claude.use("user")}catch(e){}
  try{db=await claude.use("db")}catch(e){db=null}
- if(!db){$("sync").textContent=STANDALONE?"进度保存在这台设备的浏览器里。":"没登录或不能连接，进度只存在这台设备，题库用内置版本。";return}
+ if(!db){setSync(STANDALONE?["进度保存在这台设备的浏览器里。","Progress is saved in this device's browser."]:["没登录或不能连接，进度只存在这台设备，题库用内置版本。","Not signed in or can't connect: progress stays on this device and the built-in task list is used."]);return}
  const tmr=setTimeout(()=>{if(TASKS===null)$("sync").textContent="题库暂时连不上，先用内置题库。"},10000);
  db.collection("tasks").limit(1000).onSnapshot(sn=>{clearTimeout(tmr);
   TASKS=sn.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.text&&NAME[t.lv]).map(t=>({id:t.id,lv:String(t.lv),text:String(t.text),ev:String(t.ev||""),from:String(t.from||""),to:String(t.to||""),on:t.on!==false}));
