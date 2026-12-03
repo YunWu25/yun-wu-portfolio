@@ -499,7 +499,7 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
   function labels(){
     btns.forEach(function(b){ b.title=s('tip')(b._mins) });
     pauseBtn.textContent=paused ? s('resume') : s('pause');
-    toneBtn.textContent=toneOn ? '🔔' : '🔕';
+    toneBtn.textContent=toneOn ? '🔊' : '🔇';
     toneBtn.title=s(toneOn?'toneOn':'toneOff');
     toneBtn.setAttribute('aria-label',s(toneOn?'toneOn':'toneOff'));
     toneBtn.setAttribute('aria-pressed',String(toneOn));
@@ -550,7 +550,7 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
   }
 
   /* ---------- the time-up chime ----------
-     Two soft sine notes (G5 → C6), quiet and short. On by default; 🔔 / 🔕 in the bar
+     Two soft sine notes (G5 → C6), quiet and short. On by default; 🔊 / 🔇 in the bar (same icon as Let's Game)
      turns it off, and the choice is remembered. */
   var TONEKEY='writinglab.tone', actx=null;
   var toneOn=(function(){ try{ return localStorage.getItem(TONEKEY)!=='0' }catch(e){ return true } })();

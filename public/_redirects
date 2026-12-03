@@ -1,1 +1,5 @@
+# Old address of the Writing Lab inner pages (renamed to /writing-lab-app/ so that
+# /writing-lab is the site page, not a folder).
+/writing-lab/     /writing-lab  301
+/writing-lab/*    /writing-lab  301
 /*    /index.html   200

@@ -57,7 +57,3 @@ export const SHADOWS = {
   md: 'shadow-lg',
   lg: 'shadow-lg',
 };
-
-export const LAYOUT = {
-  flexCenter: 'flex items-center justify-center',
-};
