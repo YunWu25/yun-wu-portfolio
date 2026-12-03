@@ -88,9 +88,9 @@ const MainContent: React.FC<MainContentProps> = ({
     { label: language === 'en' ? 'Video' : '影片', view: ViewState.VIDEO },
     { label: language === 'en' ? 'Gallery' : '画廊', view: ViewState.PHOTOGRAPHY },
     { label: language === 'en' ? 'Math' : '数学', view: ViewState.MATH },
+    { label: language === 'en' ? 'Eye Care' : '护眼训练', view: ViewState.EYE_CARE },
     { label: language === 'en' ? 'Writing Lab' : '写作练习', view: ViewState.WRITING_LAB },
     { label: language === 'en' ? 'Trouble Maker' : '麻烦公司', view: ViewState.TROUBLE_MAKER },
-    { label: language === 'en' ? 'Eye Care' : '护眼训练', view: ViewState.EYE_CARE },
     { label: language === 'en' ? "Let's Game" : '游戏时间', view: ViewState.GAME },
   ];
 
@@ -344,7 +344,7 @@ const MainContent: React.FC<MainContentProps> = ({
                 {item.view === ViewState.HOME && (
                   <div
                     className={`overflow-hidden transition-all duration-300 ${
-                      homeExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                      homeExpanded ? 'max-h-[48rem] opacity-100' : 'max-h-0 opacity-0'
                     }`}
                   >
                     <div className="ml-7 mt-4 space-y-4">
@@ -439,6 +439,8 @@ const MainContent: React.FC<MainContentProps> = ({
               onClick={() => {
                 setIsMobileMenuOpen(!isMobileMenuOpen);
               }}
+              aria-label={language === 'en' ? 'Menu' : '菜单'}
+              aria-expanded={isMobileMenuOpen}
               className={COLORS.gray800}
             >
               {isMobileMenuOpen ? <X size={32} /> : <Menu size={32} />}
@@ -448,27 +450,48 @@ const MainContent: React.FC<MainContentProps> = ({
 
         {/* === MOBILE NAV OVERLAY === */}
         {isMobileMenuOpen && (
-          <div className="absolute inset-0 bg-white dark:bg-dark-bg z-50 flex flex-col items-center justify-center space-y-8 md:hidden">
+          <div className="absolute inset-0 bg-white dark:bg-dark-bg z-50 overflow-y-auto md:hidden">
             <button
               onClick={() => {
                 setIsMobileMenuOpen(false);
               }}
+              aria-label={language === 'en' ? 'Close menu' : '关闭菜单'}
               className="absolute top-8 right-8"
             >
               <X size={32} />
             </button>
-            {navItems.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => {
-                  onNavigate(item.view);
-                  setIsMobileMenuOpen(false);
-                }}
-                className={`font-serif text-4xl ${activeView === item.view ? COLORS.coral : COLORS.gray600}`}
-              >
-                {item.label}
-              </button>
-            ))}
+            {/* Same pages as the desktop menu: the Home sub-pages sit under Home, smaller.
+                Centred when it fits; scrolls on short screens. */}
+            <div className="min-h-full flex flex-col items-center justify-center gap-8 py-24">
+              {navItems.map((item) => (
+                <div key={item.label} className="flex flex-col items-center gap-4">
+                  <button
+                    onClick={() => {
+                      onNavigate(item.view);
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className={`font-serif text-4xl ${activeView === item.view ? COLORS.coral : COLORS.gray600}`}
+                  >
+                    {item.label}
+                  </button>
+                  {item.view === ViewState.HOME &&
+                    homeSubItems.map((subItem) => (
+                      <button
+                        key={subItem.label}
+                        onClick={() => {
+                          onNavigate(subItem.view);
+                          setIsMobileMenuOpen(false);
+                        }}
+                        className={`font-sans text-xl font-light ${
+                          activeView === subItem.view ? COLORS.coral : COLORS.gray500
+                        }`}
+                      >
+                        {subItem.label}
+                      </button>
+                    ))}
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
