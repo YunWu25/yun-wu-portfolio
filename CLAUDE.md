@@ -40,7 +40,7 @@ npm run build && npx wrangler pages dev dist  # Test Cloudflare Pages Functions 
 
 **View State Management**: The `ViewState` enum in `types.ts` defines all page views. URL paths are mapped to views via the `viewToPath` record in `App.tsx`. Navigation uses React Router's `useNavigate`.
 
-**Styling**: Tailwind utility classes throughout with centralized design tokens in `styles.ts` (TYPOGRAPHY, COLORS, LAYOUT). Custom colors: `coral`, `offwhite`, `darkgray`.
+**Styling**: Tailwind utility classes throughout with centralized design tokens in `styles.ts` (TYPOGRAPHY, COLORS). Custom colors: `coral`, `offwhite`, `darkgray`.
 
 **State Persistence**:
 - Language preference: `localStorage`
@@ -93,3 +93,4 @@ main 分支即线上。合并后自动部署，有 build 检查。
 
 ## 页面
 - /math — 数学反应速度测试，单文件，无依赖（`public/math-drill/index.html`，由 `components/MathDrill.tsx` 用 iframe 嵌入）
+- /writing-lab — 写作练习，两个独立页面（`public/writing-lab-app/index.html` 和 `awl.html`，由 `components/WritingLab.tsx` 用 iframe 嵌入）。文件夹名不能和页面路径相同，否则直接打开 /writing-lab 会进到文件夹，不是网站页面
