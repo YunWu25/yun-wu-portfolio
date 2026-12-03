@@ -550,7 +550,7 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
   }
 
   /* ---------- the time-up chime ----------
-     Two gentle bell notes (G5 → C6) at normal volume. On by default; 🔊 / 🔇 in the bar
+     Two gentle bell notes (G5 → C6), played twice, about 5 seconds, at normal volume. On by default; 🔊 / 🔇 in the bar
      (same icon as Let's Game) turns it off, and the choice is remembered.
 
      Browsers only let a page make sound when a click started it, and time-up is not a
@@ -562,17 +562,23 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
 
   // The notes as numbers: [pitch Hz, start s, loudness, ring-out s]. Each note has a faint
   // overtone an octave up (a small bell's warmth) and fades in over 60ms (no click).
-  var NOTES=[[784,0.05,0.3,2.0],[1568,0.05,0.06,1.0],[1047,0.4,0.3,2.0],[2094,0.4,0.06,1.0]];
+  // The two-note phrase plays twice (at 0s and 2.4s) and each note rings for 3.5s, so
+  // you hear it for about 5s: still gentle, but hard to miss while you're writing.
+  var NOTES=[];
+  [0.05,2.4].forEach(function(at){
+    NOTES.push([784,at,0.3,3.5],[1568,at,0.06,1.75],[1047,at+0.35,0.3,3.5],[2094,at+0.35,0.06,1.75]);
+  });
+  var CLIP_SECONDS=6.4;
   var ATTACK=0.06, FLOOR=0.0001;
   function envelope(dt,peak,ring){
     if(dt<0||dt>ring) return 0;
     if(dt<ATTACK) return peak*Math.pow(FLOOR/peak,1-dt/ATTACK);
     return peak*Math.pow(FLOOR/peak,(dt-ATTACK)/(ring-ATTACK));
   }
-  // Build the clip once, in the page (no file to download): a 2.5s mono WAV.
+  // Build the clip once, in the page (no file to download): a short mono WAV.
   function makeClip(){
     try{
-      var rate=22050, n=Math.round(rate*2.5), buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+      var rate=22050, n=Math.round(rate*CLIP_SECONDS), buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
       function str(o,t){ for(var i=0;i<t.length;i++) v.setUint8(o+i,t.charCodeAt(i)) }
       str(0,'RIFF'); v.setUint32(4,36+n*2,true); str(8,'WAVEfmt '); v.setUint32(16,16,true);
       v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,rate,true);
