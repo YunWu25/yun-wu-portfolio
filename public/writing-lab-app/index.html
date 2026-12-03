@@ -73,12 +73,20 @@ h3{font-size:20px;font-weight:400;color:var(--fg);line-height:1.4;margin:40px 0 
 
 /* ---- tiers ---- */
 .tiers{display:grid;gap:20px;margin:24px 0 32px}
-.tier{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:box-shadow .3s,border-color .3s}
-.tier:hover{box-shadow:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.06);border-color:var(--line2)}
-.tier.rec{border-color:var(--coral)}
+.tier{background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;
+  transition:box-shadow .3s,border-color .3s,transform .3s}
+/* Hover: the card lights up in coral. Chosen (click): coral outline, tinted head, ✓ by its tag.
+   Standard is chosen until you pick another; the pick is remembered. */
+.tier:hover{box-shadow:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.06);border-color:var(--coral);transform:translateY(-2px)}
+.tier:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+.tier.chosen{border-color:var(--coral);box-shadow:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.06)}
+.tier .tier-head{transition:background .3s}
+.tier.chosen .tier-head{background:var(--coral-soft)}
+.tier:hover .tier-tag,.tier.chosen .tier-tag{color:var(--coral)}
+.tier.chosen .tier-tag::after{content:" · ✓"}
+@media (prefers-reduced-motion:reduce){.tier,.tier:hover{transition:none;transform:none}}
 .tier-head{padding:24px 28px 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;min-width:0}
 .tier-tag{flex:0 0 100%;font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:var(--faint);margin:0;line-height:1.5}
-.tier.rec .tier-tag{color:var(--coral)}
 .tier-time{flex:none;font-size:30px;font-weight:300;color:var(--fg);line-height:1.3;margin:0;font-variant-numeric:tabular-nums}
 .tier-who{flex:1 1 14rem;min-width:0;margin:0;font-size:16px;color:var(--muted)}
 .tier-body{padding:20px 28px 24px;border-top:1px solid var(--line)}
@@ -677,6 +685,30 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
     labels();
   });
   stopBtn.addEventListener('click',function(){ stop(false) });
+
+  /* ---------- choosing a level card ----------
+     Click (or Enter/Space) chooses a card; starting a timer inside one chooses it too.
+     Links inside a card still just open. Remembered as the card's position. */
+  var TIERKEY='writinglab.tier', tiers=[].slice.call(document.querySelectorAll('.tier'));
+  function choose(i,save){
+    tiers.forEach(function(t,k){
+      t.classList.toggle('chosen',k===i);
+    });
+    if(save){ try{ localStorage.setItem(TIERKEY,String(i)) }catch(e){} }
+  }
+  tiers.forEach(function(t,i){
+    t.tabIndex=0;   // not role=button: the card holds its own buttons and links
+    t.addEventListener('click',function(e){ if(!e.target.closest('a')) choose(i,true) });
+    t.addEventListener('keydown',function(e){
+      if(e.target!==t) return;
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); choose(i,true) }
+    });
+  });
+  (function(){
+    var saved=-1; try{ saved=parseInt(localStorage.getItem(TIERKEY),10) }catch(e){}
+    if(!(saved>=0&&saved<tiers.length)) saved=tiers.findIndex(function(t){ return t.classList.contains('rec') });
+    if(saved>=0) choose(saved,false);
+  })();
 
   /* ---------- switching language without losing a running timer ---------- */
   function setLang(l){

@@ -10,6 +10,7 @@ export enum ViewState {
   EYE_CARE = 'EYE_CARE',
   MATH = 'MATH',
   WRITING_LAB = 'WRITING_LAB',
+  TROUBLE_MAKER = 'TROUBLE_MAKER',
 }
 
 export interface NavItem {
