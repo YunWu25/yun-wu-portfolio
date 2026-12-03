@@ -550,45 +550,98 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
   }
 
   /* ---------- the time-up chime ----------
-     Two gentle bell notes (G5 → C6) at normal volume. On by default; 🔊 / 🔇 in the bar (same icon as Let's Game)
-     turns it off, and the choice is remembered. */
-  var TONEKEY='writinglab.tone', actx=null;
+     Two gentle bell notes (G5 → C6) at normal volume. On by default; 🔊 / 🔇 in the bar
+     (same icon as Let's Game) turns it off, and the choice is remembered.
+
+     Browsers only let a page make sound when a click started it, and time-up is not a
+     click. Safari is strict about Web Audio here, so the chime is a short sound clip
+     (an <audio> element) that the timer click "unlocks": once it has played from a
+     click, the browser lets it play again later. Web Audio stays as the backup. */
+  var TONEKEY='writinglab.tone', actx=null, clip=null, clipReady=false;
   var toneOn=(function(){ try{ return localStorage.getItem(TONEKEY)!=='0' }catch(e){ return true } })();
+
+  // The notes as numbers: [pitch Hz, start s, loudness, ring-out s]. Each note has a faint
+  // overtone an octave up (a small bell's warmth) and fades in over 60ms (no click).
+  var NOTES=[[784,0.05,0.3,2.0],[1568,0.05,0.06,1.0],[1047,0.4,0.3,2.0],[2094,0.4,0.06,1.0]];
+  var ATTACK=0.06, FLOOR=0.0001;
+  function envelope(dt,peak,ring){
+    if(dt<0||dt>ring) return 0;
+    if(dt<ATTACK) return peak*Math.pow(FLOOR/peak,1-dt/ATTACK);
+    return peak*Math.pow(FLOOR/peak,(dt-ATTACK)/(ring-ATTACK));
+  }
+  // Build the clip once, in the page (no file to download): a 2.5s mono WAV.
+  function makeClip(){
+    try{
+      var rate=22050, n=Math.round(rate*2.5), buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+      function str(o,t){ for(var i=0;i<t.length;i++) v.setUint8(o+i,t.charCodeAt(i)) }
+      str(0,'RIFF'); v.setUint32(4,36+n*2,true); str(8,'WAVEfmt '); v.setUint32(16,16,true);
+      v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,rate,true);
+      v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+      str(36,'data'); v.setUint32(40,n*2,true);
+      for(var i=0;i<n;i++){
+        var t=i/rate, x=0;
+        for(var k=0;k<NOTES.length;k++){
+          var nt=NOTES[k], dt=t-nt[1];
+          if(dt>=0&&dt<=nt[3]) x+=envelope(dt,nt[2],nt[3])*Math.sin(2*Math.PI*nt[0]*dt);
+        }
+        v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true);
+      }
+      clip=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));
+      clip.preload='auto';
+    }catch(e){ clip=null }
+  }
+  makeClip();
+
+  // Call from a click: play the clip silently once so the browser trusts it later.
+  function unlockClip(){
+    if(!clip||clipReady) return;
+    try{
+      clip.muted=true;
+      var pr=clip.play();
+      // If a real chime started meanwhile (it unmutes the clip), leave it playing.
+      var done=function(){ if(clip.muted){ clip.pause(); clip.currentTime=0; clip.muted=false } clipReady=true };
+      if(pr&&pr.then) pr.then(done,function(){ clip.muted=false }); else done();
+    }catch(e){}
+  }
   function wakeAudio(){
+    unlockClip();
     try{
       var C=window.AudioContext||window.webkitAudioContext; if(!C) return;
       if(!actx) actx=new C();
       if(actx.state!=='running') actx.resume();   // Safari also uses 'interrupted'
     }catch(e){}
   }
-  /* Browsers (Safari most of all) pause page sound after a while in the background, and
-     only a tap or key press may restart it. So any tap or key press in the page, or coming
-     back to the tab, wakes it again, ready for the chime. */
+  // Any tap or key press, or coming back to the tab, wakes sound again (browsers,
+  // Safari most of all, pause it after a while in the background).
   ['pointerdown','keydown'].forEach(function(ev){
-    document.addEventListener(ev,function(){ if(actx) wakeAudio() },true);
+    document.addEventListener(ev,function(){ if(actx||clip) wakeAudio() },true);
   });
   document.addEventListener('visibilitychange',function(){
-    if(!document.hidden && actx) wakeAudio();
+    if(!document.hidden && (actx||clip)) wakeAudio();
   });
-  function chime(){
+
+  function chimeWebAudio(){
     try{
       if(!actx) return;
       if(actx.state!=='running') actx.resume();
-      /* A gentle bell: each note is a pure tone plus a faint tone an octave up (the
-         warmth of a small bell), fading in softly over 60ms and ringing out over ~2s.
-         Normal volume; the softness comes from the sound, not from being quiet. */
-      [[784,0],[1047,0.35]].forEach(function(n){
-        [[1,0.3],[2,0.06]].forEach(function(h){
-          var t0=actx.currentTime+0.05+n[1], o=actx.createOscillator(), g=actx.createGain();
-          o.type='sine'; o.frequency.value=n[0]*h[0];
-          g.gain.setValueAtTime(0.0001,t0);
-          g.gain.exponentialRampToValueAtTime(h[1],t0+0.06);
-          g.gain.exponentialRampToValueAtTime(0.0001,t0+(h[0]===1?2.0:1.0));
-          o.connect(g); g.connect(actx.destination);
-          o.start(t0); o.stop(t0+2.05);
-        });
+      NOTES.forEach(function(nt){
+        var t0=actx.currentTime+nt[1], o=actx.createOscillator(), g=actx.createGain();
+        o.type='sine'; o.frequency.value=nt[0];
+        g.gain.setValueAtTime(FLOOR,t0);
+        g.gain.exponentialRampToValueAtTime(nt[2],t0+ATTACK);
+        g.gain.exponentialRampToValueAtTime(FLOOR,t0+nt[3]);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t0); o.stop(t0+nt[3]+0.05);
       });
     }catch(e){}
+  }
+  function chime(){
+    if(!clip){ chimeWebAudio(); return }
+    try{
+      clip.muted=false; clip.currentTime=0;
+      var pr=clip.play();
+      if(pr&&pr.catch) pr.catch(chimeWebAudio);   // clip refused → try Web Audio
+    }catch(e){ chimeWebAudio() }
   }
   toneBtn.addEventListener('click',function(){
     toneOn=!toneOn;
