@@ -550,7 +550,7 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
   }
 
   /* ---------- the time-up chime ----------
-     Two soft sine notes (G5 → C6), quiet and short. On by default; 🔊 / 🔇 in the bar (same icon as Let's Game)
+     Two gentle bell notes (G5 → C6) at normal volume. On by default; 🔊 / 🔇 in the bar (same icon as Let's Game)
      turns it off, and the choice is remembered. */
   var TONEKEY='writinglab.tone', actx=null;
   var toneOn=(function(){ try{ return localStorage.getItem(TONEKEY)!=='0' }catch(e){ return true } })();
@@ -558,21 +558,35 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
     try{
       var C=window.AudioContext||window.webkitAudioContext; if(!C) return;
       if(!actx) actx=new C();
-      if(actx.state==='suspended') actx.resume();
+      if(actx.state!=='running') actx.resume();   // Safari also uses 'interrupted'
     }catch(e){}
   }
+  /* Browsers (Safari most of all) pause page sound after a while in the background, and
+     only a tap or key press may restart it. So any tap or key press in the page, or coming
+     back to the tab, wakes it again, ready for the chime. */
+  ['pointerdown','keydown'].forEach(function(ev){
+    document.addEventListener(ev,function(){ if(actx) wakeAudio() },true);
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden && actx) wakeAudio();
+  });
   function chime(){
     try{
       if(!actx) return;
-      if(actx.state==='suspended') actx.resume();
-      [[784,0],[1047,0.22]].forEach(function(n){
-        var t0=actx.currentTime+0.05+n[1], o=actx.createOscillator(), g=actx.createGain();
-        o.type='sine'; o.frequency.value=n[0];
-        g.gain.setValueAtTime(0.0001,t0);
-        g.gain.exponentialRampToValueAtTime(0.08,t0+0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001,t0+0.9);
-        o.connect(g); g.connect(actx.destination);
-        o.start(t0); o.stop(t0+0.95);
+      if(actx.state!=='running') actx.resume();
+      /* A gentle bell: each note is a pure tone plus a faint tone an octave up (the
+         warmth of a small bell), fading in softly over 60ms and ringing out over ~2s.
+         Normal volume; the softness comes from the sound, not from being quiet. */
+      [[784,0],[1047,0.35]].forEach(function(n){
+        [[1,0.3],[2,0.06]].forEach(function(h){
+          var t0=actx.currentTime+0.05+n[1], o=actx.createOscillator(), g=actx.createGain();
+          o.type='sine'; o.frequency.value=n[0]*h[0];
+          g.gain.setValueAtTime(0.0001,t0);
+          g.gain.exponentialRampToValueAtTime(h[1],t0+0.06);
+          g.gain.exponentialRampToValueAtTime(0.0001,t0+(h[0]===1?2.0:1.0));
+          o.connect(g); g.connect(actx.destination);
+          o.start(t0); o.stop(t0+2.05);
+        });
       });
     }catch(e){}
   }
