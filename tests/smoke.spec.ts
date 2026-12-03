@@ -85,3 +85,50 @@ test('Math and Writing Lab frames load and follow the language switch', async ({
     .click();
   await expect(lab.locator('.intro')).toContainText('挑一个强度');
 });
+
+// Every page in the menu must be reachable. The desktop Home sub-menu has a height limit
+// for its open/close animation (a new page once pushed Let's Game past it), and the phone
+// menu once listed only Home / About / Project Flow.
+const MENU_ORDER = [
+  'Time',
+  'Design',
+  'Video',
+  'Gallery',
+  'Math',
+  'Eye Care',
+  'Writing Lab',
+  'Trouble Maker',
+  "Let's Game",
+];
+
+for (const width of [1280, 390]) {
+  test(`menu lists every page in order and each opens (${String(width)}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => {
+      localStorage.setItem('language', 'en');
+    });
+    const phone = width < 768;
+    const openMenu = async () => {
+      await page.goto('/trouble-maker');
+      if (phone) await page.getByRole('button', { name: 'Menu' }).click();
+    };
+    const menu = () =>
+      phone
+        ? page.locator('div.z-50:has(> button[aria-label="Close menu"])')
+        : page.locator('#main-card-nav');
+
+    await openMenu();
+    const labels = await menu().getByRole('button').allInnerTexts();
+    const subs = labels.map((l) => l.trim()).filter((l) => MENU_ORDER.includes(l));
+    expect(subs).toEqual(MENU_ORDER);
+
+    for (const [path, en] of PAGES.slice(3)) {
+      await openMenu();
+      const item = menu().getByRole('button', { name: en, exact: true });
+      await expect(item).toBeInViewport({ ratio: 0.5 });
+      await item.click();
+      await expect(page).toHaveURL((url) => url.pathname === path);
+      await expect(page.locator('h1.font-serif')).toHaveText(en);
+    }
+  });
+}
