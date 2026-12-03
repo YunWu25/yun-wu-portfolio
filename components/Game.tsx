@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { Language } from '../App';
 import { TYPOGRAPHY, COLORS } from '../styles';
 import VirtualJoystick from './VirtualJoystick';
+import SPECIAL_DAYS from '../public/special-days.json';
 
 interface GameProps {
   language: Language;
@@ -151,20 +152,14 @@ interface BirthdayConfig {
   messageCn: string;
 }
 
-const BIRTHDAYS: BirthdayConfig[] = [
-  { name: "Let's Game", month: 7, day: 4, message: "🎮 Happy Birthday Let's Game! 🎮", messageCn: '🎮 Let\'s Game 周年快乐！🎮' },
-  { name: 'Casey', month: 7, day: 5, message: 'Happy Birthday Casey!', messageCn: '祝 Casey 生日快乐！' },
-  { name: 'Yun', month: 5, day: 8, message: 'Happy Birthday Yun!', messageCn: '祝 Yun 生日快乐！' },
-  { name: 'Sequoia', month: 11, day: 5, message: 'Happy Birthday Sequoia!', messageCn: '祝 Sequoia 生日快乐！' },
-  { name: '苏月凤', month: 10, day: 14, message: 'Happy Birthday 苏月凤!', messageCn: '祝苏月凤生日快乐！' },
-  { name: 'Mom', month: 10, day: 18, message: 'Happy Birthday Mom!', messageCn: '祝妈妈生日快乐！' },
-  { name: 'Shelina C', month: 0, day: 11, message: 'Happy Birthday Shelina!', messageCn: '祝 Shelina 生日快乐！' },
-  { name: 'Sourav', month: 5, day: 3, message: 'Happy Birthday Sourav!', messageCn: '祝 Sourav 生日快乐！' },
-  { name: 'Ryan Chandler', month: 6, day: 16, message: 'Happy Birthday Ryan!', messageCn: '祝 Ryan 生日快乐！' },
-  { name: 'Kamala Omarova', month: 8, day: 19, message: 'Happy Birthday Kamala!', messageCn: '祝 Kamala 生日快乐！' },
-  { name: '婷姐', month: 10, day: 23, message: 'Happy Birthday 婷姐!', messageCn: '祝婷姐生日快乐！' },
-  { name: 'Teresa Wu', month: 2, day: 3, message: 'Happy Birthday Teresa!', messageCn: '祝 Teresa 生日快乐！' },
-];
+// Birthdays come from public/special-days.json, shared with the Trouble Maker game.
+const BIRTHDAYS: BirthdayConfig[] = SPECIAL_DAYS.birthdays.map((b) => ({
+  name: b.name,
+  month: Number(b.date.slice(0, 2)) - 1,
+  day: Number(b.date.slice(3, 5)),
+  message: b.en,
+  messageCn: b.zh,
+}));
 
 // Holiday configurations
 interface HolidayConfig {
@@ -185,14 +180,11 @@ const isDateInRange = (month: number, startDay: number, endDay: number): boolean
 // Chinese New Year dates (approximate, varies each year)
 const getChineseNewYearRange = (): { month: number; startDay: number; endDay: number } => {
   const year = new Date().getFullYear();
-  // Approximate dates - Chinese New Year falls between Jan 21 and Feb 20
-  const cnyDates: Record<number, { month: number; day: number }> = {
-    2024: { month: 1, day: 10 }, // Feb 10, 2024
-    2025: { month: 0, day: 29 }, // Jan 29, 2025
-    2026: { month: 1, day: 17 }, // Feb 17, 2026
-    2027: { month: 1, day: 6 },  // Feb 6, 2027
-  };
-  const cny = lookupOptional(cnyDates, year) ?? { month: 1, day: 1 };
+  // Real dates per year from public/special-days.json (shared with the Trouble Maker game).
+  const date = lookupOptional<string, string>(SPECIAL_DAYS.chineseNewYear, String(year));
+  const cny = date
+    ? { month: Number(date.slice(5, 7)) - 1, day: Number(date.slice(8, 10)) }
+    : { month: 1, day: 1 };
   return { month: cny.month, startDay: cny.day, endDay: cny.day + 7 };
 };
 
