@@ -17,6 +17,7 @@ const EyeCare = lazy(() => import('./EyeCare'));
 const Game = lazy(() => import('./Game'));
 const MathDrill = lazy(() => import('./MathDrill'));
 const WritingLab = lazy(() => import('./WritingLab'));
+const TroubleMaker = lazy(() => import('./TroubleMaker'));
 // Loading skeleton component
 const PageLoader: React.FC = () => (
   <div className="flex items-center justify-center min-h-[200px]">
@@ -69,6 +70,7 @@ const MainContent: React.FC<MainContentProps> = ({
       activeView === ViewState.EYE_CARE ||
       activeView === ViewState.GAME ||
       activeView === ViewState.WRITING_LAB ||
+      activeView === ViewState.TROUBLE_MAKER ||
       activeView === ViewState.MATH ||
       activeView === ViewState.VIDEO ||
       activeView === ViewState.TIME
@@ -87,6 +89,7 @@ const MainContent: React.FC<MainContentProps> = ({
     { label: language === 'en' ? 'Gallery' : '画廊', view: ViewState.PHOTOGRAPHY },
     { label: language === 'en' ? 'Math' : '数学', view: ViewState.MATH },
     { label: language === 'en' ? 'Writing Lab' : '写作练习', view: ViewState.WRITING_LAB },
+    { label: language === 'en' ? 'Trouble Maker' : '麻烦公司', view: ViewState.TROUBLE_MAKER },
     { label: language === 'en' ? 'Eye Care' : '护眼训练', view: ViewState.EYE_CARE },
     { label: language === 'en' ? "Let's Game" : '游戏时间', view: ViewState.GAME },
   ];
@@ -147,6 +150,12 @@ const MainContent: React.FC<MainContentProps> = ({
             <WritingLab language={language} />
           </Suspense>
         );
+      case ViewState.TROUBLE_MAKER:
+        return (
+          <Suspense fallback={<PageLoader />}>
+            <TroubleMaker language={language} />
+          </Suspense>
+        );
       case ViewState.TIME:
         return (
           <Suspense fallback={<PageLoader />}>
@@ -179,6 +188,8 @@ const MainContent: React.FC<MainContentProps> = ({
         return language === 'en' ? 'Math' : '数学';
       case ViewState.WRITING_LAB:
         return language === 'en' ? 'Writing Lab' : '写作练习';
+      case ViewState.TROUBLE_MAKER:
+        return language === 'en' ? 'Trouble Maker' : '麻烦公司';
       case ViewState.EYE_CARE:
         return language === 'en' ? 'Eye Care' : '护眼训练';
       case ViewState.GAME:
@@ -197,8 +208,14 @@ const MainContent: React.FC<MainContentProps> = ({
     (w, ch) => w + (/[\u3000-\u9fff]/.test(ch) ? 1 : 0.47),
     0
   );
+  // Very long titles ("Trouble Maker", ~6em) step down once more; under 380px wide
+  // (small Android phones) both long sizes shrink a little to clear the 中文 button.
   const centerTitleSize =
-    titleEm > 3.4 ? 'text-[40px] md:text-5xl lg:text-8xl' : 'text-6xl md:text-8xl';
+    titleEm > 5.6
+      ? 'text-[26px] min-[380px]:text-[30px] md:text-4xl lg:text-7xl xl:text-8xl'
+      : titleEm > 3.4
+        ? 'text-[34px] min-[380px]:text-[40px] md:text-5xl lg:text-8xl'
+        : 'text-[50px] min-[380px]:text-6xl md:text-8xl';
 
   return (
     <div id="container-card" className="w-screen h-screen bg-white dark:bg-dark-bg">
@@ -278,6 +295,7 @@ const MainContent: React.FC<MainContentProps> = ({
                           activeView === ViewState.TIME ||
                           activeView === ViewState.GAME ||
                           activeView === ViewState.WRITING_LAB ||
+                          activeView === ViewState.TROUBLE_MAKER ||
                           activeView === ViewState.MATH ||
                           activeView === ViewState.EYE_CARE))
                         ? 'opacity-100 scale-100'
@@ -295,6 +313,7 @@ const MainContent: React.FC<MainContentProps> = ({
                           activeView === ViewState.TIME ||
                           activeView === ViewState.GAME ||
                           activeView === ViewState.WRITING_LAB ||
+                          activeView === ViewState.TROUBLE_MAKER ||
                           activeView === ViewState.MATH ||
                           activeView === ViewState.EYE_CARE))
                         ? `${COLORS.gray900} font-medium`

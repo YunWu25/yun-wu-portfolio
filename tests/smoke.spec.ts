@@ -14,6 +14,7 @@ const PAGES: [path: string, en: string, zh: string][] = [
   ['/time', 'Time', '时光'],
   ['/math', 'Math', '数学'],
   ['/writing-lab', 'Writing Lab', '写作练习'],
+  ['/trouble-maker', 'Trouble Maker', '麻烦公司'],
   ['/eye-care', 'Eye Care', '护眼训练'],
   ['/game', "Let's Game", '游戏时间'],
 ];
