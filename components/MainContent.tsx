@@ -185,7 +185,7 @@ const MainContent: React.FC<MainContentProps> = ({
       case ViewState.TIME:
         return language === 'en' ? 'Time' : '时光';
       case ViewState.MATH:
-        return language === 'en' ? 'Math' : '数学';
+        return language === 'en' ? 'Math Reaction' : '数学反应';
       case ViewState.WRITING_LAB:
         return language === 'en' ? 'Writing Lab' : '写作练习';
       case ViewState.TROUBLE_MAKER:

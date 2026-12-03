@@ -12,7 +12,7 @@ const PAGES: [path: string, en: string, zh: string][] = [
   ['/design', 'Design', '设计'],
   ['/video', 'Video', '影片'],
   ['/time', 'Time', '时光'],
-  ['/math', 'Math', '数学'],
+  ['/math', 'Math Reaction', '数学反应'],
   ['/writing-lab', 'Writing Lab', '写作练习'],
   ['/trouble-maker', 'Trouble Maker', '麻烦公司'],
   ['/eye-care', 'Eye Care', '护眼训练'],
@@ -72,9 +72,7 @@ test('Math and Writing Lab frames load and follow the language switch', async ({
   });
 
   await page.goto('/math');
-  await expect(page.frameLocator('iframe').locator('h1').first()).toHaveText(
-    'Math Reaction Speed Test'
-  );
+  await expect(page.frameLocator('iframe').locator('.intro').first()).toContainText('fast');
 
   await page.goto('/writing-lab');
   const lab = page.frameLocator('iframe');
@@ -122,9 +120,11 @@ for (const width of [1280, 390]) {
     const subs = labels.map((l) => l.trim()).filter((l) => MENU_ORDER.includes(l));
     expect(subs).toEqual(MENU_ORDER);
 
+    // The menu says "Math"; the page's big title says "Math Reaction".
+    const navLabel = (title: string) => (title === 'Math Reaction' ? 'Math' : title);
     for (const [path, en] of PAGES.slice(3)) {
       await openMenu();
-      const item = menu().getByRole('button', { name: en, exact: true });
+      const item = menu().getByRole('button', { name: navLabel(en), exact: true });
       await expect(item).toBeInViewport({ ratio: 0.5 });
       await item.click();
       await expect(page).toHaveURL((url) => url.pathname === path);
@@ -132,3 +132,21 @@ for (const width of [1280, 390]) {
     }
   });
 }
+
+test('every Trouble Maker card opens the game, and its back link returns', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('language', 'en');
+  });
+  for (const name of ['Small Trouble', 'Medium Trouble', 'Big Trouble', 'Story Trouble']) {
+    await page.goto('/trouble-maker');
+    await page.getByRole('link').filter({ hasText: name }).click();
+    await expect(page).toHaveURL(/\/trouble-maker-app\//);
+    await expect(page.locator('h1')).toHaveText('麻烦公司');
+  }
+  const errors = collectErrors(page);
+  await page.locator('#draw').click();
+  await expect(page.locator('#task')).not.toBeEmpty();
+  await page.getByRole('link', { name: '← Back to Trouble Maker' }).click();
+  await expect(page).toHaveURL((url) => url.pathname === '/trouble-maker');
+  expect(errors).toEqual([]);
+});

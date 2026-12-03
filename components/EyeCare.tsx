@@ -15,7 +15,6 @@ interface EyeCareProps {
 
 const content = {
   en: {
-    title: 'Eye Care Training',
     subtitle: 'Interactive exercises to strengthen your eye muscles',
     fixation: {
       name: 'Fixation',
@@ -33,7 +32,6 @@ const content = {
     selectModule: 'Select a training module to begin',
   },
   zh: {
-    title: '护眼训练',
     subtitle: '互动练习，强化眼部肌肉',
     fixation: {
       name: '定神聚焦',
@@ -78,9 +76,6 @@ const EyeCare: React.FC<EyeCareProps> = ({ language }) => {
     <div className="w-full max-w-4xl mx-auto px-6 py-8">
       {/* Header */}
       <div className="mb-12 text-center">
-        <h1 className={`${TYPOGRAPHY.navItem} ${COLORS.gray900} mb-4`}>
-          {t.title}
-        </h1>
         <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>
           {t.subtitle}
         </p>
@@ -98,14 +93,14 @@ const EyeCare: React.FC<EyeCareProps> = ({ language }) => {
               key={key}
               onClick={() => { setSelectedModule(key); }}
               className={`
-                p-6 rounded-xl transition-all duration-300 text-left bg-white dark:bg-dark-surface
+                group p-6 rounded-xl transition-all duration-300 text-left bg-white dark:bg-dark-surface border-2
                 ${isSelected
-                  ? 'border-2 border-coral bg-coral/5 shadow-lg'
-                  : 'border border-gray-100 dark:border-dark-border hover:shadow-lg hover:border-gray-200 dark:hover:border-dark-muted'
+                  ? 'border-coral bg-coral/5 shadow-lg'
+                  : 'border-gray-100 dark:border-dark-border hover:border-coral hover:shadow-lg hover:-translate-y-0.5'
                 }
               `}
             >
-              <div className={`text-4xl mb-4 ${isSelected ? 'text-coral' : COLORS.gray400}`}>
+              <div className={`text-4xl mb-4 transition-colors duration-300 ${isSelected ? 'text-coral' : `${COLORS.gray400} group-hover:text-coral`}`}>
                 {icon}
               </div>
               <h3 className={`${TYPOGRAPHY.cardTitle} ${COLORS.gray900} mb-2`}>
