@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麻烦公司 Trouble Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: dreamy, magical, a little mischievous — the universe hands you trouble
+   IDEA: a crystal galaxy orb / oracle; skipped troubles become black holes; done troubles become your constellation
+   PICTURE: a gold-rimmed crystal orb with a spinning galaxy, orbit ring and water reflection, over a twinkling star field
+   COLOUR and TYPE: deep space #070720, cyan #5fe3ff, magenta #ff5fc8, gold #ffc46b; ZCOOL XiaoWei + Noto Sans SC
+   LAYOUT: portal + reading card on top, host below, black holes, AI oracle, constellation passport stacked */
+:root{color-scheme:dark;--bg:#070720;--ink:#eef0ff;--mut:#a9addb;--glass:rgba(46,38,112,.42);--edge:rgba(170,175,255,.34);
+ --cy:#5fe3ff;--mg:#ff5fc8;--gd:#ffc46b;--vi:#9b7bff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.sky{position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(60% 45% at 75% 18%,rgba(95,227,255,.22),transparent 70%),
+ radial-gradient(50% 40% at 15% 35%,rgba(255,95,200,.20),transparent 70%),
+ radial-gradient(55% 40% at 60% 85%,rgba(255,196,107,.14),transparent 70%),
+ radial-gradient(70% 60% at 40% 50%,rgba(155,123,255,.18),transparent 75%),
+ linear-gradient(#070720,#0d0a2e 60%,#140a2a)}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px);max-width:1100px;margin:0 auto}
+h1{font:400 clamp(40px,6vw,56px)/1.05 "ZCOOL XiaoWei",serif;margin:0 0 6px;letter-spacing:.04em;
+ background:linear-gradient(90deg,#fff,var(--cy) 45%,var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:400 26px/1.15 "ZCOOL XiaoWei",serif;margin:0 0 10px;color:#fff}
+.sub{margin:0;color:var(--mut)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;margin-top:18px}
+.portal{width:100%;max-width:480px;aspect-ratio:500/560;justify-self:center;cursor:pointer;border-radius:24px}
+.portal svg{width:100%;height:100%;display:block;overflow:visible}
+#gal{transform-origin:250px 230px;transform-box:view-box;animation:spin 36s linear infinite}
+.fast #gal{animation-duration:1s}
+#core{transition:transform .6s,opacity .6s;transform-origin:250px 230px;transform-box:view-box;opacity:.85}.lit #core{opacity:1;transform:scale(1.25)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.75}50%{opacity:1}}
+#halo{animation:pulse 4s ease-in-out infinite}
+.tw{transform-box:fill-box;transform-origin:center;animation:twinkle 3.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}
+.rf{animation:ringflow 24s linear infinite}
+@keyframes ringflow{to{stroke-dashoffset:-100}}
+@media(prefers-reduced-motion:reduce){#gal,#halo,.rf,button.pri::before,.tw{animation:none}}
+.card{background:linear-gradient(180deg,rgba(120,105,255,.16),rgba(255,95,200,.05) 60%,rgba(20,16,60,.25)),var(--glass);border:1px solid var(--edge);border-radius:22px;padding:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 20px 60px rgba(0,0,0,.5),0 0 50px rgba(155,123,255,.22)}
+.lv[hidden]{display:none}
+.lv{display:inline-block;font-size:14px;padding:3px 14px;border-radius:99px;margin-bottom:8px;border:1px solid currentColor}
+.lv.s{color:var(--cy)}.lv.m{color:var(--gd)}.lv.b{color:var(--mg)}.lv.x{color:#fff;background:linear-gradient(90deg,var(--vi),var(--mg));border-color:transparent}
+.task{font:400 clamp(22px,3vw,29px)/1.4 "ZCOOL XiaoWei",serif;margin:4px 0 18px;color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button{font:700 16px "Noto Sans SC",sans-serif;min-height:46px;padding:0 20px;border-radius:99px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;transition:box-shadow .2s,background .2s}
+button:not(.pri):hover:not(:disabled){background:rgba(255,255,255,.12);border-color:rgba(200,190,255,.45)}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+button.pri{position:relative;isolation:isolate;background:linear-gradient(90deg,var(--vi),var(--mg));border-color:transparent;color:#fff;box-shadow:0 0 24px rgba(255,95,200,.45);transition:filter .2s,box-shadow .2s,transform .2s}
+button.pri::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;z-index:-1;pointer-events:none;
+ background:conic-gradient(from var(--a),transparent 0 55%,rgba(255,226,168,.9) 66%,#fff 72%,#7fe9ff 78%,transparent 90%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+ animation:spinA 3.2s linear infinite}
+button.pri:hover:not(:disabled){filter:brightness(1.12) saturate(1.1);box-shadow:0 0 32px rgba(255,95,200,.65),0 0 12px rgba(127,233,255,.35);transform:translateY(-1px)}
+button.pri:active:not(:disabled){transform:translateY(0);filter:brightness(.98)}
+button.pri:disabled::before{animation:none;opacity:0}
+@keyframes spinA{to{--a:360deg}}
+button:focus-visible,input:focus-visible,select:focus-visible,.portal:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.host{display:flex;gap:12px;align-items:flex-start;margin-top:24px}
+.av{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:400 24px "ZCOOL XiaoWei",serif;color:#fff;
+ background:radial-gradient(circle at 35% 30%,#fff 0,var(--cy) 18%,var(--vi) 60%,#1b1050);box-shadow:0 0 20px rgba(95,227,255,.5)}
+.hostcol{min-width:0;max-width:560px}
+.who{font-size:12px;color:var(--mut);margin:0 0 4px 2px;display:flex;gap:8px;align-items:center}
+.who b{color:#e6dcff;font-weight:700}
+.tone{padding:1px 9px;border-radius:99px;border:1px solid currentColor;font-size:11px;transition:color .3s}
+.bub{background:rgba(255,255,255,.08);border:1px solid var(--edge);border-radius:4px 18px 18px 18px;padding:12px 16px;backdrop-filter:blur(10px);min-height:48px;line-height:1.6}
+.caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-2px;background:var(--cy);animation:blink 1s steps(1) infinite}
+.caret.off{display:none}
+@keyframes blink{50%{opacity:0}}
+.dots{display:inline-flex;gap:4px;padding:4px 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:#c9b6ff;animation:dot 1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.holes{display:flex;gap:14px;margin:12px 0 6px}
+.hole{flex:1;height:84px;border-radius:16px;border:1px dashed var(--edge);display:grid;place-items:center;color:var(--mut);font-size:14px;position:relative;overflow:hidden}
+.hole.on{border:1px solid rgba(255,95,200,.5);color:#fff;background:radial-gradient(circle,#000 0 18px,rgba(255,95,200,.55) 22px,rgba(155,123,255,.25) 34px,transparent 46px)}
+.hole.on span{position:absolute;bottom:6px;font-size:12px}
+.mut{color:var(--mut);font-size:14px;margin:6px 0 0}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;font:16px "Noto Sans SC",sans-serif;height:50px;padding:0 16px;border-radius:14px;border:1px solid rgba(180,170,255,.22);
+ background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:var(--ink);color-scheme:dark;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .2s,box-shadow .2s,background .2s;-webkit-appearance:none;appearance:none}
+input::placeholder{color:rgba(200,200,240,.45)}
+input:hover,select:hover{border-color:rgba(180,170,255,.4)}
+input:focus,select:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 3px rgba(95,227,255,.18),0 0 18px rgba(95,227,255,.15)}
+select{padding-right:44px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='%23c9b6ff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+ background-repeat:no-repeat,no-repeat;background-position:right 16px center,0 0;background-size:14px,100% 100%}
+select option{background:#1a1442;color:#eef0ff}
+input[type=date]{font-variant-numeric:tabular-nums;letter-spacing:.04em;font-weight:700;color:var(--cy);-webkit-text-fill-color:var(--cy);accent-color:var(--cy)}
+input[type=date]::-webkit-datetime-edit,input[type=date]::-webkit-datetime-edit-fields-wrapper,input[type=date]::-webkit-datetime-edit-text,
+input[type=date]::-webkit-datetime-edit-month-field,input[type=date]::-webkit-datetime-edit-day-field,input[type=date]::-webkit-datetime-edit-year-field{color:var(--cy);-webkit-text-fill-color:var(--cy);background:transparent}
+input[type=date]::-webkit-datetime-edit-text{opacity:.6}
+input[type=date].empty,input[type=date].empty::-webkit-datetime-edit,input[type=date].empty::-webkit-datetime-edit-month-field,input[type=date].empty::-webkit-datetime-edit-day-field,input[type=date].empty::-webkit-datetime-edit-year-field{color:rgba(95,227,255,.4);-webkit-text-fill-color:rgba(95,227,255,.4);font-weight:400}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) sepia(1) saturate(4) hue-rotate(150deg) brightness(1.1);opacity:.9;cursor:pointer}
+input[type=file]{height:auto;padding:10px;border-style:dashed}
+input[type=file]::file-selector-button{font:700 14px "Noto Sans SC",sans-serif;border:0;border-radius:99px;padding:8px 16px;margin-right:12px;color:#fff;background:linear-gradient(90deg,var(--vi),var(--mg));cursor:pointer}
+label{letter-spacing:.02em}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-bottom:8px}
+.stats b{font:400 28px "ZCOOL XiaoWei",serif;display:block;color:#fff}
+.stats div{color:var(--mut);font-size:14px}
+.fig{position:relative;height:260px;border-radius:16px;background:radial-gradient(80% 90% at 50% 50%,rgba(155,123,255,.12),transparent);overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.proof[hidden]{display:none}
+.proof{margin-top:16px;padding:16px;border-radius:16px;border:1px dashed rgba(255,196,107,.5);background:rgba(255,196,107,.06)}
+.proof b{color:var(--gd)}
+.pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.pick input[type=file]{font-size:14px}
+#prev{max-width:140px;max-height:140px;border-radius:12px;display:none;border:1px solid var(--edge)}
+.vt{font-size:11px;color:var(--gd)}
+.events{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ev{font-size:13px;padding:4px 12px;border-radius:99px;background:rgba(255,196,107,.12);border:1px solid rgba(255,196,107,.45);color:#ffe2a8}
+.adm-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
+.adm-form .wide{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.chk{cursor:pointer;margin:0}
+.chk input[type=checkbox]{width:44px;height:26px;min-height:0;padding:0;border-radius:99px;position:relative;cursor:pointer;flex:none;background:rgba(255,255,255,.08)}
+.chk input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#c9b6ff;transition:transform .2s,background .2s}
+.chk input[type=checkbox]:checked{background:linear-gradient(90deg,var(--vi),var(--mg));border-color:transparent}
+.chk input[type=checkbox]:checked::after{transform:translateX(18px);background:#fff}
+.alist{margin-top:14px;display:grid;gap:8px;max-height:520px;overflow:auto;padding-right:4px}
+.arow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--edge)}
+.arow .meta{font-size:12px;color:var(--mut)}
+.arow .lv{margin:0}
+.arow button{min-height:36px;padding:0 12px;font-size:13px}
+.arow.off{opacity:.5}
+.tag{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--edge);margin-left:6px}
+@media(max-width:600px){.adm-form{grid-template-columns:minmax(0,1fr)}.arow{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.portal{max-width:340px}.row3{grid-template-columns:minmax(0,1fr)}}
+/* yunwustudio.com: a way back to the site */
+.back{position:fixed;top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:5;
+ font-size:14px;color:var(--mut);text-decoration:none;padding:6px 14px;border-radius:99px;border:1px solid var(--edge);
+ background:rgba(7,7,32,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:color .2s,border-color .2s}
+.back:hover{color:#fff;border-color:rgba(200,190,255,.6)}
+.back:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+@media(max-width:600px){main{padding-top:40px}}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<a class="back" href="/trouble-maker" id="back">← 返回麻烦公司</a>
+<script>try{if(localStorage.getItem("language")==="en")document.getElementById("back").textContent="← Back to Trouble Maker"}catch(e){}</script>
+<main>
+<section class="band">
+ <h1>麻烦公司</h1>
+ <p class="sub">生活太无聊？向宇宙许个愿，它会还你一点麻烦。每天转一次。</p>
+ <div class="events" id="events"></div>
+ <div class="stage">
+  <div class="portal" id="portal" role="button" tabindex="0" aria-label="转动水晶球，领取麻烦">
+   <svg viewBox="0 0 500 560">
+    <defs>
+     <radialGradient id="gHalo"><stop offset="0" stop-color="#b48cff" stop-opacity=".5"/><stop offset=".55" stop-color="#ff7fd0" stop-opacity=".14"/><stop offset="1" stop-color="#070720" stop-opacity="0"/></radialGradient>
+     <radialGradient id="gOrb" cx=".5" cy=".5"><stop offset="0" stop-color="#3a2b8f"/><stop offset=".7" stop-color="#1c1259"/><stop offset="1" stop-color="#0c0830"/></radialGradient>
+     <radialGradient id="gCore"><stop offset="0" stop-color="#fffdf2"/><stop offset=".18" stop-color="#ffe6c4"/><stop offset=".45" stop-color="#ff7fb8" stop-opacity=".65"/><stop offset="1" stop-color="#ff5fc8" stop-opacity="0"/></radialGradient>
+     <linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd58a"/><stop offset=".45" stop-color="#c79cff" stop-opacity=".5"/><stop offset="1" stop-color="#ffc46b"/></linearGradient>
+     <linearGradient id="gRing" x1="0" x2="1"><stop offset="0" stop-color="#ffc46b" stop-opacity=".1"/><stop offset=".3" stop-color="#ffd58a"/><stop offset=".6" stop-color="#7fe9ff"/><stop offset="1" stop-color="#ffc46b" stop-opacity=".15"/></linearGradient>
+     <linearGradient id="gRing2" x1="0" x2="1"><stop offset="0" stop-color="#ff9fd8" stop-opacity=".05"/><stop offset=".25" stop-color="#ffd58a"/><stop offset=".55" stop-color="#ffffff"/><stop offset=".8" stop-color="#7fe9ff"/><stop offset="1" stop-color="#9b7bff" stop-opacity=".1"/></linearGradient>
+     <linearGradient id="gRing3" x1="0" x2="1"><stop offset="0" stop-color="#7fe9ff" stop-opacity=".1"/><stop offset=".4" stop-color="#7fe9ff"/><stop offset=".7" stop-color="#c9a7ff"/><stop offset="1" stop-color="#ffc46b" stop-opacity=".1"/></linearGradient>
+     <radialGradient id="gGlass" cx=".35" cy=".25" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+     <linearGradient id="gFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".55" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+     <mask id="mFade"><rect x="0" y="395" width="500" height="165" fill="url(#gFade)"/></mask>
+     <filter id="fWater" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.11" numOctaves="2" seed="4" result="n"><animate id="wv" attributeName="baseFrequency" values="0.008 0.11;0.010 0.135;0.008 0.11" dur="7s" repeatCount="indefinite"/></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.7"/>
+     </filter>
+     <radialGradient id="gSeaR" cx=".5" cy=".2" r=".7"><stop offset="0" stop-color="#c9a7ff" stop-opacity=".22"/><stop offset=".5" stop-color="#3b2a7a" stop-opacity=".16"/><stop offset="1" stop-color="#070720" stop-opacity="0"/></radialGradient>
+     <linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a7ff" stop-opacity=".22"/><stop offset=".35" stop-color="#3b2a7a" stop-opacity=".25"/><stop offset="1" stop-color="#070720" stop-opacity="0"/></linearGradient>
+     <clipPath id="cOrb"><circle cx="250" cy="230" r="146"/></clipPath>
+     <filter id="fSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+     <filter id="fGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <circle id="halo" cx="250" cy="230" r="245" fill="url(#gHalo)"/>
+    <g fill="none" stroke="#ffc46b" stroke-opacity=".28" stroke-width="1">
+     <circle cx="250" cy="230" r="198"/><circle cx="250" cy="230" r="232"/>
+     <path d="M0 230 H500 M250 0 V40"/>
+     <circle cx="58" cy="196" r="30"/><circle cx="448" cy="112" r="18"/><circle cx="448" cy="112" r="28" stroke-opacity=".6"/>
+    </g>
+    <g id="bgCon"></g>
+    <circle cx="463.6" cy="103.0" r="2.6" fill="#c9a7ff" opacity=".85"/><circle cx="428.2" cy="131.8" r="3.6" fill="#fff"/>
+    <g class="tw" style="animation-delay:0s"><circle cx="58" cy="198" r="23.4" fill="#ffe2a8" opacity=".18" filter="url(#fGlow)"/><path d="M58.0 172.0 L62.7 193.3 L84.0 198.0 L62.7 202.7 L58.0 224.0 L53.3 202.7 L32.0 198.0 L53.3 193.3Z" fill="#ffe2a8"/></g>
+    <g class="tw" style="animation-delay:1.3s"><circle cx="470" cy="352" r="12.6" fill="#ffc46b" opacity=".18" filter="url(#fGlow)"/><path d="M470.0 338.0 L472.5 349.5 L484.0 352.0 L472.5 354.5 L470.0 366.0 L467.5 354.5 L456.0 352.0 L467.5 349.5Z" fill="#ffc46b"/></g>
+    <g class="tw" style="animation-delay:2.1s"><circle cx="330" cy="28" r="9.0" fill="#efe6ff" opacity=".18" filter="url(#fGlow)"/><path d="M330.0 18.0 L331.8 26.2 L340.0 28.0 L331.8 29.8 L330.0 38.0 L328.2 29.8 L320.0 28.0 L328.2 26.2Z" fill="#efe6ff"/></g>
+    <g class="tw" style="animation-delay:0.7s"><circle cx="28" cy="388" r="8.1" fill="#ffc46b" opacity=".18" filter="url(#fGlow)"/><path d="M28.0 379.0 L29.6 386.4 L37.0 388.0 L29.6 389.6 L28.0 397.0 L26.4 389.6 L19.0 388.0 L26.4 386.4Z" fill="#ffc46b"/></g>
+    <g id="orbAll">
+     <g id="ringBack" transform="rotate(-14 250 230)" fill="none"></g>
+     <circle cx="250" cy="230" r="150" fill="url(#gOrb)"/>
+     <g clip-path="url(#cOrb)">
+      <g id="gal"><g id="galGrid" fill="none" stroke="#9fb8ff" stroke-opacity=".16" stroke-width=".8"></g><g id="galSoft" filter="url(#fSoft)"></g><g id="galDots"></g><g id="galLines"></g></g>
+      <circle id="core" cx="250" cy="230" r="70" fill="url(#gCore)"/>
+     </g>
+     <circle cx="250" cy="230" r="150" fill="url(#gGlass)"/>
+     <circle cx="250" cy="230" r="146" fill="none" stroke="#9fe9ff" stroke-opacity=".5" stroke-width="2"/>
+     <path d="M140 128 A150 150 0 0 0 250 380 A150 150 0 0 0 392 186" fill="none" stroke="url(#gRim)" stroke-width="9" stroke-linecap="round"/>
+     <g id="ringFront" transform="rotate(-14 250 230)" fill="none"></g>
+     <g class="tw" style="animation-delay:1.8s"><circle cx="300" cy="316" r="13.5" fill="#efe6ff" opacity=".18" filter="url(#fGlow)"/><path d="M300.0 301.0 L302.7 313.3 L315.0 316.0 L302.7 318.7 L300.0 331.0 L297.3 318.7 L285.0 316.0 L297.3 313.3Z" fill="#efe6ff"/></g>
+     <g class="tw" style="animation-delay:0.4s"><circle cx="262" cy="164" r="11.7" fill="#ffc46b" opacity=".18" filter="url(#fGlow)"/><path d="M262.0 151.0 L264.3 161.7 L275.0 164.0 L264.3 166.3 L262.0 177.0 L259.7 166.3 L249.0 164.0 L259.7 161.7Z" fill="#ffc46b"/></g>
+    </g>
+    <ellipse cx="250" cy="430" rx="250" ry="90" fill="url(#gSeaR)"/>
+    <g mask="url(#mFade)"><g filter="url(#fWater)"><use href="#halo" transform="translate(0,790) scale(1,-1)" opacity=".7"/><use href="#orbAll" transform="translate(0,790) scale(1,-1)"/></g></g>
+    <ellipse cx="250" cy="396" rx="230" ry="4" fill="#ffe9f6" opacity=".55" filter="url(#fGlow)"/>
+    <ellipse cx="250" cy="396" rx="120" ry="2" fill="#fff" opacity=".8"/>
+    <g fill="#fff" opacity=".5"><rect x="150" y="418" width="60" height="1.4" rx=".7"/><rect x="290" y="432" width="80" height="1.4" rx=".7"/><rect x="200" y="458" width="40" height="1.2" rx=".6"/><rect x="110" y="480" width="70" height="1.2" rx=".6"/><rect x="320" y="500" width="50" height="1" rx=".5"/></g>
+   </svg>
+  </div>
+  <div class="card" aria-live="polite">
+   <span class="lv" id="lv" hidden></span>
+   <p class="task" id="task"></p>
+   <div class="btns">
+    <button class="pri" id="draw">转动水晶球</button>
+    <button id="done" disabled>搞定了</button>
+    <button id="skip" disabled>怂了，跳过</button>
+   </div>
+   <div class="proof" id="proof" hidden>
+    <div>这个麻烦需要<b>拍照证明</b>。今日暗号：<b id="req"></b></div>
+    <div class="pick"><input type="file" id="photo" accept="image/*" capture="environment" aria-label="上传证明照片"><img id="prev" alt="照片预览"></div>
+    <div class="btns"><button class="pri" id="check" disabled>提交证明</button><button id="cancelP">再想想</button></div>
+    <p class="mut" id="pmsg">照片不会上传或保存。别拍陌生人的脸。</p>
+   </div>
+   <p class="mut">水晶球概率：小麻烦 55%｜中麻烦 35%｜大麻烦 10%</p>
+  </div>
+ </div>
+ <div class="host"><div class="av">星</div><div class="hostcol"><div class="who"><b>星际主持人</b><span class="tone" id="tone"></span></div><div class="bub"><span id="bub"></span><span class="caret" id="caret"></span></div><span class="sr" id="bubSr" aria-live="polite"></span></div></div>
+</section>
+
+<section class="band stack">
+ <div class="card">
+  <h2>麻烦黑洞</h2>
+  <p style="margin:0">每跳过一次，就多一个黑洞。三个黑洞连成一线时，水晶球只会转出<b style="color:var(--mg)">超级麻烦</b>，而且不能再跳过。</p>
+  <div class="holes" id="holes"></div>
+  <p class="mut" id="debtMsg"></p>
+ </div>
+ <div class="card">
+  <h2>星际占卜：AI 定制麻烦</h2>
+  <div class="row3">
+   <div><label for="mood">现在的心情</label>
+    <select id="mood"><option>无聊到发霉</option><option>有点累</option><option>精力过剩</option><option>想见人</option><option>社恐发作</option></select></div>
+   <div><label for="city">所在城市（可不填）</label><input id="city" placeholder="比如：西雅图"></div>
+   <div><label for="lvl">难度</label>
+    <select id="lvl"><option value="s">小麻烦</option><option value="m" selected>中麻烦</option><option value="b">大麻烦</option></select></div>
+  </div>
+  <div class="btns" style="margin-top:16px"><button class="pri" id="ai">请宇宙出题</button></div>
+  <p class="mut" id="aiMsg">需要授权后，由 Claude 现场生成任务。</p>
+ </div>
+ <div class="card">
+  <h2>你的麻烦星座</h2>
+  <div class="stats" id="stats"></div>
+  <div class="fig"><svg id="sky" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="legend"><span><i style="background:var(--cy)"></i>小麻烦</span><span><i style="background:var(--gd)"></i>中麻烦</span><span><i style="background:var(--mg)"></i>大麻烦</span><span><i style="background:#fff;box-shadow:0 0 6px #fff"></i>超级麻烦</span><span><i style="background:none;border:1.5px solid #ffc46b"></i>金圈 = AI 审核通过</span></div>
+  <p class="note">每完成一个麻烦，就点亮一颗星。小麻烦靠诚信；中、大、超级麻烦要拍照证明。所有麻烦都可以跳过（超级麻烦除外），不涉及危险、违法或大额花费。</p>
+  <p class="note" id="sync">正在连接你的星空……</p>
+  <div class="btns" id="resetRow" hidden><button id="reset">清空我的星空（测试用）</button></div>
+ </div>
+ <div class="card" id="admin" hidden>
+  <h2>任务后台</h2>
+  <p class="mut" style="margin:0 0 10px">只有你和编辑者能看到这里。改动会立刻推送给所有玩家。活动名留空 = 常驻任务；填了活动名并设日期 = 限时任务，只在这段日期出现。</p>
+  <div class="adm-form">
+   <div><label for="aLv">难度</label><select id="aLv"><option value="s">小麻烦</option><option value="m">中麻烦</option><option value="b">大麻烦</option><option value="x">超级麻烦</option></select></div>
+   <div><label for="aEv">活动名（可不填）</label><input id="aEv" maxlength="20" placeholder="比如：春节、情人节、本周热点"></div>
+   <div class="wide"><label for="aText">任务内容</label><input id="aText" maxlength="200" placeholder="写一个具体、安全、好玩的麻烦"></div>
+   <div><label for="aFrom">开始日期（可不填）</label><input type="date" id="aFrom"></div>
+   <div><label for="aTo">结束日期（可不填）</label><input type="date" id="aTo"></div>
+  </div>
+  <div class="btns" style="margin-top:14px;align-items:center"><button class="pri" id="aSave">添加任务</button><button id="aClear">清空表单</button>
+   <label class="chk"><input type="checkbox" id="aTest">测试模式：我自己不限每天一次</label></div>
+  <p class="mut" id="aMsg"></p>
+  <div class="adm-form" style="margin-top:8px">
+   <div><label for="aFilter">筛选</label><select id="aFilter"><option value="all">全部</option><option value="常驻">常驻</option><option value="活动中">活动中</option><option value="未开始">未开始</option><option value="已结束">已结束</option><option value="停用">停用</option></select></div>
+   <div><label for="aSearch">搜索</label><input id="aSearch" placeholder="搜任务或活动名"></div>
+  </div>
+  <div class="alist" id="aList"></div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const POOL={
+ s:["今天换一条路回家，至少拐 3 个没走过的弯。","用非惯用手吃完一顿饭。","给通讯录里第 17 个人发一句：突然想起你。","今天说话不许用“嗯”“好的”“哈哈”。","拍一张今天见到的最丑的东西，配一句夸奖。","找一首你听不懂的语言的歌，完整听完。","今晚抬头找到 3 颗最亮的星，给它们起名字。","把手机壁纸换成你今天拍的第一张照片。","用三个表情包向朋友讲清楚你今天干了啥。","今天午饭让抛硬币决定吃什么。"],
+ m:["去一家从没进过的店，点菜单上第 3 个菜，不许看图。","坐公交到终点站，在那里待 30 分钟再回来。","问出一个店员或邻居的隐藏技能。","只带 20 块钱出门，过完一个下午。","学会一个绕口令，晚上表演给家人或朋友。","一整天不用导航，全靠问路。","去图书馆随机拿一本书，读第 50 页，写一句感想。","给一个很久没联系的人打电话，聊满 5 分钟。","晚上关掉所有灯，用 30 分钟只看窗外。"],
+ b:["抛硬币选方向，坐车 1 小时，到哪算哪，在那吃一顿饭。","用一天学一个完全没碰过的技能，晚上发成果。","约一个 5 年没见的老朋友出来见面。","报名一个你完全不懂的活动：相声、陶艺、桌游局。","去城市光污染最少的地方，看一次真正的星空。"],
+ x:["超级麻烦：24 小时内完成 3 个小麻烦 + 1 个中麻烦，全程拍照记录。","超级麻烦：组织一次“陌生饭局”，拉 3 个不同圈子的朋友吃饭。","超级麻烦：做一件你说了一年都没做的事，今天开始，发出第一步的证明。"]};
+const NAME={s:"小麻烦",m:"中麻烦",b:"大麻烦",x:"超级麻烦"};
+const COL={s:"#5fe3ff",m:"#ffc46b",b:"#ff5fc8",x:"#ffffff"};
+const TONES={
+ mystic:{n:"神秘",c:"#9fe9ff",
+  greet:["{t}好。星星在我耳边说，你今天有点……太平静了。","嘘——宇宙刚刚翻到你的名字，它皱了一下眉。","你来了。我等你很久了，久到星星都换了两次位置。"],
+  draw:["星轨停下了。命运说：就是这个。","水晶球里的雾散开了……看见了吗？","这不是巧合。宇宙从不随机。"],
+  x:["三个黑洞对齐了。古老的规则醒了：这一次，无路可逃。","星空暗了一瞬。超级麻烦，已降临。"],
+  event:["今夜的星象很特别，「{ev}」的门只开这几天。","我闻到了「{ev}」的气息，这颗星只在此时出现。"],
+  done:["又一颗星被点亮了，宇宙在记录你。","我看到了，那道光是你的。"],
+  streak:["连续 {n} 天。星图上出现了一条只属于你的轨迹。","{n} 天了，连流星都开始绕着你走。"],
+  skip:["你转身了。可是黑洞……一直在看着。","星光暗了一点。没关系，宇宙有的是耐心。"],
+  clear:["黑洞散去，星空重新呼吸。"],
+  used:["水晶球已经沉睡。明天，它会再为你醒来。","今天的命运已经给出，别贪心，凡人。"],
+  proof:["用一张照片，把你的故事交给星星吧。"],
+  fail:["星星眯着眼看了很久……这张照片，它认不出你的故事。"],
+  pass:["星星点头了。这一笔，写进了你的星图。"],
+  reset:["一切归零。新的宇宙，从一粒尘埃开始。"]},
+ playful:{n:"调皮",c:"#ffc46b",
+  greet:["{t}好呀！又是被无聊追着跑的一天吧？嘿嘿，我来救你。","哟，来啦？今天想被宇宙整蛊一下吗～","叮咚！你的专属捣蛋鬼已上线。"],
+  draw:["当当当当！新鲜出炉的麻烦一份，请签收～","嘿嘿，这个我很喜欢，你肯定也会……吧？","抽到啦！别跑，我看见你想跑了。"],
+  x:["哇哦——三个黑洞凑齐了！超级大礼包送到，不许退货哦～"],
+  event:["限时款！「{ev}」特别版，过了这村就没这店啦～","嘻嘻，抽中了「{ev}」限定，你的手气不错嘛。"],
+  done:["耶！又搞定一个！给你撒点星星🎉 啊不对，我不用表情的。","你真的做了？我还以为你会耍赖呢，哈哈。"],
+  streak:["连续 {n} 天！你是不是偷偷爱上麻烦了？","{n} 天不断更，比我追剧还勤快！"],
+  skip:["哎呀，怂啦？没事没事，我帮你记小本本上了～","跳过可以，但是黑洞在偷笑哦嘿嘿。"],
+  clear:["黑洞被你吓跑啦！干得漂亮～"],
+  used:["今天的份已经用完啦，明天再来找我玩！","不行不行，一天只能转一次，贪心鬼～"],
+  proof:["来来来，拍张照给我看看，我超好奇！"],
+  fail:["嗯……这张照片好像在讲另一个故事耶，再拍一张？"],
+  pass:["审核通过！你比我想的靠谱多啦～"],
+  reset:["全部清空！就当我们刚认识～"]},
+ snarky:{n:"毒舌",c:"#ff8fd6",
+  greet:["{t}好。又来了？看来你的生活确实挺无聊的。","哦，是你。今天也打算平平无奇地过完吗？","欢迎回来，无聊星人。"],
+  draw:["喏，拿去。别告诉我这个你都做不到。","就这个了。挑三拣四的人，宇宙不惯着。","抽到了。我赌你会犹豫三秒。"],
+  x:["三个黑洞。你欠的债，现在连本带利还吧。"],
+  event:["「{ev}」限定。别人都在过节，你至少也做点什么吧。","恭喜，「{ev}」特供。别浪费了。"],
+  done:["行吧，算你有点东西。","居然做完了？我收回一半的嘲讽。"],
+  streak:["连续 {n} 天？好吧，我承认你不是三分钟热度。","{n} 天了。再坚持下去，我就得换一套台词了。"],
+  skip:["果然。我就知道。","跳过？你的舒适区真是又软又暖啊。"],
+  clear:["债还清了。下次别再欠了，我很忙的。"],
+  used:["一天一次，规则都记不住？明天再来。","今天的已经给过了。别磨蹭，去生活。"],
+  proof:["口说无凭。照片呢？"],
+  fail:["这照片……你是认真的吗？重拍。"],
+  pass:["行，过了。别太得意。"],
+  reset:["清空了。希望这次你别那么快放弃。"]},
+ gentle:{n:"温柔",c:"#c9b6ff",
+  greet:["{t}好。今天辛苦了，要不要给自己一点小小的惊喜？","你来啦。不管今天怎样，我都在这里陪你找点乐子。","慢慢来，不着急。今天的小麻烦，会让你轻松一点的。"],
+  draw:["这一个刚刚好，试试看吧，做不到也没关系。","我觉得你会喜欢它的。","去吧，我在这里等你回来。"],
+  x:["三个黑洞到了。别怕，这次我陪你一起。"],
+  event:["这是「{ev}」才有的小麻烦，好好享受这几天吧。","「{ev}」快乐。这颗星是送给你的。"],
+  done:["真好，你又给自己创造了一段小回忆。","做得很好。我为你开心。"],
+  streak:["已经连续 {n} 天了，你在一点点改变，真的。","{n} 天，每一天都算数。"],
+  skip:["今天累了就休息吧，明天再试也很好。","没关系，跳过也是一种选择。"],
+  clear:["黑洞都散了，你一直比自己想象的勇敢。"],
+  used:["今天的已经完成啦，好好休息，明天见。","明天还有新的麻烦在等你，先睡个好觉吧。"],
+  proof:["拍一张照片吧，我想看看你的这段小冒险。"],
+  fail:["好像还差一点点，不着急，再试一次就好。"],
+  pass:["我看到了，你真的做到了。"],
+  reset:["重新开始也很好，一切都来得及。"]},
+ drama:{n:"戏精",c:"#7fe9ff",
+  greet:["{t}好！！天哪，你终于来了，我在这片星空里等得花都谢了！","全体起立！无聊终结者驾到！！","命运的齿轮……开始转动了！（并没有，但气氛要到位）"],
+  draw:["来了！！命运的签文！！快看！！","这一刻，全宇宙都屏住了呼吸！！","啊——！是它！就是它！我早就预感到了！"],
+  x:["警报！警报！三个黑洞连成一线！超级麻烦降临地球！！"],
+  event:["号外号外！「{ev}」限定麻烦！全宇宙仅此几天！！","天选之人！你抽中了「{ev}」特别篇！！"],
+  done:["掌声在哪里？！让我听到全宇宙的掌声！！","传奇！你就是传奇！我要把这一刻写进星际史书！"],
+  streak:["连续 {n} 天！！这是什么神仙毅力！我哭了！","{n} 天连击！！宇宙排行榜要为你改写了！！"],
+  skip:["不——！你怎么能转身离开！黑洞在哭泣！！","心碎了……但没关系，明天我们还有机会！！"],
+  clear:["黑洞崩塌了！！光明重回宇宙！！感天动地！！"],
+  used:["今日剧集已结束！请于明日同一星空准时收看！！","水晶球累晕过去了！明天再来救醒它！！"],
+  proof:["证据！我需要证据！！让我看看那激动人心的瞬间！"],
+  fail:["这……这不是我想看的大结局！再来一次！！"],
+  pass:["审核通过！！全宇宙为你欢呼！！"],
+  reset:["时间倒流！！宇宙重启！！第一集，开播！！"]}};
+const TKEYS=Object.keys(TONES);let lastTone="",recent=[];
+const timeWord=()=>{const h=new Date().getHours();return h<5?"深夜":h<11?"早上":h<14?"中午":h<18?"下午":h<23?"晚上":"深夜"};
+function line(key,vars={}){let tk;do tk=pick(TKEYS);while(tk===lastTone&&TKEYS.length>1);lastTone=tk;
+ const T=TONES[tk],opts=(T[key]||[]).filter(x=>!recent.includes(x)),src=opts.length?opts:T[key]||["……"];
+ const raw=pick(src);recent.push(raw);if(recent.length>12)recent.shift();
+ return{text:raw.replace("{t}",timeWord()).replace("{ev}",vars.ev||"").replace("{n}",vars.n||""),tone:tk}}
+const IDLE="水晶球里藏着今天的麻烦。<br>小、中、大，开了才知道。";
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const BLANK=()=>({debt:0,done:[],cur:null,last:"",streak:0,lastDone:""});
+const clean=o=>{const b=BLANK();if(o&&typeof o==="object"){b.debt=Math.max(0,Math.min(3,+o.debt||0));b.done=Array.isArray(o.done)?o.done.slice(-500):[];
+ b.cur=o.cur&&NAME[o.cur.lv]&&o.cur.text?{lv:String(o.cur.lv),text:String(o.cur.text),ev:String(o.cur.ev||""),req:o.cur.req?String(o.cur.req):undefined}:null;
+ b.last=String(o.last||"");b.streak=+o.streak||0;b.lastDone=String(o.lastDone||"")}return JSON.parse(JSON.stringify(b))};
+let st=BLANK();
+try{st=clean(JSON.parse(localStorage.getItem("trouble-v1")||"null"))}catch(e){}
+let sample=null,imgOK=false,db=null,progRef=null,saving=Promise.resolve(),testMode=false,canAdmin=false;
+const save=()=>{try{localStorage.setItem("trouble-v1",JSON.stringify(st))}catch(e){}
+ if(progRef){const body=JSON.parse(JSON.stringify(st)),ref=progRef;
+  saving=saving.then(()=>ref.set(body)).catch(e=>{if(e&&(e.code==="invalid_argument"||e.code==="revoked"||e.code==="not_granted")){progRef=null;$("sync").textContent="这个账号不能保存进度，进度只存在这台设备。"}})}};
+let sayTok=0;
+function say(msg){const o=typeof msg==="string"?{text:msg,tone:""}:msg,tok=++sayTok,el=$("bub"),cr=$("caret"),T=TONES[o.tone];
+ $("tone").textContent=T?T.n:"";$("tone").style.color=T?T.c:"";$("tone").hidden=!T;$("bubSr").textContent=o.text;
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=o.text;cr.classList.add("off");return}
+ cr.classList.add("off");el.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
+ const chars=[...o.text];let i=0;
+ const speed=o.tone==="drama"?28:o.tone==="gentle"?62:o.tone==="mystic"?70:o.tone==="snarky"?40:45;
+ setTimeout(function type(){if(tok!==sayTok)return;if(i===0){el.textContent="";cr.classList.remove("off")}
+  el.textContent+=chars[i++];if(i>=chars.length){setTimeout(()=>{if(tok===sayTok)cr.classList.add("off")},1800);return}
+  const ch=chars[i-1],p="，、；：".includes(ch)?180:"。！？…".includes(ch)?380:"—～".includes(ch)?120:0;
+  setTimeout(type,speed*(.6+Math.random()*.8)+p)},500+Math.random()*500)}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const todayKey=()=>ymd(new Date());
+const yKey=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
+const today=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}`};
+/* task library: shared db when available, built-in pool otherwise */
+let TASKS=null;
+const EVENTS=[{"id": "e0", "lv": "s", "text": "翻出今年拍的第一张照片，发给照片里的人或者当时一起的人。", "ev": "告别 2026", "from": "2026-12-01", "to": "2026-12-31", "on": true}, {"id": "e1", "lv": "m", "text": "写下 2026 年最尴尬的 3 件事，念给一个朋友听。", "ev": "告别 2026", "from": "2026-12-01", "to": "2026-12-31", "on": true}, {"id": "e2", "lv": "b", "text": "把今年说了要做却一直没做的一件事，在 12 月 31 日前做完。", "ev": "告别 2026", "from": "2026-12-01", "to": "2026-12-31", "on": true}, {"id": "e3", "lv": "s", "text": "给一个不太熟的同事或邻居送一张手写贺卡。", "ev": "圣诞", "from": "2026-12-20", "to": "2026-12-26", "on": true}, {"id": "e4", "lv": "m", "text": "用 20 块钱给朋友准备一份最离谱但用得上的圣诞礼物。", "ev": "圣诞", "from": "2026-12-20", "to": "2026-12-26", "on": true}, {"id": "e5", "lv": "s", "text": "新年第一句话，对第一个见到的人说一句真心夸奖。", "ev": "元旦", "from": "2026-12-30", "to": "2027-01-03", "on": true}, {"id": "e6", "lv": "m", "text": "写一张给 2027 年底自己的纸条，藏到 12 月才会翻到的地方。", "ev": "元旦", "from": "2026-12-30", "to": "2027-01-03", "on": true}, {"id": "e7", "lv": "b", "text": "1 月 1 日早起看日出，拍下 2027 年的第一道光。", "ev": "元旦", "from": "2026-12-30", "to": "2027-01-03", "on": true}, {"id": "e8", "lv": "s", "text": "换一个从没试过的发型或穿搭，出门一整天。", "ev": "1 月：新的自己", "from": "2027-01-01", "to": "2027-01-31", "on": true}, {"id": "e9", "lv": "m", "text": "删掉手机里 50 张没用的照片，把最喜欢的一张设成壁纸。", "ev": "1 月：新的自己", "from": "2027-01-01", "to": "2027-01-31", "on": true}, {"id": "e10", "lv": "b", "text": "报名一个你一直想学的课程，今天就上第一节。", "ev": "1 月：新的自己", "from": "2027-01-01", "to": "2027-01-31", "on": true}, {"id": "e11", "lv": "s", "text": "用一句方言或外语给家人拜年。", "ev": "春节", "from": "2027-02-01", "to": "2027-02-20", "on": true}, {"id": "e12", "lv": "m", "text": "学会包一种你从没包过的饺子或做一种年糕。", "ev": "春节", "from": "2027-02-01", "to": "2027-02-20", "on": true}, {"id": "e13", "lv": "m", "text": "给亲戚出一道脑筋急转弯，答不出来就要讲一个他小时候的糗事。", "ev": "春节", "from": "2027-02-01", "to": "2027-02-20", "on": true}, {"id": "e14", "lv": "b", "text": "年夜饭上组织一个所有人都参加的小游戏，拍一张全家大合照。", "ev": "春节", "from": "2027-02-01", "to": "2027-02-20", "on": true}, {"id": "e15", "lv": "s", "text": "给一个重要的人发一句你从没说出口的感谢。", "ev": "情人节", "from": "2027-02-10", "to": "2027-02-15", "on": true}, {"id": "e16", "lv": "m", "text": "给自己写一封情书，读完封起来，一年后再打开。", "ev": "情人节", "from": "2027-02-10", "to": "2027-02-15", "on": true}, {"id": "e17", "lv": "s", "text": "腊八节：给一个老朋友发消息，用正好 8 个字总结你们认识以来最好笑的一件事。", "ev": "腊八节", "from": "2027-01-12", "to": "2027-01-15", "on": true}, {"id": "e18", "lv": "m", "text": "腊八节：只用家里现有的东西凑齐 8 种食材，煮一碗属于你的“野生腊八粥”，燕麦、花生、红枣都算。", "ev": "腊八节", "from": "2027-01-12", "to": "2027-01-15", "on": true}, {"id": "e19", "lv": "s", "text": "大寒前后，在冷窗户上哈一口气，画一幅只能存活 10 秒的画，赶在消失前拍下来。", "ev": "大寒", "from": "2027-01-17", "to": "2027-01-20", "on": true}, {"id": "e20", "lv": "m", "text": "大寒：做一锅热乎乎的炖菜或小火锅，邀一个人来吃，规定饭桌上只许聊小时候的冬天。", "ev": "大寒", "from": "2027-01-17", "to": "2027-01-20", "on": true}, {"id": "e21", "lv": "s", "text": "小年扫尘第一步：花 5 分钟给手机桌面大扫除，所有图标只许留在一屏里。", "ev": "小年", "from": "2027-01-27", "to": "2027-01-31", "on": true}, {"id": "e22", "lv": "m", "text": "小年扫尘：把家里最乱的一个抽屉整个倒出来重新整理，直到找到一件你以为早就丢了的东西。", "ev": "小年", "from": "2027-01-27", "to": "2027-01-31", "on": true}, {"id": "e23", "lv": "m", "text": "美国爆米花日：用锅自己爆一锅爆米花，调一种你从没试过的口味（酱油、抹茶、辣椒面都行），请别人盲猜。", "ev": "爆米花日", "from": "2027-01-17", "to": "2027-01-19", "on": true}, {"id": "e24", "lv": "b", "text": "美国把马丁·路德·金纪念日当作“志愿服务日”：花一天参加一次志愿活动，比如社区清洁、图书馆整理或动物救助站帮忙。", "ev": "志愿服务日", "from": "2027-01-14", "to": "2027-01-18", "on": true}, {"id": "e25", "lv": "s", "text": "“坏回暖”上热搜了：今天出门前猜最高气温，晚上对答案，误差超过 2 度就给天气预报写一句表扬或道歉。", "ev": "本月热点", "from": "2027-01-01", "to": "2027-01-15", "on": true}, {"id": "e26", "lv": "b", "text": "趁冬天难得回暖，步行走完你城市里一条完整路线（一段河岸、一条老街或一整条公交线），每走一公里拍一张照。", "ev": "本月热点", "from": "2027-01-01", "to": "2027-01-15", "on": true}];
+const fallback=()=>Object.entries(POOL).flatMap(([lv,a])=>a.map((text,i)=>({id:"local-"+lv+i,lv,text,ev:"",from:"",to:"",on:true}))).concat(EVENTS);
+const STANDALONE=typeof claude==="undefined";
+const lib=()=>TASKS&&TASKS.length?TASKS:fallback();
+const live=t=>t.on!==false&&(!t.from||t.from<=todayKey())&&(!t.to||todayKey()<=t.to);
+function pickTask(lv){const c=lib().filter(t=>t.lv===lv&&live(t));if(!c.length)return{lv,text:pick(POOL[lv]),ev:""};
+ const e=c.filter(t=>t.ev),t=pick(e.length&&Math.random()<.6?e:c);return{lv,text:t.text,ev:t.ev||""}}
+function activeEvents(){const m=new Map();for(const t of lib())if(t.ev&&live(t)){const end=t.to||"";if(!m.has(t.ev)||end>m.get(t.ev))m.set(t.ev,end)}return[...m]}
+const daysLeft=end=>{if(!end)return"";const a=new Date(todayKey()+"T00:00:00"),b=new Date(end+"T00:00:00");const n=Math.round((b-a)/864e5);return n<=0?"今天最后一天":`还剩 ${n+1} 天`};
+const usedToday=()=>st.last===todayKey()&&!st.cur&&!testMode;
+
+/* galaxy inside the orb */
+{const g=$("gal"),C=["#bff6ff","#7fe9ff","#ff9fd8","#ffffff","#d4c2ff","#ffd9a8"];let h="";
+ for(let a=0;a<2;a++)for(let i=0;i<380;i++){const t=i/380,r=10+t*150,th=a*Math.PI+t*3.4*Math.PI/1.15,j=(Math.random()-.5)*(5+t*16),j2=(Math.random()-.5)*(5+t*16);
+  const x=250+Math.cos(th)*r+j,y=230+Math.sin(th)*r+j2;h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(Math.random()*1.6+.4).toFixed(2)}" fill="${C[(Math.random()*C.length)|0]}" opacity="${(.45+Math.random()*.55).toFixed(2)}"/>`}
+ let soft="";for(let a=0;a<2;a++)for(let i=0;i<22;i++){const t=.12+i/25,r=10+t*150,th=a*Math.PI+t*3.4*Math.PI/1.15;
+  soft+=`<circle cx="${(250+Math.cos(th)*r).toFixed(1)}" cy="${(230+Math.sin(th)*r).toFixed(1)}" r="${(8+t*10).toFixed(1)}" fill="${i%3?"#5fe3ff":"#ff7fd0"}" opacity=".55"/>`}
+ $("galSoft").innerHTML=soft;
+ for(let i=0;i<120;i++){const r=Math.sqrt(Math.random())*148,th=Math.random()*6.283;h+=`<circle cx="${(250+Math.cos(th)*r).toFixed(1)}" cy="${(230+Math.sin(th)*r).toFixed(1)}" r="${(Math.random()*.9+.3).toFixed(2)}" fill="#fff" opacity=".7"/>`}
+ $("galDots").innerHTML=h;
+ /* star-chart grid: parallels and meridians */
+ let gr="";for(const r of [40,80,120])gr+=`<circle cx="250" cy="230" r="${r}"/>`;
+ for(let k=0;k<6;k++){const an=k*30;gr+=`<ellipse cx="250" cy="230" rx="${(146*Math.abs(Math.cos(an*Math.PI/180))).toFixed(1)}" ry="146" transform="rotate(${an} 250 230)"/>`}
+ $("galGrid").innerHTML=gr;
+ /* constellation lines (shapes after real star patterns) */
+ const CON=[
+  {o:[-95,-70],s:1,p:[[0,0],[16,14],[30,-2],[46,12],[60,-6]],c:"#c9a7ff"},           /* Cassiopeia W */
+  {o:[55,-95],s:1,p:[[0,0],[0,52],[0,22],[-24,14],[24,30],[0,22]],c:"#c9a7ff"},        /* Cygnus cross */
+  {o:[70,25],s:1,p:[[0,0],[38,-4],[42,34],[4,38],[0,0],[-26,-14]],c:"#ffb8e6"},        /* Pegasus square */
+  {o:[-60,40],s:1,p:[[0,0],[-14,-30],[6,-46],[24,-28],[18,2],[0,0]],c:"#c9a7ff"},     /* Cepheus house */
+  {o:[-40,95],s:1,p:[[0,0],[22,-8],[44,4],[62,-4],[80,10]],c:"#9fe9ff"},              /* Pisces line */
+  {o:[-120,10],s:1,p:[[0,0],[10,-24],[30,-30],[24,-6],[10,-24]],c:"#ffb8e6"}];         /* small triangle */
+ let ln="";for(const k of CON){const P=k.p.map(([x,y])=>[250+k.o[0]+x,230+k.o[1]+y]);
+  ln+=`<polyline points="${P.map(q=>q.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${k.c}" stroke-opacity=".75" stroke-width="1.3" stroke-linejoin="round"/>`;
+  const seen=new Set();for(const q of P){const key=q.join();if(seen.has(key))continue;seen.add(key);
+   ln+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4.5" fill="${k.c}" opacity=".25"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2" fill="#fff"/>`}}
+ $("galLines").innerHTML=ln}
+/* orbit ring: layered light bands that flow around the orb, plus orbiting dust */
+{const BANDS=[
+ {rx:232,ry:62,w:12,c:"#ffc46b",o:.16,f:1},
+ {rx:200,ry:46,w:6,c:"#ff9fd8",o:.14,f:1},
+ {rx:244,ry:68,w:.7,c:"#ffffff",o:.5,d:"30 8 4 8 40 10",t:26},
+ {rx:236,ry:64,w:1.1,c:"url(#gRing)",o:.8,d:"45 5 12 5 28 5",t:19},
+ {rx:226,ry:58,w:3,c:"url(#gRing2)",o:.95,d:"60 4 22 14",t:14},
+ {rx:226,ry:58,w:7,c:"#ffe2a8",o:.22,f:1,d:"60 4 22 14",t:14},
+ {rx:220,ry:55,w:1,c:"#fff",o:.85,d:"8 4 2 6 20 4 1 5 30 20",t:10},
+ {rx:214,ry:52,w:1.7,c:"url(#gRing3)",o:.9,d:"38 6 18 6 26 6",t:16},
+ {rx:207,ry:49,w:.9,c:"#ffd9f0",o:.6,d:"12 6 3 9 22 8 6 34",t:12},
+ {rx:200,ry:46,w:.7,c:"#7fe9ff",o:.55,d:"50 10 30 10",t:22},
+ {rx:222,ry:57,w:1.5,c:"#fff",o:.85,d:"1 9",t:7},
+ {rx:210,ry:50,w:1.3,c:"#ffe2a8",o:.75,d:"2 18",t:11}];
+ let back="",front="",css="";
+ BANDS.forEach((b,i)=>{
+  const at=`stroke="${b.c}" stroke-width="${b.w}" opacity="${b.o}" pathLength="100"${b.f?' filter="url(#fGlow)"':""}${b.d?` stroke-dasharray="${b.d}" stroke-linecap="round" class="rf rf${i}"`:""}`;
+  back+=`<path d="M${250+b.rx} 230 A${b.rx} ${b.ry} 0 0 0 ${250-b.rx} 230" ${at}/>`;
+  front+=`<path d="M${250-b.rx} 230 A${b.rx} ${b.ry} 0 0 0 ${250+b.rx} 230" ${at}/>`;
+  if(b.d)css+=`.rf${i}{animation-duration:${b.t*2}s}`});
+ const stl=document.createElementNS("http://www.w3.org/2000/svg","style");stl.textContent=css;$("ringBack").appendChild(stl);
+ $("ringBack").insertAdjacentHTML("beforeend",back);$("ringFront").innerHTML=front;
+ /* orbiting dust: each particle has one dot behind the orb and one in front; only the visible half shows */
+ const DC=["#ffffff","#ffe2a8","#7fe9ff","#ffd9f0"],NS="http://www.w3.org/2000/svg",gb=document.createElementNS(NS,"g"),gf=document.createElementNS(NS,"g");
+ $("ringBack").appendChild(gb);$("ringFront").appendChild(gf);
+ const P=Array.from({length:200},()=>{const k=196+Math.random()*52,p={t:Math.random()*6.283,k,ry:k*.26,jx:(Math.random()-.5)*4,jy:(Math.random()-.5)*5,
+  sp:(.0175+Math.random()*.025)*(250/k),r:(Math.random()*1.1+.3).toFixed(2),c:DC[(Math.random()*4)|0],o:.3+.7*Math.random()};
+  for(const g of [gb,gf]){const e=document.createElementNS(NS,"circle");e.setAttribute("r",p.r);e.setAttribute("fill",p.c);g.appendChild(e);(g===gb?p.eb=e:p.ef=e)}return p});
+ const place=()=>{for(const p of P){const x=(250+Math.cos(p.t)*p.k+p.jx).toFixed(1),y=(230+Math.sin(p.t)*p.ry+p.jy).toFixed(1),
+   front=Math.sin(p.t)>0,bright=.35+.65*Math.abs(Math.cos(p.t-2.4)),op=(p.o*bright).toFixed(2);
+   p.eb.setAttribute("cx",x);p.eb.setAttribute("cy",y);p.ef.setAttribute("cx",x);p.ef.setAttribute("cy",y);
+   p.ef.setAttribute("opacity",front?op:0);p.eb.setAttribute("opacity",front?0:op)}};
+ place();
+ if(!matchMedia("(prefers-reduced-motion: reduce)").matches){let last=performance.now();
+  const step=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;for(const p of P)p.t-=p.sp*dt;place();requestAnimationFrame(step)};requestAnimationFrame(step)}
+ for(const t of [2.2,2.75,1.2]){const x=250+Math.cos(t)*222,y=230+Math.sin(t)*57;
+  $("ringFront").insertAdjacentHTML("beforeend",`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff" opacity=".25" filter="url(#fGlow)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8" fill="#fff"/>`)}}
+/* background constellations behind the orb: some faint, some clear */
+{const B=[
+ {c:1,p:[[10,30],[40,55],[78,42],[100,70]]},
+ {c:0,p:[[175,22],[212,38],[250,14],[290,42],[332,58]]},
+ {c:1,p:[[352,22],[386,50],[420,34],[470,48],[492,14]]},
+ {c:0,p:[[372,140],[412,166],[470,150],[494,208]]},
+ {c:1,p:[[14,330],[46,300],[78,318],[62,364],[14,330]]},
+ {c:0,p:[[418,298],[444,330],[492,318],[474,372]]},
+ {c:0,p:[[4,104],[30,136],[18,168],[46,150]]},
+ {c:0,p:[[112,118],[160,92],[228,84],[300,100]]},
+ {c:1,p:[[120,380],[150,360],[182,374]]},
+ {c:0,p:[[330,372],[360,352],[392,366],[380,388]]}];
+ let h="";for(const k of B){const so=k.c?.7:.22,dr=k.c?2.4:1.5,dop=k.c?1:.5;
+  h+=`<polyline points="${k.p.map(q=>q.join(",")).join(" ")}" fill="none" stroke="#e6dcff" stroke-opacity="${so}" stroke-width="${k.c?1.1:.9}" stroke-linejoin="round"/>`;
+  const seen=new Set();for(const q of k.p){const key=q.join();if(seen.has(key))continue;seen.add(key);
+   if(k.c)h+=`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="#c9a7ff" opacity=".18"/>`;
+   h+=`<circle cx="${q[0]}" cy="${q[1]}" r="${dr}" fill="#fff" opacity="${dop}"/>`}}
+ $("bgCon").innerHTML=h}
+/* star field */
+const cv=$("stars"),cx=cv.getContext("2d");let pts=[];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function seed(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;
+ const n=Math.round(innerWidth*innerHeight/5000);
+ pts=Array.from({length:n},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()**3*1.6+.3)*devicePixelRatio,p:Math.random()*6.28,s:.5+Math.random()*1.5,c:Math.random()<.15?(Math.random()<.5?"#bff6ff":"#ffd9f2"):"#ffffff"}))}
+function tick(t){cx.clearRect(0,0,cv.width,cv.height);
+ for(const s of pts){cx.globalAlpha=reduce?.8:.45+.55*Math.abs(Math.sin(s.p+t/1000*s.s));cx.fillStyle=s.c;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill()}
+ if(!reduce)requestAnimationFrame(tick)}
+if(reduce){const w=document.getElementById("wv");if(w)w.remove()}
+seed();requestAnimationFrame(tick);addEventListener("resize",()=>{seed();if(reduce)tick(0)});
+
+/* constellation */
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function drawSky(){
+ const d=st.done.slice(-40),svg=$("sky");
+ if(!d.length){svg.innerHTML='<text x="300" y="135" text-anchor="middle" fill="#a9addb" font-size="16">还是一片黑暗。完成第一个麻烦，点亮第一颗星。</text>';return}
+ const off=st.done.length-d.length;
+ const P=d.map((o,i)=>{const k=i+off;return{x:40+((k*97)%13)/12*520+rnd(k)*20-10,y:30+rnd(k+7)*200,o}});
+ let h=`<polyline points="${P.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ")}" fill="none" stroke="rgba(190,180,255,.45)" stroke-width="1.2"/>`;
+ h+=P.map(p=>{const c=COL[p.o.lv],r=p.o.lv==="x"?7:p.o.lv==="b"?5.5:p.o.lv==="m"?4.5:3.5;
+  return `<g><title>${esc(NAME[p.o.lv]+(p.o.v?" · 已审核":"")+" · "+p.o.date+" · "+p.o.text)}</title><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r*3}" fill="${c}" opacity=".18"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>${p.o.v?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
+ svg.innerHTML=h;
+}
+function show(){
+ const c=st.cur;
+ $("portal").classList.toggle("lit",!!c);
+ const used=usedToday();
+ if(c){$("lv").hidden=false;$("lv").className="lv "+c.lv;$("lv").textContent=NAME[c.lv]+(c.ev?" · 限时："+c.ev:"");$("task").textContent=c.text}
+ else{$("lv").hidden=true;$("task").innerHTML=used?"今天的麻烦已经领过了。<br>明天水晶球会再转起来。":IDLE}
+ $("done").disabled=!c;$("skip").disabled=!c||c.lv==="x";$("draw").disabled=!!c||used;$("ai").disabled=!sample||!!c||used;
+ $("draw").textContent=used?"明天再来":st.debt>=3?"召唤超级麻烦":"转动水晶球";
+ const evs=activeEvents();$("events").innerHTML=evs.map(([n,e])=>`<span class="ev">限时活动：${esc(n)}${e?" · "+esc(daysLeft(e)):""}</span>`).join("");
+ $("holes").innerHTML=[0,1,2].map(i=>i<st.debt?'<div class="hole on"><span>黑洞</span></div>':'<div class="hole">星空</div>').join("");
+ $("debtMsg").textContent=st.debt>=3?"黑洞连成一线！下一次水晶球只会转出超级麻烦。":`已有 ${st.debt} / 3 个黑洞`;
+ const n=st.done.length,cnt=k=>st.done.filter(d=>d.lv===k).length;
+ const rank=n>=20?"麻烦银河之主":n>=10?"星际捣蛋师":n>=5?"见习魔法师":n>=1?"新生星辰":"无聊的尘埃";
+ const sk=(st.lastDone===todayKey()||st.lastDone===yKey())?st.streak:0;
+ $("stats").innerHTML=`<div><b>${sk} 天</b>连续完成</div><div><b>${n}</b>点亮的星</div><div><b>${cnt("s")} / ${cnt("m")} / ${cnt("b")}</b>小 / 中 / 大</div><div><b>${cnt("x")}</b>超级麻烦</div><div><b>${rank}</b>当前称号</div>`;
+ drawSky();
+}
+function draw(){
+ if(st.cur)return;
+ if(usedToday()){say(line("used"));return}
+ const lv=st.debt>=3?"x":(r=>r<.55?"s":r<.9?"m":"b")(Math.random());
+ $("portal").classList.add("fast");$("draw").disabled=true;
+ setTimeout(()=>{$("portal").classList.remove("fast");st.cur=pickTask(lv);st.last=todayKey();save();show();say(st.cur.ev?line("event",{ev:st.cur.ev}):line(lv==="x"?"x":"draw"))},reduce?0:1100);
+}
+$("draw").onclick=draw;$("portal").onclick=draw;
+$("portal").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();draw()}};
+const REQ=["照片里比出 3 根手指","照片里露出你的一只鞋","照片角落放一张写着今天日期的纸条","照片里比一个心","照片里出现一样蓝色的东西","用歪 45 度的角度拍"];
+function finish(verified){const c=st.cur;if(!c)return;st.done.push({lv:c.lv,text:c.text,date:today(),v:!!verified,ev:c.ev||""});
+ const tk=todayKey();if(st.lastDone!==tk){st.streak=st.lastDone===yKey()?(st.streak||0)+1:1;st.lastDone=tk}
+ if(c.lv==="x"){st.debt=0;say(line("clear"))}else say(line("done"));st.cur=null;closeProof();save();show();if(st.streak>1&&st.lastDone===todayKey())say(line("streak",{n:st.streak}))}
+let photoBlob=null;
+function closeProof(){$("proof").hidden=true;$("photo").value="";photoBlob=null;$("prev").style.display="none";$("check").disabled=true;$("pmsg").textContent=STANDALONE?"照片不会上传或保存。别拍陌生人的脸。":"照片只发给 AI 看一次，不会保存或公开。别拍陌生人的脸。"}
+$("done").onclick=()=>{const c=st.cur;if(!c)return;
+ if(c.lv==="s"){finish(false);return}
+ if(!c.req){c.req=pick(REQ);save()}
+ $("req").textContent=c.req;$("proof").hidden=false;$("photo").focus();say(line("proof"))};
+$("cancelP").onclick=closeProof;
+$("photo").onchange=async()=>{const f=$("photo").files[0];if(!f)return;
+ try{const bm=await createImageBitmap(f),k=Math.min(1,1024/Math.max(bm.width,bm.height)),cv2=document.createElement("canvas");
+  cv2.width=Math.round(bm.width*k);cv2.height=Math.round(bm.height*k);cv2.getContext("2d").drawImage(bm,0,0,cv2.width,cv2.height);
+  photoBlob=await new Promise(r=>cv2.toBlob(r,"image/jpeg",.85));
+  $("prev").src=cv2.toDataURL("image/jpeg",.6);$("prev").style.display="block";$("check").disabled=false;
+ }catch(e){$("pmsg").textContent="这张图读不出来，换一张试试。"}};
+$("check").onclick=async()=>{const c=st.cur;if(!c||!photoBlob)return;
+ if(!sample||!imgOK){$("pmsg").textContent=STANDALONE?"已收到照片，按诚信算你完成。":"这里用不了 AI 审核，先按诚信算你完成（星星不带认证标记）。";finish(false);return}
+ $("check").disabled=true;$("pmsg").textContent="宇宙正在端详你的照片……";
+ const prompt=`你是“麻烦公司”的星际审核官，公正、有点幽默。
+用户的任务：${c.text}
+今日暗号（照片里必须能看出来）：${c.req}
+请看照片判断：1) 照片内容是否合理地对应这个任务（宽松一点，只要看得出是在做这件事或完成后的现场即可）；2) 是否满足今日暗号。
+两项都满足才算通过。只输出 JSON：{"pass":true或false,"comment":"一句 30 字内的点评，通过就夸，不通过就说缺了什么"}`;
+ try{const r=await sample(prompt,{images:[photoBlob],cache:false,modelTier:"quick"});
+  const m=r.text.match(/\{[\s\S]*\}/);const j=JSON.parse(m?m[0]:r.text);
+  const cm=String(j.comment||"");
+  if(j.pass===true){say(cm?{text:cm,tone:""}:line("pass"));finish(true)}
+  else{$("pmsg").textContent="没通过："+(cm||"照片对不上任务或暗号。")+" 可以重拍再试。";say(line("fail"));$("check").disabled=false}
+ }catch(e){$("pmsg").textContent=e&&e.code==="rate_limited"?"审核官累了，过一会儿再试。":e&&e.code==="not_granted"?"没有授权 AI，无法审核。":"审核信号断了，再点一次试试。";$("check").disabled=false}};
+$("skip").onclick=()=>{if(!st.cur||st.cur.lv==="x")return;st.debt=Math.min(3,st.debt+1);st.cur=null;closeProof();save();show();say(line("skip"))};
+$("reset").onclick=()=>{st=BLANK();closeProof();save();show();say(line("reset"))};
+show();
+
+$("ai").disabled=true;
+if(STANDALONE){const k=$("ai").closest(".card");if(k)k.hidden=true}
+say(usedToday()?line("used"):line("greet"));
+(async()=>{try{sample=await claude.use("sample");if(sample){try{imgOK=!!(await sample.limits()).images}catch(e){imgOK=false}}}catch(e){sample=null}
+ if(sample)show();else $("aiMsg").textContent="这个视图里用不了 AI 生成，水晶球照样能玩。"})();
+$("ai").onclick=async()=>{
+ if(!sample)return;
+ if(st.cur){$("aiMsg").textContent="先把手上这个麻烦搞定或跳过。";return}
+ if(usedToday()){$("aiMsg").textContent="今天的麻烦已经领过了，明天再来。";return}
+ const lv=$("lvl").value,mood=$("mood").value,city=$("city").value.trim().slice(0,40);
+ $("ai").disabled=true;$("aiMsg").textContent="宇宙正在憋坏主意……";
+ const prompt=`你是“麻烦公司”的星际麻烦主持人：神秘、有点魔法感、嘴贫爱激将，但心地善良。
+为用户现编一个“${NAME[lv]}”任务，让无聊的生活变有趣。
+用户心情：${mood}。所在城市：${city||"未知"}。今天是 ${todayKey()}。${activeEvents().length?"正在进行的限时活动："+activeEvents().map(x=>x[0]).join("、")+"，任务可以带一点活动的味道。":""}
+规则：必须安全、合法、免费或花费很少，不骚扰陌生人，不涉及酒精或危险动作；小麻烦 5 分钟内，中麻烦半天内，大麻烦一天内。任务要具体、可执行、有点出乎意料。
+只输出 JSON，不要别的字：{"task":"任务内容，一到两句","host":"一句带宇宙或魔法味道的激将，20 字内"}`;
+ try{
+  const r=await sample(prompt,{cache:false,modelTier:"quick"});
+  const m=r.text.match(/\{[\s\S]*\}/);const j=JSON.parse(m?m[0]:r.text);
+  if(!j.task)throw new Error("empty");
+  st.cur={lv,text:String(j.task).slice(0,200),ev:""};st.last=todayKey();save();show();say(j.host?String(j.host).slice(0,60):line("draw"));
+  $("aiMsg").textContent="宇宙已出题，看上面。";
+ }catch(e){
+  $("aiMsg").textContent=e&&e.code==="rate_limited"?"宇宙累了，过一会儿再试。":e&&e.code==="not_granted"?"没有授权，AI 生成不可用。":"这次信号没接上，再点一次试试。";
+ }finally{show()}
+};
+
+/* ---------- admin ---------- */
+let editId=null,delArm=null;
+const statusOf=t=>t.on===false?"停用":t.from&&t.from>todayKey()?"未开始":t.to&&t.to<todayKey()?"已结束":t.ev?"活动中":"常驻";
+function renderAdmin(){if($("admin").hidden)return;
+ const f=$("aFilter").value,q=$("aSearch").value.trim();
+ const L=(TASKS||[]).filter(t=>(f==="all"||statusOf(t)===f)&&(!q||t.text.includes(q)||t.ev.includes(q)))
+  .sort((a,b)=>(a.ev||"").localeCompare(b.ev||"")||"smbx".indexOf(a.lv)-"smbx".indexOf(b.lv));
+ const counts={};for(const t of TASKS||[])counts[statusOf(t)]=(counts[statusOf(t)]||0)+1;
+ $("aMsg").textContent=TASKS?`题库共 ${TASKS.length} 条：`+Object.entries(counts).map(([k,v])=>k+" "+v).join("，"):"题库加载中……";
+ $("aList").innerHTML=L.length?L.map(t=>`<div class="arow${t.on===false?" off":""}"><span class="lv ${t.lv}">${NAME[t.lv]}</span><div><div>${esc(t.text)}</div><div class="meta">${t.ev?esc(t.ev)+" · ":""}${t.from||t.to?esc((t.from||"…")+" 至 "+(t.to||"…")):"不限日期"}<span class="tag">${statusOf(t)}</span></div></div>
+  <div class="btns"><button data-a="edit" data-id="${esc(t.id)}">编辑</button><button data-a="toggle" data-id="${esc(t.id)}">${t.on===false?"启用":"停用"}</button><button data-a="del" data-id="${esc(t.id)}">${delArm===t.id?"确认删除":"删除"}</button></div></div>`).join(""):'<p class="mut">没有符合的任务。</p>'}
+function clearForm(){editId=null;$("aText").value="";$("aEv").value="";$("aFrom").value="";$("aTo").value="";$("aSave").textContent="添加任务";for(const id of ["aFrom","aTo"])$(id)._upd&&$(id)._upd()}
+$("aClear").onclick=clearForm;
+for(const id of ["aFrom","aTo"]){const el=$(id),upd=()=>el.classList.toggle("empty",!el.value);el.addEventListener("input",upd);upd();el._upd=upd}
+$("aFilter").onchange=renderAdmin;$("aSearch").oninput=renderAdmin;
+$("aTest").onchange=()=>{testMode=$("aTest").checked;show()};
+$("aSave").onclick=async()=>{if(!db)return;const text=$("aText").value.trim();if(!text){$("aMsg").textContent="任务内容不能空。";return}
+ const from=$("aFrom").value,to=$("aTo").value;if(from&&to&&from>to){$("aMsg").textContent="结束日期不能早于开始日期。";return}
+ const old=editId&&(TASKS||[]).find(t=>t.id===editId);
+ const body={lv:$("aLv").value,text:text.slice(0,200),ev:$("aEv").value.trim().slice(0,20),from,to,on:old?old.on!==false:true,ts:Date.now()};
+ $("aSave").disabled=true;
+ try{await (editId?db.doc("tasks/"+editId):db.collection("tasks").doc()).set(body);$("aMsg").textContent=editId?"已保存修改。":"已添加，所有玩家马上能抽到。";clearForm()}
+ catch(e){$("aMsg").textContent=e&&e.code==="quota_exceeded"?"题库满了，删掉一些旧任务再加。":"保存失败，再试一次。"}
+ finally{$("aSave").disabled=false}};
+$("aList").onclick=async e=>{const b=e.target.closest("button");if(!b||!db)return;const id=b.dataset.id,t=(TASKS||[]).find(x=>x.id===id);if(!t)return;
+ if(b.dataset.a==="edit"){editId=id;$("aLv").value=t.lv;$("aText").value=t.text;$("aEv").value=t.ev;$("aFrom").value=t.from;$("aTo").value=t.to;$("aFrom")._upd();$("aTo")._upd();$("aSave").textContent="保存修改";$("aText").focus();return}
+ b.disabled=true;
+ try{if(b.dataset.a==="toggle")await db.doc("tasks/"+id).update({on:t.on===false});
+  else if(b.dataset.a==="del"){if(delArm!==id){delArm=id;renderAdmin();return}delArm=null;await db.doc("tasks/"+id).delete()}}
+ catch(err){$("aMsg").textContent="操作失败，再试一次。"}finally{b.disabled=false}};
+
+/* ---------- connect: shared task library + per-player progress ---------- */
+(async()=>{
+ let user=null;try{user=await claude.use("user")}catch(e){}
+ try{db=await claude.use("db")}catch(e){db=null}
+ if(!db){$("sync").textContent=STANDALONE?"进度保存在这台设备的浏览器里。":"没登录或不能连接，进度只存在这台设备，题库用内置版本。";return}
+ const tmr=setTimeout(()=>{if(TASKS===null)$("sync").textContent="题库暂时连不上，先用内置题库。"},10000);
+ db.collection("tasks").limit(1000).onSnapshot(sn=>{clearTimeout(tmr);
+  TASKS=sn.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.text&&NAME[t.lv]).map(t=>({id:t.id,lv:String(t.lv),text:String(t.text),ev:String(t.ev||""),from:String(t.from||""),to:String(t.to||""),on:t.on!==false}));
+  show();renderAdmin()},()=>{clearTimeout(tmr);$("sync").textContent="题库连接中断，先用内置题库。"});
+ const uid=user?await user.id():null;
+ if(uid){const ref=db.doc("data/users/"+uid+"/progress");
+  try{const g=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),10000))]);
+   progRef=ref;
+   if(g.exists){const remote=clean(g.data());if(!st.done.length||remote.done.length>=st.done.length)st=remote;save();show()}else save();
+   $("sync").textContent="进度已同步到你的账号，换设备也不会丢。"}
+  catch(e){$("sync").textContent="进度暂时只存在这台设备。"}}
+ else $("sync").textContent="进度只存在这台设备。";
+ try{canAdmin=user?(await user.canEdit())===true:false}catch(e){canAdmin=false}
+ if(canAdmin){$("admin").hidden=false;$("resetRow").hidden=false;renderAdmin()}
+})();
+}
+</script>
+</body>
+</html>
