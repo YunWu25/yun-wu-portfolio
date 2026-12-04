@@ -116,6 +116,14 @@ label{letter-spacing:.02em}
 .stats div{color:var(--mut);font-size:14px}
 .fig{position:relative;height:260px;border-radius:16px;background:radial-gradient(80% 90% at 50% 50%,rgba(155,123,255,.12),transparent);overflow:hidden}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
+/* constellation stars light up on hover / focus / tap, and the line below names the trouble */
+#sky .st{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center;transition:transform .25s ease,filter .25s ease}
+#sky .st:hover,#sky .st:focus-visible,#sky .st.on{transform:scale(1.7);filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) brightness(1.35)}
+#sky .st .halo{transition:opacity .25s}
+#sky .st:hover .halo,#sky .st:focus-visible .halo,#sky .st.on .halo{opacity:.55}
+@media(prefers-reduced-motion:reduce){#sky .st,#sky .st .halo{transition:none}}
+.skyinfo{min-height:1.6em;margin:8px 0 0;font-size:14px;color:var(--mut)}
+.skyinfo b{color:#fff;font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .proof[hidden]{display:none}
@@ -303,6 +311,7 @@ html[data-theme="birthday"]{--ta:#ffd36b;--tb:#7fe9ff}
   <h2><span class="zh">你的麻烦星座</span><span class="en">Your Trouble Constellation</span></h2>
   <div class="stats" id="stats"></div>
   <div class="fig"><svg id="sky" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <p class="skyinfo" id="skyinfo" aria-live="polite"></p>
   <div class="legend"><span><i style="background:var(--cy)"></i><span class="zh">小麻烦</span><span class="en">Small</span></span><span><i style="background:var(--gd)"></i><span class="zh">中麻烦</span><span class="en">Medium</span></span><span><i style="background:var(--mg)"></i><span class="zh">大麻烦</span><span class="en">Big</span></span><span><i style="background:#fff;box-shadow:0 0 6px #fff"></i><span class="zh">超级麻烦</span><span class="en">Super</span></span><span><i style="background:none;border:1.5px solid #ffc46b"></i><span class="zh">金圈 = AI 审核通过</span><span class="en">Gold ring = passed AI check</span></span></div>
   <p class="note"><span class="zh">每完成一个麻烦，就点亮一颗星。小麻烦靠诚信；中、大、超级麻烦要拍照证明。所有麻烦都可以跳过（超级麻烦除外），不涉及危险、违法或大额花费。</span><span class="en">Every trouble you finish lights a star. Small troubles run on honor; medium, big and super troubles need a photo. Any trouble can be skipped (except super trouble), and none involve danger, anything illegal or big spending.</span></p>
   <p class="note" id="sync"><span class="zh">正在连接你的星空……</span><span class="en">Connecting to your sky…</span></p>
@@ -591,14 +600,23 @@ seed();requestAnimationFrame(tick);addEventListener("resize",()=>{seed();if(redu
 function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function drawSky(){
  const d=st.done.slice(-40),svg=$("sky");
+ skyInfo(null,d.length);
  if(!d.length){svg.innerHTML='<text x="300" y="135" text-anchor="middle" fill="#a9addb" font-size="16">'+L("还是一片黑暗。完成第一个麻烦，点亮第一颗星。","Still all dark. Finish your first trouble to light the first star.")+'</text>';return}
  const off=st.done.length-d.length;
  const P=d.map((o,i)=>{const k=i+off;return{x:40+((k*97)%13)/12*520+rnd(k)*20-10,y:30+rnd(k+7)*200,o}});
  let h=`<polyline points="${P.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ")}" fill="none" stroke="rgba(190,180,255,.45)" stroke-width="1.2"/>`;
  h+=P.map(p=>{const c=COL[p.o.lv],r=p.o.lv==="x"?7:p.o.lv==="b"?5.5:p.o.lv==="m"?4.5:3.5;
-  return `<g><title>${esc(nm(p.o.lv)+(p.o.v?L(" · 已审核"," · verified"):"")+" · "+p.o.date+" · "+locT(p.o).text)}</title><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r*3}" fill="${c}" opacity=".18"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>${p.o.v?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
+  return `<g class="st" tabindex="0" role="img" data-k="${P.indexOf(p)}" aria-label="${esc(starLabel(p.o))}"><circle class="halo" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r*3}" fill="${c}" opacity=".18"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>${p.o.v?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
  svg.innerHTML=h;
+ svg.querySelectorAll(".st").forEach(g=>{const o=P[+g.dataset.k].o,on=()=>{svg.querySelectorAll(".st.on").forEach(x=>x.classList.remove("on"));g.classList.add("on");skyInfo(o,d.length)},
+  off=()=>{g.classList.remove("on");skyInfo(null,d.length)};
+  g.onmouseenter=on;g.onfocus=on;g.onclick=on;g.onmouseleave=off;g.onblur=off})
 }
+const starLabel=o=>nm(o.lv)+(o.v?L(" · 已审核"," · verified"):"")+" · "+o.date+" · "+locT(o).text;
+/* the line under the constellation: the hovered star's trouble, or a hint */
+function skyInfo(o,count){const el=$("skyinfo");
+ if(o){el.innerHTML=`<b>${esc(nm(o.lv)+(o.v?L(" · 已审核"," · verified"):"")+" · "+o.date)}</b>　${esc(locT(o).text)}`;return}
+ el.textContent=count?L("把鼠标移到星星上（手机上点一下），看看它是哪个麻烦。","Hover over a star (or tap it) to see its trouble."):""}
 function show(){
  const c=st.cur;
  $("portal").classList.toggle("lit",!!c);
