@@ -266,3 +266,29 @@ test('Trouble Maker game music: on by default, 🔊/🔇 switch is remembered', 
   await expect(sw).toHaveAttribute('aria-label', '打开背景音乐');
   expect(errors).toEqual([]);
 });
+
+test('Trouble Maker constellation: a star lights up and names its trouble on hover', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('language', 'en');
+    localStorage.setItem(
+      'trouble-v1',
+      JSON.stringify({
+        debt: 0,
+        done: [
+          { lv: 's', id: 'local-s1', text: 'x', date: '12/1', v: false },
+          { lv: 'm', id: 'local-m0', text: 'x', date: '12/2', v: true },
+        ],
+        cur: null,
+      })
+    );
+  });
+  await page.goto('/trouble-maker-app/index.html');
+  const star = page.locator('#sky .st').nth(1);
+  await star.hover();
+  await expect(star).toHaveCSS('transform', 'matrix(1.7, 0, 0, 1.7, 0, 0)');
+  await expect(page.locator('#skyinfo')).toContainText('Medium trouble · verified · 12/2');
+  await page.mouse.move(5, 5);
+  await expect(page.locator('#skyinfo')).toContainText('Hover over a star');
+});
