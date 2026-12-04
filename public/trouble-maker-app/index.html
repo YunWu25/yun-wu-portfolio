@@ -46,6 +46,8 @@ h2{font:400 26px/1.15 "ZCOOL XiaoWei",serif;margin:0 0 10px;color:#fff}
 @keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}
 .rf{animation:ringflow 24s linear infinite}
 #ringBack2 .rf,#ringFront2 .rf{animation-direction:reverse}
+/* the outer (second) light ring is a little softer than the inner one: 75% as bright */
+#ringBack2,#ringFront2{opacity:.75}
 @keyframes ringflow{to{stroke-dashoffset:-100}}
 @media(prefers-reduced-motion:reduce){#gal,#halo,.rf,button.pri::before,.tw{animation:none}}
 .card{background:linear-gradient(180deg,rgba(120,105,255,.16),rgba(255,95,200,.05) 60%,rgba(20,16,60,.25)),var(--glass);border:1px solid var(--edge);border-radius:22px;padding:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -156,7 +158,11 @@ label{letter-spacing:.02em}
 .tag{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--edge);margin-left:6px}
 @media(max-width:600px){.adm-form{grid-template-columns:minmax(0,1fr)}.arow{grid-template-columns:minmax(0,1fr)}}
 .note{font-size:13px;color:var(--mut);margin-top:16px}
-@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.portal{max-width:340px}.row3{grid-template-columns:minmax(0,1fr)}}
+/* Phones: the light rings reach past the ball (about 1.32x its width), so size the ball
+   to leave the whole ring inside the screen. */
+/* Tablets (ball and card side by side): keep the rings inside the ball's column. */
+@media(min-width:761px) and (max-width:1100px){.portal{max-width:min(480px,74%)}}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.portal{max-width:min(340px,68vw)}.row3{grid-template-columns:minmax(0,1fr)}}
 /* Two languages: every text has a .zh and an .en version; <html lang> picks one. */
 html[lang="en"] .zh,html:not([lang="en"]) .en{display:none!important}
 html[lang="en"] body{font-family:"Inter",system-ui,sans-serif}
@@ -195,7 +201,8 @@ html[data-theme="birthday"]{--ta:#ffd36b;--tb:#7fe9ff}
  min-height:0;font:400 14px "Noto Sans SC",sans-serif;padding:6px 14px;color:var(--mut);background:rgba(7,7,32,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .langsw:hover{color:#fff}
 .musicsw{font-size:15px;padding:6px 12px;line-height:1}
-@media(max-width:600px){main{padding-top:40px}}
+/* Phones: the top buttons scroll away with the page instead of covering the title. */
+@media(max-width:600px){main{padding-top:40px}.back,.tr{position:absolute}}
 </style>
 </head>
 <body>
