@@ -243,3 +243,26 @@ test("Trouble Maker game changes its theme by date, like Let's Game", async ({ p
   }
   expect(errors).toEqual([]);
 });
+
+test('Trouble Maker game music: on by default, 🔊/🔇 switch is remembered', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('language', 'en');
+      localStorage.removeItem('trouble-music');
+    }
+  });
+  const errors = collectErrors(page);
+  await page.goto('/trouble-maker-app/index.html');
+  const sw = page.locator('#musicsw');
+  await expect(sw).toHaveText('🔊');
+  await expect(sw).toHaveAttribute('aria-label', 'Turn music off');
+  await page.mouse.click(5, 600); // first tap starts the music
+  await sw.click();
+  await expect(sw).toHaveText('🔇');
+  await page.reload();
+  await expect(sw).toHaveText('🔇');
+  await page.locator('#langsw').click();
+  await expect(sw).toHaveAttribute('aria-label', '打开背景音乐');
+  expect(errors).toEqual([]);
+});
