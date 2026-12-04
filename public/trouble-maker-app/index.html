@@ -127,7 +127,7 @@ label{letter-spacing:.02em}
 @keyframes stwinkle{0%,100%{opacity:1}45%{opacity:.3}55%{opacity:.35}}
 /* the line between stars is dim (about the stars' dim moment); a small spark of light travels
    along it, like the shimmer running round the "Spin the crystal ball" button */
-#sky .glint,#sky .glint-glow{animation:glintmove 6s linear infinite}
+#sky .glint,#sky .glint-glow{animation:glintmove 6.6s linear infinite}
 @keyframes glintmove{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#sky .glint,#sky .glint-glow{display:none}}
 @media(prefers-reduced-motion:reduce){#sky .st,#sky .st .halo{transition:none;animation:none}}
@@ -616,11 +616,11 @@ function drawSky(){
  /* soft glow around each star: brightest at the centre, fading out to nothing at the edge */
  let h=`<defs>${Object.keys(COL).map(k=>`<radialGradient id="glow-${k}"><stop offset="0" stop-color="${COL[k]}" stop-opacity=".95"/><stop offset=".3" stop-color="${COL[k]}" stop-opacity=".45"/><stop offset=".65" stop-color="${COL[k]}" stop-opacity=".12"/><stop offset="1" stop-color="${COL[k]}" stop-opacity="0"/></radialGradient>`).join("")}</defs>`;
  const pts=P.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ");
- h+=`<filter id="glintBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter>`;
+ h+=`<filter id="glintBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>`;
  h+=`<polyline points="${pts}" fill="none" stroke="rgba(190,180,255,.22)" stroke-width="1.2"/>`;
- if(P.length>1)h+=`<polyline class="glint-glow" points="${pts}" pathLength="1000" fill="none" stroke="#ffe2a8" stroke-opacity=".75" stroke-width="5" stroke-linecap="round" stroke-dasharray="70 930" filter="url(#glintBlur)"/>`
-  +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="34 966"/>`
-  +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#7fe9ff" stroke-opacity=".8" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="14 986" style="animation-delay:-.12s"/>`;
+ if(P.length>1)h+=`<polyline class="glint-glow" points="${pts}" pathLength="1000" fill="none" stroke="#ffe2a8" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="35 965" filter="url(#glintBlur)"/>`
+  +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round" stroke-dasharray="17 983"/>`
+  +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#7fe9ff" stroke-opacity=".4" stroke-width=".6" stroke-linecap="round" stroke-dasharray="7 993" style="animation-delay:-.12s"/>`;
  h+=P.map(p=>{const c=COL[p.o.lv],r=p.o.lv==="x"?7:p.o.lv==="b"?5.5:p.o.lv==="m"?4.5:3.5;
   const k=P.indexOf(p)+off,tw=(2.2+rnd(k+3)*3.3).toFixed(2),tdl=(rnd(k+11)*5).toFixed(2);
   return `<g class="st" tabindex="0" role="img" style="--tw:${tw}s;--tdl:-${tdl}s" data-k="${P.indexOf(p)}" aria-label="${esc(starLabel(p.o))}"><circle class="halo" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r*3.6}" fill="url(#glow-${p.o.lv})" opacity=".55"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>${p.o.v?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
