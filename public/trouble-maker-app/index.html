@@ -127,7 +127,7 @@ label{letter-spacing:.02em}
 @keyframes stwinkle{0%,100%{opacity:1}45%{opacity:.3}55%{opacity:.35}}
 /* the line between stars is dim (about the stars' dim moment); a small spark of light travels
    along it, like the shimmer running round the "Spin the crystal ball" button */
-#sky .glint,#sky .glint-glow{animation:glintmove 6s linear infinite}
+#sky .glint,#sky .glint-glow{animation:glintmove 6s linear infinite;opacity:.5}   /* half brightness: a soft spark */
 @keyframes glintmove{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#sky .glint,#sky .glint-glow{display:none}}
 @media(prefers-reduced-motion:reduce){#sky .st,#sky .st .halo{transition:none;animation:none}}
