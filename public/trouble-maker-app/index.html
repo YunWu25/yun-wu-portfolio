@@ -120,7 +120,7 @@ label{letter-spacing:.02em}
 #sky .st{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center;transition:transform .25s ease,filter .25s ease}
 #sky .st:hover,#sky .st:focus-visible,#sky .st.on{transform:scale(1.7);filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) brightness(1.35)}
 #sky .st .halo{transition:opacity .25s}
-#sky .st:hover .halo,#sky .st:focus-visible .halo,#sky .st.on .halo{opacity:.55}
+#sky .st:hover .halo,#sky .st:focus-visible .halo,#sky .st.on .halo{opacity:1}
 @media(prefers-reduced-motion:reduce){#sky .st,#sky .st .halo{transition:none}}
 .skyinfo{min-height:1.6em;margin:8px 0 0;font-size:14px;color:var(--mut)}
 .skyinfo b{color:#fff;font-weight:700}
@@ -604,9 +604,11 @@ function drawSky(){
  if(!d.length){svg.innerHTML='<text x="300" y="135" text-anchor="middle" fill="#a9addb" font-size="16">'+L("还是一片黑暗。完成第一个麻烦，点亮第一颗星。","Still all dark. Finish your first trouble to light the first star.")+'</text>';return}
  const off=st.done.length-d.length;
  const P=d.map((o,i)=>{const k=i+off;return{x:40+((k*97)%13)/12*520+rnd(k)*20-10,y:30+rnd(k+7)*200,o}});
- let h=`<polyline points="${P.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ")}" fill="none" stroke="rgba(190,180,255,.45)" stroke-width="1.2"/>`;
+ /* soft glow around each star: brightest at the centre, fading out to nothing at the edge */
+ let h=`<defs>${Object.keys(COL).map(k=>`<radialGradient id="glow-${k}"><stop offset="0" stop-color="${COL[k]}" stop-opacity=".95"/><stop offset=".3" stop-color="${COL[k]}" stop-opacity=".45"/><stop offset=".65" stop-color="${COL[k]}" stop-opacity=".12"/><stop offset="1" stop-color="${COL[k]}" stop-opacity="0"/></radialGradient>`).join("")}</defs>`;
+ h+=`<polyline points="${P.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ")}" fill="none" stroke="rgba(190,180,255,.45)" stroke-width="1.2"/>`;
  h+=P.map(p=>{const c=COL[p.o.lv],r=p.o.lv==="x"?7:p.o.lv==="b"?5.5:p.o.lv==="m"?4.5:3.5;
-  return `<g class="st" tabindex="0" role="img" data-k="${P.indexOf(p)}" aria-label="${esc(starLabel(p.o))}"><circle class="halo" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r*3}" fill="${c}" opacity=".18"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>${p.o.v?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
+  return `<g class="st" tabindex="0" role="img" data-k="${P.indexOf(p)}" aria-label="${esc(starLabel(p.o))}"><circle class="halo" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r*3.6}" fill="url(#glow-${p.o.lv})" opacity=".55"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>${p.o.v?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
  svg.innerHTML=h;
  svg.querySelectorAll(".st").forEach(g=>{const o=P[+g.dataset.k].o,on=()=>{svg.querySelectorAll(".st.on").forEach(x=>x.classList.remove("on"));g.classList.add("on");skyInfo(o,d.length)},
   off=()=>{g.classList.remove("on");skyInfo(null,d.length)};
@@ -767,9 +769,11 @@ $("aList").onclick=async e=>{const b=e.target.closest("button");if(!b||!db)retur
  catch(err){$("aMsg").textContent="操作失败，再试一次。"}finally{b.disabled=false}};
 
 /* ---------- background music: original, played live by the page (no music files) ----------
-   A dreamy, slightly mischievous loop in D Lydian (the "magical" mode) at 72 bpm, 8 bars:
-   soft pad chords, a gentle bass, and a twinkling bell melody with an echo; now and then a
-   cheeky half-step grace note. Spinning the ball plays a quick bell sparkle.
+   A dreamy, slightly mischievous piece in D Lydian (the "magical" mode) at 72 bpm. Kept
+   simple: it moves through four 8-bar sections and never plays more than two parts at once:
+     1. soft pad alone   2. bells alone   3. pad + gentle bass   4. bells + gentle bass
+   The bells are sparse, with a soft echo and, now and then, a cheeky half-step grace note.
+   Spinning the ball plays a quick bell sparkle.
    Browsers allow sound only after a tap or key, so it starts then. 🔊/🔇 turns it on/off
    (remembered). It fades out while the tab is hidden. */
 const MKEY="trouble-music";
@@ -784,7 +788,7 @@ const M_CHORDS=[
  {b:47,pad:[54,59,62,69],arp:[73,74,78,81,83,86]},   /* B m9 */
  {b:43,pad:[55,59,62,66],arp:[73,74,78,79,83,85]}];  /* G maj7(#11) */
 const M_PAT=[0,2,4,3,1,4,2,5];             /* which bell note on each eighth of a bar */
-const M_HIT=[1,0,1,1,0,1,1,0];             /* which eighths ring (a little swing in the gaps) */
+const M_HIT=[1,0,0,1,0,0,1,0];             /* which eighths ring: three gentle notes a bar */
 function mImpulse(ctx,sec){const n=ctx.sampleRate*sec,buf=ctx.createBuffer(2,n,ctx.sampleRate);
  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}return buf}
 function musicSetup(){
@@ -796,7 +800,7 @@ function musicSetup(){
  const verb=mctx.createConvolver();verb.buffer=mImpulse(mctx,3.2);
  const wet=mctx.createGain();wet.gain.value=.45;verb.connect(wet);wet.connect(mMaster);
  const dl=mctx.createDelay(1),fb=mctx.createGain(),tone=mctx.createBiquadFilter(),dwet=mctx.createGain();
- dl.delayTime.value=M_STEP*3;fb.gain.value=.33;tone.type="lowpass";tone.frequency.value=2600;dwet.gain.value=.28;
+ dl.delayTime.value=M_STEP*3;fb.gain.value=.22;tone.type="lowpass";tone.frequency.value=2600;dwet.gain.value=.2;
  dl.connect(tone);tone.connect(fb);fb.connect(dl);tone.connect(dwet);dwet.connect(mMaster);
  mctx._verb=verb;mctx._delay=dl;return true}
 function mEnv(g,t,a,peak,hold,rel){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);
@@ -810,10 +814,10 @@ function mBell(n,t,vel){for(const [mul,amp,dec] of [[1,1,1.8],[2,.22,.9],[3.01,.
   const o=mctx.createOscillator(),g=mctx.createGain();o.type="sine";o.frequency.value=mhz(n)*mul;
   mEnv(g,t,.008,.075*vel*amp,0,dec);o.connect(g);g.connect(mBus);g.connect(mctx._delay);g.connect(mctx._verb);o.start(t);o.stop(t+dec+.1)}}
 function mPlayStep(step,t){const bar=Math.floor(step/8),i=step%8,ch=M_CHORDS[Math.floor(bar/2)%M_CHORDS.length];
- if(step%16===0){mPad(ch.pad,t,M_STEP*16);mBass(ch.b,t,M_STEP*8)}
- if(step%16===8)mBass(ch.b+(bar%4===1?7:0),t,M_STEP*8);
- const busy=Math.floor(bar/8)%2===1;                    /* every other 8-bar round the bells get busier */
- if(M_HIT[i]||(busy&&Math.random()<.5)){
+ const part=Math.floor(bar/8)%4,pad=part===0||part===2,bells=part===1||part===3,bass=part>=2;
+ if(pad&&step%16===0)mPad(ch.pad,t,M_STEP*16);
+ if(bass&&step%8===0)mBass(ch.b+(bar%4===1?7:0),t,M_STEP*8);
+ if(bells&&M_HIT[i]){
   const k=(M_PAT[i]+(bar%2?1:0))%ch.arp.length,n=ch.arp[k],vel=.55+Math.random()*.45;
   if(Math.random()<.06)mBell(n+1,t-.06,vel*.6);          /* the mischievous grace note */
   mBell(n,t+(i%2?M_STEP*.08:0),vel)}}                   /* a touch of swing */
