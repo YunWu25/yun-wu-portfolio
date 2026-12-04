@@ -25,11 +25,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC"
  linear-gradient(#070720,#0d0a2e 60%,#140a2a)}
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 .band{padding:clamp(22px,4vw,52px) max(5vw,16px);max-width:1100px;margin:0 auto}
-h1{font:400 clamp(40px,6vw,56px)/1.05 "ZCOOL XiaoWei",serif;margin:0 0 6px;letter-spacing:.04em;
+/* Same size as the site's big page title ("Yun Wu"): 60px on phones (50px under 380px wide),
+   96px from 768px wide, the same steps the site header uses. */
+h1{font:400 60px/1.05 "ZCOOL XiaoWei",serif;margin:0 0 10px;letter-spacing:.04em;
  background:linear-gradient(90deg,#fff,var(--cy) 45%,var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:379px){h1{font-size:50px}}
+@media(min-width:768px){h1{font-size:96px}}
 h2{font:400 26px/1.15 "ZCOOL XiaoWei",serif;margin:0 0 10px;color:#fff}
 .sub{margin:0;color:var(--mut)}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;margin-top:18px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px clamp(48px,8vw,128px);align-items:center;margin-top:28px}
 .portal{width:100%;max-width:480px;aspect-ratio:500/560;justify-self:center;cursor:pointer;border-radius:24px}
 .portal svg{width:100%;height:100%;display:block;overflow:visible}
 #gal{transform-origin:250px 230px;transform-box:view-box;animation:spin 36s linear infinite}
@@ -41,6 +45,7 @@ h2{font:400 26px/1.15 "ZCOOL XiaoWei",serif;margin:0 0 10px;color:#fff}
 .tw{transform-box:fill-box;transform-origin:center;animation:twinkle 3.6s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}
 .rf{animation:ringflow 24s linear infinite}
+#ringBack2 .rf,#ringFront2 .rf{animation-direction:reverse}
 @keyframes ringflow{to{stroke-dashoffset:-100}}
 @media(prefers-reduced-motion:reduce){#gal,#halo,.rf,button.pri::before,.tw{animation:none}}
 .card{background:linear-gradient(180deg,rgba(120,105,255,.16),rgba(255,95,200,.05) 60%,rgba(20,16,60,.25)),var(--glass);border:1px solid var(--edge);border-radius:22px;padding:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -229,6 +234,8 @@ html[data-theme="birthday"]{--ta:#ffd36b;--tb:#7fe9ff}
     <g class="tw" style="animation-delay:2.1s"><circle cx="330" cy="28" r="9.0" fill="#efe6ff" opacity=".18" filter="url(#fGlow)"/><path d="M330.0 18.0 L331.8 26.2 L340.0 28.0 L331.8 29.8 L330.0 38.0 L328.2 29.8 L320.0 28.0 L328.2 26.2Z" fill="#efe6ff"/></g>
     <g class="tw" style="animation-delay:0.7s"><circle cx="28" cy="388" r="8.1" fill="#ffc46b" opacity=".18" filter="url(#fGlow)"/><path d="M28.0 379.0 L29.6 386.4 L37.0 388.0 L29.6 389.6 L28.0 397.0 L26.4 389.6 L19.0 388.0 L26.4 386.4Z" fill="#ffc46b"/></g>
     <g id="orbAll">
+     <!-- second light ring: tilted the other way, 1.35x bigger, flows the opposite direction -->
+     <g id="ringBack2" transform="translate(250 230) rotate(16) scale(1.35) translate(-250 -230)" fill="none"></g>
      <g id="ringBack" transform="rotate(-14 250 230)" fill="none"></g>
      <circle cx="250" cy="230" r="150" fill="url(#gOrb)"/>
      <g clip-path="url(#cOrb)">
@@ -239,6 +246,7 @@ html[data-theme="birthday"]{--ta:#ffd36b;--tb:#7fe9ff}
      <circle cx="250" cy="230" r="146" fill="none" stroke="#9fe9ff" stroke-opacity=".5" stroke-width="2"/>
      <path d="M140 128 A150 150 0 0 0 250 380 A150 150 0 0 0 392 186" fill="none" stroke="url(#gRim)" stroke-width="9" stroke-linecap="round"/>
      <g id="ringFront" transform="rotate(-14 250 230)" fill="none"></g>
+     <g id="ringFront2" transform="translate(250 230) rotate(16) scale(1.35) translate(-250 -230)" fill="none"></g>
      <g class="tw" style="animation-delay:1.8s"><circle cx="300" cy="316" r="13.5" fill="#efe6ff" opacity=".18" filter="url(#fGlow)"/><path d="M300.0 301.0 L302.7 313.3 L315.0 316.0 L302.7 318.7 L300.0 331.0 L297.3 318.7 L285.0 316.0 L297.3 313.3Z" fill="#efe6ff"/></g>
      <g class="tw" style="animation-delay:0.4s"><circle cx="262" cy="164" r="11.7" fill="#ffc46b" opacity=".18" filter="url(#fGlow)"/><path d="M262.0 151.0 L264.3 161.7 L275.0 164.0 L264.3 166.3 L262.0 177.0 L259.7 166.3 L249.0 164.0 L259.7 161.7Z" fill="#ffc46b"/></g>
     </g>
@@ -296,7 +304,7 @@ html[data-theme="birthday"]{--ta:#ffd36b;--tb:#7fe9ff}
   <div class="legend"><span><i style="background:var(--cy)"></i><span class="zh">小麻烦</span><span class="en">Small</span></span><span><i style="background:var(--gd)"></i><span class="zh">中麻烦</span><span class="en">Medium</span></span><span><i style="background:var(--mg)"></i><span class="zh">大麻烦</span><span class="en">Big</span></span><span><i style="background:#fff;box-shadow:0 0 6px #fff"></i><span class="zh">超级麻烦</span><span class="en">Super</span></span><span><i style="background:none;border:1.5px solid #ffc46b"></i><span class="zh">金圈 = AI 审核通过</span><span class="en">Gold ring = passed AI check</span></span></div>
   <p class="note"><span class="zh">每完成一个麻烦，就点亮一颗星。小麻烦靠诚信；中、大、超级麻烦要拍照证明。所有麻烦都可以跳过（超级麻烦除外），不涉及危险、违法或大额花费。</span><span class="en">Every trouble you finish lights a star. Small troubles run on honor; medium, big and super troubles need a photo. Any trouble can be skipped (except super trouble), and none involve danger, anything illegal or big spending.</span></p>
   <p class="note" id="sync"><span class="zh">正在连接你的星空……</span><span class="en">Connecting to your sky…</span></p>
-  <div class="btns" id="resetRow" hidden><button id="reset">清空我的星空（测试用）</button></div>
+  <div class="btns" id="resetRow" hidden><button id="reset"><span class="zh">清空我的星空</span><span class="en">Clear my sky</span></button></div>
  </div>
  <div class="card" id="admin" hidden>
   <h2>任务后台</h2>
@@ -526,6 +534,9 @@ const untilRefill=()=>{const ms=Math.max(0,st.refillAt-Date.now()),h=Math.floor(
   if(b.d)css+=`.rf${i}{animation-duration:${b.t*2}s}`});
  const stl=document.createElementNS("http://www.w3.org/2000/svg","style");stl.textContent=css;$("ringBack").appendChild(stl);
  $("ringBack").insertAdjacentHTML("beforeend",back);$("ringFront").innerHTML=front;
+ /* same bands for the second ring (it reverses the flow in CSS); thinner lines so the bigger scale doesn't make them heavy */
+ const thin=h=>h.replace(/stroke-width="([\d.]+)"/g,(m,w)=>`stroke-width="${(w/1.35).toFixed(2)}"`);
+ $("ringBack2").innerHTML=thin(back);$("ringFront2").innerHTML=thin(front);
  /* orbiting dust: each particle has one dot behind the orb and one in front; only the visible half shows */
  const DC=["#ffffff","#ffe2a8","#7fe9ff","#ffd9f0"],NS="http://www.w3.org/2000/svg",gb=document.createElementNS(NS,"g"),gf=document.createElementNS(NS,"g");
  $("ringBack").appendChild(gb);$("ringFront").appendChild(gf);
@@ -565,8 +576,11 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function seed(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;
  const n=Math.round(innerWidth*innerHeight/5000);
  pts=Array.from({length:n},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()**3*1.6+.3)*devicePixelRatio,p:Math.random()*6.28,s:.5+Math.random()*1.5,c:Math.random()<.15?(Math.random()<.5?"#bff6ff":"#ffd9f2"):"#ffffff"}))}
-function tick(t){cx.clearRect(0,0,cv.width,cv.height);
- for(const s of pts){cx.globalAlpha=reduce?.8:.45+.55*Math.abs(Math.sin(s.p+t/1000*s.s));cx.fillStyle=s.c;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill()}
+/* Stars twinkle and drift slowly to the side on a soft, rolling wave, like light on water. */
+function tick(t){cx.clearRect(0,0,cv.width,cv.height);const W=cv.width,H=cv.height,k=devicePixelRatio,sec=t/1000;
+ for(const s of pts){let x=s.x,y=s.y;
+  if(!reduce){const dx=sec*(6+s.s*5)*k;x=((s.x+dx)%W+W)%W;y=s.y+Math.sin(sec*.35+x/(260*k)+s.p)*7*k+Math.sin(sec*.21+x/(520*k))*5*k}
+  cx.globalAlpha=reduce?.8:.45+.55*Math.abs(Math.sin(s.p+t/1000*s.s));cx.fillStyle=s.c;cx.beginPath();cx.arc(x,y,s.r,0,6.283);cx.fill()}
  if(!reduce)requestAnimationFrame(tick)}
 if(reduce){const w=document.getElementById("wv");if(w)w.remove()}
 seed();requestAnimationFrame(tick);addEventListener("resize",()=>{seed();if(reduce)tick(0)});

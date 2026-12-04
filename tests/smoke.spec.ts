@@ -162,7 +162,8 @@ test('Trouble Maker game: 3 spins, then 2 more 6 hours later; no repeats; both l
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.clock.install();
+  // Start at 9 am so "6 hours later" stays on the same day (a new day gives 3 fresh spins).
+  await page.clock.install({ time: new Date('2026-12-03T09:00:00') });
   await page.addInitScript(() => {
     if (!sessionStorage.getItem('seeded')) {
       sessionStorage.setItem('seeded', '1');
