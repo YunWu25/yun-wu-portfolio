@@ -178,9 +178,11 @@ html[data-theme="birthday"]{--ta:#ffd36b;--tb:#7fe9ff}
  background:rgba(7,7,32,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:color .2s,border-color .2s}
 .back:hover{color:#fff;border-color:rgba(200,190,255,.6)}
 .back:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
-.langsw{position:fixed;top:max(14px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:5;
+.tr{position:fixed;top:max(14px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:5;display:flex;gap:8px}
+.langsw{
  min-height:0;font:400 14px "Noto Sans SC",sans-serif;padding:6px 14px;color:var(--mut);background:rgba(7,7,32,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .langsw:hover{color:#fff}
+.musicsw{font-size:15px;padding:6px 12px;line-height:1}
 @media(max-width:600px){main{padding-top:40px}}
 </style>
 </head>
@@ -189,7 +191,7 @@ html[data-theme="birthday"]{--ta:#ffd36b;--tb:#7fe9ff}
 <canvas id="stars" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 <a class="back" href="/trouble-maker"><span class="zh">← 返回麻烦公司</span><span class="en">← Back to Trouble Maker</span></a>
-<button class="langsw" id="langsw" type="button"><span class="zh">EN</span><span class="en">中文</span></button>
+<div class="tr"><button class="langsw musicsw" id="musicsw" type="button"></button><button class="langsw" id="langsw" type="button"><span class="zh">EN</span><span class="en">中文</span></button></div>
 <main>
 <section class="band">
  <h1><span class="zh">麻烦公司</span><span class="en">Trouble Maker</span></h1>
@@ -624,7 +626,7 @@ function draw(){
  if(st.cur)return;
  if(usedToday()){say(line("used"));return}
  const lv=st.debt>=3?"x":(r=>r<.55?"s":r<.9?"m":"b")(Math.random());
- $("portal").classList.add("fast");$("draw").disabled=true;
+ $("portal").classList.add("fast");$("draw").disabled=true;musicSparkle();
  setTimeout(()=>{$("portal").classList.remove("fast");st.cur=pickTask(lv);countSpin();save();show();const ev=locT(st.cur).ev;say(ev?line("event",{ev}):line(lv==="x"?"x":"draw"))},reduce?0:1100);
 }
 function countSpin(){const tk=todayKey(),left=spinsLeft();if(st.day!==tk){st.day=tk;st.seen=[]}st.last=tk;
@@ -745,6 +747,79 @@ $("aList").onclick=async e=>{const b=e.target.closest("button");if(!b||!db)retur
  try{if(b.dataset.a==="toggle")await db.doc("tasks/"+id).update({on:t.on===false});
   else if(b.dataset.a==="del"){if(delArm!==id){delArm=id;renderAdmin();return}delArm=null;await db.doc("tasks/"+id).delete()}}
  catch(err){$("aMsg").textContent="操作失败，再试一次。"}finally{b.disabled=false}};
+
+/* ---------- background music: original, played live by the page (no music files) ----------
+   A dreamy, slightly mischievous loop in D Lydian (the "magical" mode) at 72 bpm, 8 bars:
+   soft pad chords, a gentle bass, and a twinkling bell melody with an echo; now and then a
+   cheeky half-step grace note. Spinning the ball plays a quick bell sparkle.
+   Browsers allow sound only after a tap or key, so it starts then. 🔊/🔇 turns it on/off
+   (remembered). It fades out while the tab is hidden. */
+const MKEY="trouble-music";
+let musicOn=(()=>{try{return localStorage.getItem(MKEY)!=="0"}catch(e){return true}})();
+let mctx=null,mMaster=null,mBus=null,mTimer=0,mNext=0,mStep=0,mPlaying=false;
+const M_STEP=60/72/2;                       /* one eighth note */
+const mhz=n=>440*Math.pow(2,(n-69)/12);
+/* chord per 2 bars (16 eighths): bass, pad voicing, bell notes (all MIDI numbers) */
+const M_CHORDS=[
+ {b:50,pad:[57,62,66,73],arp:[74,78,81,85,86,90]},   /* D maj7(9)  */
+ {b:52,pad:[56,59,64,68],arp:[76,80,83,86,88,92]},   /* E / D (the Lydian lift) */
+ {b:47,pad:[54,59,62,69],arp:[73,74,78,81,83,86]},   /* B m9 */
+ {b:43,pad:[55,59,62,66],arp:[73,74,78,79,83,85]}];  /* G maj7(#11) */
+const M_PAT=[0,2,4,3,1,4,2,5];             /* which bell note on each eighth of a bar */
+const M_HIT=[1,0,1,1,0,1,1,0];             /* which eighths ring (a little swing in the gaps) */
+function mImpulse(ctx,sec){const n=ctx.sampleRate*sec,buf=ctx.createBuffer(2,n,ctx.sampleRate);
+ for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}return buf}
+function musicSetup(){
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
+ mctx=new C();
+ const comp=mctx.createDynamicsCompressor();comp.connect(mctx.destination);
+ mMaster=mctx.createGain();mMaster.gain.value=0;mMaster.connect(comp);
+ mBus=mctx.createGain();mBus.connect(mMaster);
+ const verb=mctx.createConvolver();verb.buffer=mImpulse(mctx,3.2);
+ const wet=mctx.createGain();wet.gain.value=.45;verb.connect(wet);wet.connect(mMaster);
+ const dl=mctx.createDelay(1),fb=mctx.createGain(),tone=mctx.createBiquadFilter(),dwet=mctx.createGain();
+ dl.delayTime.value=M_STEP*3;fb.gain.value=.33;tone.type="lowpass";tone.frequency.value=2600;dwet.gain.value=.28;
+ dl.connect(tone);tone.connect(fb);fb.connect(dl);tone.connect(dwet);dwet.connect(mMaster);
+ mctx._verb=verb;mctx._delay=dl;return true}
+function mEnv(g,t,a,peak,hold,rel){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);
+ g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(0.0001,t+a+hold+rel)}
+function mPad(notes,t,dur){const f=mctx.createBiquadFilter();f.type="lowpass";f.frequency.value=1300;f.connect(mBus);f.connect(mctx._verb);
+ for(const n of notes)for(const det of [-7,7]){const o=mctx.createOscillator(),g=mctx.createGain();o.type="triangle";o.frequency.value=mhz(n);o.detune.value=det;
+  mEnv(g,t,1.6,.022,dur-1.6,2.2);o.connect(g);g.connect(f);o.start(t);o.stop(t+dur+2.4)}}
+function mBass(n,t,dur){const o=mctx.createOscillator(),g=mctx.createGain();o.type="sine";o.frequency.value=mhz(n-12);
+ mEnv(g,t,.08,.16,dur*.5,dur*.6);o.connect(g);g.connect(mBus);o.start(t);o.stop(t+dur*1.2)}
+function mBell(n,t,vel){for(const [mul,amp,dec] of [[1,1,1.8],[2,.22,.9],[3.01,.07,.5]]){
+  const o=mctx.createOscillator(),g=mctx.createGain();o.type="sine";o.frequency.value=mhz(n)*mul;
+  mEnv(g,t,.008,.075*vel*amp,0,dec);o.connect(g);g.connect(mBus);g.connect(mctx._delay);g.connect(mctx._verb);o.start(t);o.stop(t+dec+.1)}}
+function mPlayStep(step,t){const bar=Math.floor(step/8),i=step%8,ch=M_CHORDS[Math.floor(bar/2)%M_CHORDS.length];
+ if(step%16===0){mPad(ch.pad,t,M_STEP*16);mBass(ch.b,t,M_STEP*8)}
+ if(step%16===8)mBass(ch.b+(bar%4===1?7:0),t,M_STEP*8);
+ const busy=Math.floor(bar/8)%2===1;                    /* every other 8-bar round the bells get busier */
+ if(M_HIT[i]||(busy&&Math.random()<.5)){
+  const k=(M_PAT[i]+(bar%2?1:0))%ch.arp.length,n=ch.arp[k],vel=.55+Math.random()*.45;
+  if(Math.random()<.06)mBell(n+1,t-.06,vel*.6);          /* the mischievous grace note */
+  mBell(n,t+(i%2?M_STEP*.08:0),vel)}}                   /* a touch of swing */
+function mSchedule(){while(mNext<mctx.currentTime+.5){mPlayStep(mStep,mNext);mNext+=M_STEP;mStep++}}
+function musicStart(){if(!mctx&&!musicSetup())return;
+ if(mctx.state!=="running")mctx.resume();
+ if(!mPlaying){mPlaying=true;mNext=mctx.currentTime+.1;clearInterval(mTimer);mTimer=setInterval(mSchedule,100)}
+ const t=mctx.currentTime;mMaster.gain.cancelScheduledValues(t);mMaster.gain.setValueAtTime(mMaster.gain.value,t);mMaster.gain.linearRampToValueAtTime(.55,t+3)}
+function musicStop(){if(!mctx||!mPlaying)return;const t=mctx.currentTime;
+ mMaster.gain.cancelScheduledValues(t);mMaster.gain.setValueAtTime(mMaster.gain.value,t);mMaster.gain.linearRampToValueAtTime(0,t+.8);
+ mPlaying=false;clearInterval(mTimer);setTimeout(()=>{if(!mPlaying&&mctx)mctx.suspend()},900)}
+function musicSparkle(){if(!mPlaying||!mctx)return;const t=mctx.currentTime+.02;
+ [74,76,78,80,81,83,85,86,88,90].forEach((n,i)=>mBell(n,t+i*.055,.5+i*.04))}
+function musicButton(){const b=$("musicsw");b.textContent=musicOn?"🔊":"🔇";b.setAttribute("aria-pressed",String(musicOn));
+ const label=musicOn?L("关掉背景音乐","Turn music off"):L("打开背景音乐","Turn music on");b.title=label;b.setAttribute("aria-label",label)}
+$("musicsw").onclick=e=>{e.stopPropagation();musicOn=!musicOn;try{localStorage.setItem(MKEY,musicOn?"1":"0")}catch(err){}
+ musicButton();if(musicOn)musicStart();else musicStop()};
+/* first tap or key anywhere starts it (if it's on) */
+const mFirst=()=>{if(musicOn&&!mPlaying)musicStart()};
+document.addEventListener("pointerdown",mFirst,{once:true});document.addEventListener("keydown",mFirst,{once:true});
+document.addEventListener("visibilitychange",()=>{if(!musicOn||!mctx)return;
+ if(document.hidden)musicStop();else musicStart()});
+{const sw=$("langsw").onclick;$("langsw").onclick=()=>{sw();musicButton()}}
+musicButton();
 
 /* ---------- automatic themes by date, like Let's Game ----------
    Holidays and birthdays change the sky, the orbit ring colors, a moving layer (snow,
