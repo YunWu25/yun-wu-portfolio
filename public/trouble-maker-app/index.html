@@ -121,7 +121,11 @@ label{letter-spacing:.02em}
 #sky .st:hover,#sky .st:focus-visible,#sky .st.on{transform:scale(1.7);filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) brightness(1.35)}
 #sky .st .halo{transition:opacity .25s}
 #sky .st:hover .halo,#sky .st:focus-visible .halo,#sky .st.on .halo{opacity:1}
-@media(prefers-reduced-motion:reduce){#sky .st,#sky .st .halo{transition:none}}
+/* each star twinkles on its own rhythm: dimmer, then brighter; full brightness while pointed at */
+#sky .st{animation:stwinkle var(--tw,3s) ease-in-out var(--tdl,0s) infinite}
+#sky .st:hover,#sky .st:focus-visible,#sky .st.on{animation:none;opacity:1}
+@keyframes stwinkle{0%,100%{opacity:1}45%{opacity:.3}55%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#sky .st,#sky .st .halo{transition:none;animation:none}}
 .skyinfo{min-height:1.6em;margin:8px 0 0;font-size:14px;color:var(--mut)}
 .skyinfo b{color:#fff;font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:8px}
@@ -608,7 +612,8 @@ function drawSky(){
  let h=`<defs>${Object.keys(COL).map(k=>`<radialGradient id="glow-${k}"><stop offset="0" stop-color="${COL[k]}" stop-opacity=".95"/><stop offset=".3" stop-color="${COL[k]}" stop-opacity=".45"/><stop offset=".65" stop-color="${COL[k]}" stop-opacity=".12"/><stop offset="1" stop-color="${COL[k]}" stop-opacity="0"/></radialGradient>`).join("")}</defs>`;
  h+=`<polyline points="${P.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ")}" fill="none" stroke="rgba(190,180,255,.45)" stroke-width="1.2"/>`;
  h+=P.map(p=>{const c=COL[p.o.lv],r=p.o.lv==="x"?7:p.o.lv==="b"?5.5:p.o.lv==="m"?4.5:3.5;
-  return `<g class="st" tabindex="0" role="img" data-k="${P.indexOf(p)}" aria-label="${esc(starLabel(p.o))}"><circle class="halo" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r*3.6}" fill="url(#glow-${p.o.lv})" opacity=".55"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>${p.o.v?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
+  const k=P.indexOf(p)+off,tw=(2.2+rnd(k+3)*3.3).toFixed(2),tdl=(rnd(k+11)*5).toFixed(2);
+  return `<g class="st" tabindex="0" role="img" style="--tw:${tw}s;--tdl:-${tdl}s" data-k="${P.indexOf(p)}" aria-label="${esc(starLabel(p.o))}"><circle class="halo" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r*3.6}" fill="url(#glow-${p.o.lv})" opacity=".55"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>${p.o.v?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
  svg.innerHTML=h;
  svg.querySelectorAll(".st").forEach(g=>{const o=P[+g.dataset.k].o,on=()=>{svg.querySelectorAll(".st.on").forEach(x=>x.classList.remove("on"));g.classList.add("on");skyInfo(o,d.length)},
   off=()=>{g.classList.remove("on");skyInfo(null,d.length)};
