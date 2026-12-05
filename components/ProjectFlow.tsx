@@ -67,6 +67,11 @@ const ProjectFlow: React.FC<ProjectFlowProps> = ({ language }) => {
           answer:
             "Health, government, e-commerce, automotive, insurance... you name it, I've probably designed for it!",
         },
+        {
+          question: 'Do you offer consulting?',
+          answer:
+            "Yes! Creative, design and business consulting, from a one-off review to ongoing support. Tell me what you're working on and we'll find the right fit.",
+        },
       ],
     },
     zh: {
@@ -114,6 +119,10 @@ const ProjectFlow: React.FC<ProjectFlowProps> = ({ language }) => {
         {
           question: '您涵盖哪些类别？',
           answer: '健康、政府、电子商务、汽车、保险……你能想到的，我可能都设计或接触过！',
+        },
+        {
+          question: '你提供咨询服务吗？',
+          answer: '提供！创意、设计和商业咨询，可以是一次性的审查，也可以长期合作。告诉我你在做什么，我们一起找到最合适的方式。',
         },
       ],
     },
@@ -173,7 +182,7 @@ const ProjectFlow: React.FC<ProjectFlowProps> = ({ language }) => {
         <div className="space-y-6 max-w-3xl mx-auto">
           {t.faqs.map((faq, index) => (
             <div key={index} className="border-b border-gray-200 dark:border-dark-border pb-6 last:border-b-0">
-              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray900} mb-3`}>
+              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
                 {faq.question}
               </h3>
               <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{faq.answer}</p>

@@ -61,6 +61,12 @@ const About: React.FC<AboutProps> = ({ language }) => {
       brandAmbassador: 'Design',
       brandAmbassadorDesc:
         'Always looking for new brands that align with my values to work on long-term partnerships, so get in touch!',
+      web: 'Interactive Web Projects',
+      webDesc:
+        'Websites and small interactive tools, designed and built from idea to launch: learning tools, games and practice apps like the Math, Writing Lab and Trouble Maker pages on this site.',
+      consulting: 'Consulting',
+      consultingDesc:
+        'Creative, design and business consulting: shaping a brand story and creative direction, reviewing a website or app for a smoother experience, and setting up the online side of a small business, from web stores to social media and content plans. My years as a consultant taught me to listen first, find the real problem, and turn it into a clear plan.',
     },
     zh: {
       intro:
@@ -92,6 +98,12 @@ const About: React.FC<AboutProps> = ({ language }) => {
         '社交媒体激活和品牌代言：凭借超过10万名活跃且不断增长的粉丝，我通过战略性社交渠道合作帮助品牌瞄准新受众。',
       brandAmbassador: '设计',
       brandAmbassadorDesc: '我一直在寻找与我的价值观一致的品牌进行长期合作，所以请联系我！',
+      web: '互动网页项目',
+      webDesc:
+        '从想法到上线，设计并制作网站和小型互动工具：学习工具、小游戏和练习应用，比如本网站上的数学、写作练习和麻烦公司页面。',
+      consulting: '咨询',
+      consultingDesc:
+        '创意、设计和商业咨询：打造品牌故事和创意方向，审查网站或 App 让体验更顺畅，帮小企业搭好线上业务，从网店到社交媒体和内容规划。多年的顾问经验让我习惯先倾听、找到真正的问题，再把它变成清晰的计划。',
     },
   };
 
@@ -129,24 +141,38 @@ const About: React.FC<AboutProps> = ({ language }) => {
           </h2>
           <div className="space-y-6 max-w-3xl mx-auto">
             <div className="border-b border-gray-200 dark:border-dark-border pb-6">
-              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray900} mb-3`}>
+              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
                 {t.brandAmbassador}
               </h3>
               <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{t.brandAmbassadorDesc}</p>
             </div>
 
             <div className="border-b border-gray-200 dark:border-dark-border pb-6">
-              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray900} mb-3`}>
+              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
                 {t.video}
               </h3>
               <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{t.servicesDesc}</p>
             </div>
 
-            <div className="border-b border-gray-200 dark:border-dark-border pb-6 last:border-b-0">
-              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray900} mb-3`}>
+            <div className="border-b border-gray-200 dark:border-dark-border pb-6">
+              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
                 {t.photography}
               </h3>
               <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{t.photographyDesc}</p>
+            </div>
+
+            <div className="border-b border-gray-200 dark:border-dark-border pb-6">
+              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
+                {t.web}
+              </h3>
+              <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{t.webDesc}</p>
+            </div>
+
+            <div className="border-b border-gray-200 dark:border-dark-border pb-6 last:border-b-0">
+              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
+                {t.consulting}
+              </h3>
+              <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{t.consultingDesc}</p>
             </div>
           </div>
         </div>
