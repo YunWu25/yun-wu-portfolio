@@ -383,3 +383,36 @@ test('Trouble Maker constellation: symbols with separate strokes lift the pen', 
     await ctx.close();
   }
 });
+
+test('Trouble Maker constellation keeps counting past 500, new titles, detailed pictures', async ({
+  browser,
+}) => {
+  const open = async (state: object) => {
+    const ctx = await browser.newContext();
+    const p = await ctx.newPage();
+    await p.addInitScript((s) => {
+      localStorage.setItem('language', 'en');
+      localStorage.setItem('trouble-music', '0');
+      localStorage.setItem('trouble-v1', JSON.stringify(s));
+    }, state);
+    await p.goto('/trouble-maker-app/index.html');
+    return { p, ctx };
+  };
+  const done = (n: number) =>
+    Array.from({ length: n }, () => ({ lv: 's', id: 'local-s1', text: 'x', date: '12/1' }));
+
+  // 600 finished, only 500 stored: still counts, and the top title shows.
+  let { p, ctx } = await open({ debt: 0, cur: null, done: done(500), total: 600 });
+  await expect(p.locator('#stats')).toContainText('600');
+  await expect(p.locator('#stats')).toContainText('Legend of the Trouble Universe');
+  await ctx.close();
+
+  // the second Heart (after all 13 pictures, 126 stars) is the detailed one: 13 stars
+  ({ p, ctx } = await open({ debt: 0, cur: null, done: done(139), total: 139 }));
+  await expect(p.locator('#skyprog')).toHaveText(
+    'Constellation complete: ❤️ The Heart (detailed)! Your next star starts a new picture.'
+  );
+  await expect(p.locator('#sky .st')).toHaveCount(13);
+  await expect(p.locator('#stats')).toContainText('Comet Rider');
+  await ctx.close();
+});
