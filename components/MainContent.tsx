@@ -514,7 +514,7 @@ const MainContent: React.FC<MainContentProps> = ({
               data-wobble-target
               className={`${TYPOGRAPHY.body} text-lg tracking-wide ${COLORS.gray300}`}
             >
-              2026 Yun Wu
+              2027 Yun Wu
             </div>
             {/* Mobile: Icon + text pairs, Desktop: Text only with separators */}
             <div className="flex gap-8 mt-4 md:mt-0">
