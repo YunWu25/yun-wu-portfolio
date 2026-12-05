@@ -621,7 +621,8 @@ function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x
    line joins them so the picture appears bit by bit. When a picture is complete it gets a
    celebration, joins the "finished" list, and the next star starts a new picture. A faint
    outline shows the picture being formed. Points sit in a 0-1 box (y down); close = which star
-   the last one joins back to (null = an open line). */
+   the last one joins back to (null = an open line); br = stars that start a new stroke (the pen
+   lifts: no line into them, the travelling spark hops across). */
 const ring=(cx,cy,rx,ry,degs)=>degs.map(a=>[cx+rx*Math.cos(a*Math.PI/180),cy+ry*Math.sin(a*Math.PI/180)]);
 const PICS=[
  {zh:"爱心",en:"Heart",icon:"❤️",asp:1.1,close:0,p:[[.5,.95],[.18,.62],[.02,.30],[.20,.05],[.5,.25],[.80,.05],[.98,.30],[.82,.62]]},
@@ -632,8 +633,10 @@ const PICS=[
  {zh:"恐龙",en:"Dinosaur",icon:"🦕",asp:1.6,close:0,p:[[.06,.12],[.16,.06],[.22,.18],[.34,.42],[.58,.34],[.98,.64],[.70,.62],[.68,.94],[.56,.68],[.40,.94],[.30,.60],[.14,.24]]},
  {zh:"北斗七星",en:"Big Dipper",icon:"✨",asp:1.7,close:3,p:[[.02,.20],[.20,.10],[.36,.20],[.50,.36],[.54,.70],[.90,.80],[.94,.42]]},
  {zh:"电脑",en:"Computer",icon:"🖥️",asp:1.3,close:0,p:[[.06,.04],[.94,.04],[.94,.66],[.60,.66],[.64,.86],[.82,.96],[.18,.96],[.36,.86],[.40,.66],[.06,.66]]},
+ {zh:"命令行",en:"Prompt",icon:">_",asp:1.3,close:null,br:[5],p:[[.06,.10],[.26,.29],[.46,.48],[.26,.67],[.06,.86],[.56,.90],[.96,.90]]},
  {zh:"英雄",en:"Hero",icon:"🦸",asp:.75,close:0,p:[[.5,.02],[.60,.09],[.57,.19],[.76,.25],[.92,.46],[.68,.48],[.66,.98],[.50,.64],[.34,.98],[.32,.48],[.08,.46],[.24,.25],[.43,.19],[.40,.09]]},
  {zh:"兔子",en:"Rabbit",icon:"🐰",asp:.8,close:0,p:[[.5,.98],[.28,.88],[.22,.64],[.32,.44],[.24,.06],[.36,.04],[.44,.40],[.56,.40],[.64,.04],[.76,.06],[.68,.44],[.78,.64],[.72,.88]]},
+ {zh:"代码",en:"Code",icon:"</>",asp:1.4,close:null,br:[3,5],p:[[.30,.12],[.05,.50],[.30,.88],[.60,.06],[.40,.94],[.70,.12],[.95,.50],[.70,.88]]},
  {zh:"星星",en:"Star",icon:"⭐",asp:1,close:0,p:Array.from({length:10},(_,i)=>{const r=i%2?.2:.5,a=(-90+i*36)*Math.PI/180;return[.5+r*Math.cos(a),.54+r*Math.sin(a)]})}];
 /* which picture the n-th finished trouble (0-based) belongs to, and where that picture starts */
 function picOf(n){let start=0,i=0;for(;;){const pic=PICS[i%PICS.length];if(n<start+pic.p.length)return{pic,i,start};start+=pic.p.length;i++}}
@@ -656,24 +659,27 @@ function drawSky(){
  const P=d.map((o,i)=>({...spots[i],o}));
  skyInfo(null,n);
  $("skyprog").innerHTML=complete
-  ?L(`星座完成：${pic.icon} <b>${esc(pic.zh)}</b>！下一颗星会开始新的图案。`,`Constellation complete: ${pic.icon} <b>${esc(picName(pic))}</b>! Your next star starts a new picture.`)
-  :L(`正在拼：${pic.icon} <b>${esc(pic.zh)}</b> · ${filled} / ${size} 颗星`,`Now forming: ${pic.icon} <b>${esc(picName(pic))}</b> · ${filled} / ${size} stars`);
+  ?L(`星座完成：${esc(pic.icon)} <b>${esc(pic.zh)}</b>！下一颗星会开始新的图案。`,`Constellation complete: ${esc(pic.icon)} <b>${esc(picName(pic))}</b>! Your next star starts a new picture.`)
+  :L(`正在拼：${esc(pic.icon)} <b>${esc(pic.zh)}</b> · ${filled} / ${size} 颗星`,`Now forming: ${esc(pic.icon)} <b>${esc(picName(pic))}</b> · ${filled} / ${size} stars`);
  /* finished pictures, with a count when one has been made more than once */
  const doneCount=info.i+(complete?1:0),tally=new Map();
  for(let k=0;k<doneCount;k++){const q=PICS[k%PICS.length];tally.set(q,(tally.get(q)||0)+1)}
- $("skydone").innerHTML=[...tally].map(([q,c])=>`<span>${q.icon} ${esc(L(q.zh,q.en))}${c>1?" ×"+c:""}</span>`).join("");
+ $("skydone").innerHTML=[...tally].map(([q,c])=>`<span>${esc(q.icon)} ${esc(L(q.zh,q.en))}${c>1?" ×"+c:""}</span>`).join("");
  /* soft glow around each star: brightest at the centre, fading out to nothing at the edge */
  let h=`<defs>${Object.keys(COL).map(k=>`<radialGradient id="glow-${k}"><stop offset="0" stop-color="${COL[k]}" stop-opacity=".95"/><stop offset=".3" stop-color="${COL[k]}" stop-opacity=".45"/><stop offset=".65" stop-color="${COL[k]}" stop-opacity=".12"/><stop offset="1" stop-color="${COL[k]}" stop-opacity="0"/></radialGradient>`).join("")}</defs>`;
  h+=`<filter id="glintBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>`;
  /* faint outline and empty spots of the whole picture, so you can see what's forming */
- const ghost=spots.concat(pic.close===null?[]:[spots[pic.close]]).map(q=>q.x.toFixed(1)+","+q.y.toFixed(1)).join(" ");
- if(!complete)h+=`<polyline points="${ghost}" fill="none" stroke="rgba(190,180,255,.08)" stroke-width="1" stroke-dasharray="3 5"/>`
+ const br=pic.br||[];
+ /* a line through points (each with its star index si), lifting the pen before any star in br */
+ const lineD=qs=>qs.map((q,i)=>(i&&!(br.includes(q.si)&&qs[i-1].si===q.si-1)?"L":"M")+q.x.toFixed(1)+" "+q.y.toFixed(1)).join("");
+ const ghost=spots.map((q,i)=>({...q,si:i})).concat(pic.close===null?[]:[{...spots[pic.close],si:pic.close}]);
+ if(!complete)h+=`<path d="${lineD(ghost)}" fill="none" stroke="rgba(190,180,255,.08)" stroke-width="1" stroke-dasharray="3 5"/>`
   +spots.slice(filled).map(q=>`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="1.6" fill="rgba(210,205,255,.28)"/>`).join("");
  /* the lit line: through the stars so far, and closed up when the picture is complete */
  const path=P.map((q,i)=>({x:q.x,y:q.y,si:i}));
  if(complete&&pic.close!==null)path.push({...P[pic.close],si:pic.close});
  const pts=path.map(q=>q.x.toFixed(1)+","+q.y.toFixed(1)).join(" ");
- if(path.length>1)h+=`<polyline points="${pts}" fill="none" stroke="rgba(190,180,255,${complete?.4:.22})" stroke-width="1.2" stroke-linejoin="round"/>`
+ if(path.length>1)h+=`<path d="${lineD(path)}" fill="none" stroke="rgba(190,180,255,${complete?.4:.22})" stroke-width="1.2" stroke-linejoin="round"/>`
   +`<polyline class="glint-glow" points="${pts}" pathLength="1000" fill="none" stroke="#ffe2a8" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="17.5 982.5" filter="url(#glintBlur)"/>`
   +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round" stroke-dasharray="8.5 991.5"/>`
   +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#7fe9ff" stroke-opacity=".4" stroke-width=".6" stroke-linecap="round" stroke-dasharray="3.5 996.5"/>`;

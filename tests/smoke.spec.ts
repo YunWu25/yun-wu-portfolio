@@ -347,3 +347,39 @@ test('Trouble Maker constellation: finished troubles fill in pictures, star shap
   await expect(page2.locator('#skydone')).toContainText('Heart');
   expect(errors).toEqual([]);
 });
+
+test('Trouble Maker constellation: symbols with separate strokes lift the pen', async ({
+  page,
+}) => {
+  // Heart 8, Crystal Ball 10, Cat 11, Moon 9, Math 7, Dinosaur 12, Big Dipper 7, Computer 10,
+  // Prompt 7 → the Prompt ">_" is complete after 81 stars, and Code "</>" after 116.
+  for (const [n, name, strokes] of [
+    [81, 'Prompt', 2],
+    [116, 'Code', 3],
+  ] as const) {
+    const ctx = await page.context().browser()!.newContext();
+    const p = await ctx.newPage();
+    await p.addInitScript((n) => {
+      localStorage.setItem('language', 'en');
+      localStorage.setItem(
+        'trouble-v1',
+        JSON.stringify({
+          debt: 0,
+          done: Array.from({ length: n }, () => ({
+            lv: 's',
+            id: 'local-s1',
+            text: 'x',
+            date: '12/1',
+          })),
+          cur: null,
+        })
+      );
+    }, n);
+    await p.goto('/trouble-maker-app/index.html');
+    await expect(p.locator('#skyprog')).toContainText(`Constellation complete`);
+    await expect(p.locator('#skyprog')).toContainText(name);
+    const d = await p.locator('#sky path[stroke-width="1.2"]').getAttribute('d');
+    expect((d ?? '').split('M').length - 1).toBe(strokes);
+    await ctx.close();
+  }
+});
