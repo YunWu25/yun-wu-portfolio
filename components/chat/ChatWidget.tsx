@@ -143,6 +143,17 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({ language }) => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // Other parts of the site (e.g. the FAQ's "Ask my AI assistant") can open the chat
+  useEffect(() => {
+    const open = () => {
+      setIsExpanded(true);
+    };
+    window.addEventListener('yw:open-chat', open);
+    return () => {
+      window.removeEventListener('yw:open-chat', open);
+    };
+  }, []);
+
   // Click outside to minimize
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
