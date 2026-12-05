@@ -292,3 +292,58 @@ test('Trouble Maker constellation: a star lights up and names its trouble on hov
   await page.mouse.move(5, 5);
   await expect(page.locator('#skyinfo')).toContainText('Hover over a star');
 });
+
+test('Trouble Maker constellation: finished troubles fill in pictures, star shapes by level', async ({
+  page,
+}) => {
+  const seed = (n: number) =>
+    page.addInitScript((n) => {
+      localStorage.setItem('language', 'en');
+      localStorage.setItem('trouble-music', '0');
+      const lv = ['s', 'm', 'b', 'x'];
+      localStorage.setItem(
+        'trouble-v1',
+        JSON.stringify({
+          debt: 0,
+          done: Array.from({ length: n }, (_, i) => ({
+            lv: lv[i % 4],
+            id: 'local-s1',
+            text: 'x',
+            date: '12/1',
+          })),
+          cur: null,
+        })
+      );
+    }, n);
+  const errors = collectErrors(page);
+  await seed(5);
+  await page.goto('/trouble-maker-app/index.html');
+  await expect(page.locator('#skyprog')).toHaveText('Now forming: ❤️ The Heart · 5 / 8 stars');
+  await expect(page.locator('#sky .st')).toHaveCount(5);
+  // dot, four-point sparkle, five-point star, burst
+  await expect(page.locator('#sky .st').nth(0).locator('circle:not(.halo)')).toHaveCount(1);
+  await expect(page.locator('#sky .st').nth(1).locator('path')).toHaveCount(1);
+  await expect(page.locator('#sky .st').nth(3).locator('path')).toHaveCount(1);
+
+  await page.context().clearCookies();
+  const page2 = await page.context().newPage();
+  await page2.addInitScript(() => {
+    localStorage.setItem(
+      'trouble-v1',
+      JSON.stringify({
+        debt: 0,
+        done: Array.from({ length: 8 }, () => ({
+          lv: 's',
+          id: 'local-s1',
+          text: 'x',
+          date: '12/1',
+        })),
+        cur: null,
+      })
+    );
+  });
+  await page2.goto('/trouble-maker-app/index.html');
+  await expect(page2.locator('#skyprog')).toContainText('Constellation complete');
+  await expect(page2.locator('#skydone')).toContainText('Heart');
+  expect(errors).toEqual([]);
+});

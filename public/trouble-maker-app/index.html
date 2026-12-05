@@ -133,9 +133,15 @@ label{letter-spacing:.02em}
 @media(prefers-reduced-motion:reduce){#sky .glint,#sky .glint-glow{display:none}}
 @media(prefers-reduced-motion:reduce){#sky .st,#sky .st .halo{transition:none;animation:none}}
 .skyinfo{min-height:1.6em;margin:8px 0 0;font-size:14px;color:var(--mut)}
+.skyprog{margin:0 0 10px;font-size:15px;color:#e6dcff}
+.skyprog b{color:var(--gd);font-weight:700}
+.skydone{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.skydone:empty{display:none}
+.skydone span{font-size:13px;padding:3px 12px;border-radius:99px;border:1px solid rgba(255,196,107,.45);background:rgba(255,196,107,.1);color:#ffe2a8}
 .skyinfo b{color:#fff;font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.legend .lg{margin-right:6px;vertical-align:-2px}
 .proof[hidden]{display:none}
 .proof{margin-top:16px;padding:16px;border-radius:16px;border:1px dashed rgba(255,196,107,.5);background:rgba(255,196,107,.06)}
 .proof b{color:var(--gd)}
@@ -320,9 +326,11 @@ html[data-theme="birthday"]{--ta:#ffd36b;--tb:#7fe9ff}
  <div class="card">
   <h2><span class="zh">你的麻烦星座</span><span class="en">Your Trouble Constellation</span></h2>
   <div class="stats" id="stats"></div>
+  <p class="skyprog" id="skyprog"></p>
   <div class="fig"><svg id="sky" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet"></svg></div>
   <p class="skyinfo" id="skyinfo" aria-live="polite"></p>
-  <div class="legend"><span><i style="background:var(--cy)"></i><span class="zh">小麻烦</span><span class="en">Small</span></span><span><i style="background:var(--gd)"></i><span class="zh">中麻烦</span><span class="en">Medium</span></span><span><i style="background:var(--mg)"></i><span class="zh">大麻烦</span><span class="en">Big</span></span><span><i style="background:#fff;box-shadow:0 0 6px #fff"></i><span class="zh">超级麻烦</span><span class="en">Super</span></span><span><i style="background:none;border:1.5px solid #ffc46b"></i><span class="zh">金圈 = AI 审核通过</span><span class="en">Gold ring = passed AI check</span></span></div>
+  <div class="skydone" id="skydone"></div>
+  <div class="legend"><span><svg class="lg" viewBox="-8 -8 16 16" width="14" height="14" aria-hidden="true"><circle r="3.6" fill="#5fe3ff"/></svg><span class="zh">小麻烦</span><span class="en">Small</span></span><span><svg class="lg" viewBox="-8 -8 16 16" width="14" height="14" aria-hidden="true"><path d="M0 -7L1.8 -1.8L7 0L1.8 1.8L0 7L-1.8 1.8L-7 0L-1.8 -1.8Z" fill="#ffc46b"/></svg><span class="zh">中麻烦</span><span class="en">Medium</span></span><span><svg class="lg" viewBox="-8 -8 16 16" width="14" height="14" aria-hidden="true"><path d="M0 -7.2L1.8 -2.4L6.9 -2.2L2.9 0.9L4.3 5.8L0 3L-4.3 5.8L-2.9 0.9L-6.9 -2.2L-1.8 -2.4Z" fill="#ff5fc8"/></svg><span class="zh">大麻烦</span><span class="en">Big</span></span><span><svg class="lg" viewBox="-8 -8 16 16" width="14" height="14" aria-hidden="true"><path d="M0 -7.8L1.2 -2.9L5.5 -5.5L2.9 -1.2L7.8 0L2.9 1.2L5.5 5.5L1.2 2.9L0 7.8L-1.2 2.9L-5.5 5.5L-2.9 1.2L-7.8 0L-2.9 -1.2L-5.5 -5.5L-1.2 -2.9Z" fill="#fff"/></svg><span class="zh">超级麻烦</span><span class="en">Super</span></span><span><i style="background:none;border:1.5px solid #ffc46b"></i><span class="zh">金圈 = AI 审核通过</span><span class="en">Gold ring = passed AI check</span></span></div>
   <p class="note"><span class="zh">每完成一个麻烦，就点亮一颗星。小麻烦靠诚信；中、大、超级麻烦要拍照证明。所有麻烦都可以跳过（超级麻烦除外），不涉及危险、违法或大额花费。</span><span class="en">Every trouble you finish lights a star. Small troubles run on honor; medium, big and super troubles need a photo. Any trouble can be skipped (except super trouble), and none involve danger, anything illegal or big spending.</span></p>
   <p class="note" id="sync"><span class="zh">正在连接你的星空……</span><span class="en">Connecting to your sky…</span></p>
   <div class="btns" id="resetRow" hidden><button id="reset"><span class="zh">清空我的星空</span><span class="en">Clear my sky</span></button></div>
@@ -608,29 +616,79 @@ seed();requestAnimationFrame(tick);addEventListener("resize",()=>{seed();if(redu
 
 /* constellation */
 function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+/* ---------- the constellation: finished troubles fill in pictures ----------
+   Each finished trouble lights the next star of the current picture, in drawing order, and the
+   line joins them so the picture appears bit by bit. When a picture is complete it gets a
+   celebration, joins the "finished" list, and the next star starts a new picture. A faint
+   outline shows the picture being formed. Points sit in a 0-1 box (y down); close = which star
+   the last one joins back to (null = an open line). */
+const ring=(cx,cy,rx,ry,degs)=>degs.map(a=>[cx+rx*Math.cos(a*Math.PI/180),cy+ry*Math.sin(a*Math.PI/180)]);
+const PICS=[
+ {zh:"爱心",en:"Heart",icon:"❤️",asp:1.1,close:0,p:[[.5,.95],[.18,.62],[.02,.30],[.20,.05],[.5,.25],[.80,.05],[.98,.30],[.82,.62]]},
+ {zh:"水晶球",en:"Crystal Ball",icon:"🔮",asp:1,close:0,p:ring(.5,.42,.38,.38,[120,163,206,249,292,335,18,60]).concat([[.80,.96],[.20,.96]])},
+ {zh:"猫咪",en:"Cat",icon:"🐱",asp:1,close:0,p:[[.5,.98],[.30,.90],[.17,.66],[.18,.38],[.22,.04],[.39,.24],[.61,.24],[.78,.04],[.82,.38],[.83,.66],[.70,.90]]},
+ {zh:"月亮",en:"Moon",icon:"🌙",asp:.8,close:0,p:ring(.5,.5,.48,.48,[270,234,198,162,126,90]).concat(ring(.70,.46,.36,.36,[120,180,240]))},
+ {zh:"恐龙",en:"Dinosaur",icon:"🦕",asp:1.6,close:0,p:[[.06,.12],[.16,.06],[.22,.18],[.34,.42],[.58,.34],[.98,.64],[.70,.62],[.68,.94],[.56,.68],[.40,.94],[.30,.60],[.14,.24]]},
+ {zh:"北斗七星",en:"Big Dipper",icon:"✨",asp:1.7,close:3,p:[[.02,.20],[.20,.10],[.36,.20],[.50,.36],[.54,.70],[.90,.80],[.94,.42]]},
+ {zh:"英雄",en:"Hero",icon:"🦸",asp:.75,close:0,p:[[.5,.02],[.60,.09],[.57,.19],[.76,.25],[.92,.46],[.68,.48],[.66,.98],[.50,.64],[.34,.98],[.32,.48],[.08,.46],[.24,.25],[.43,.19],[.40,.09]]},
+ {zh:"兔子",en:"Rabbit",icon:"🐰",asp:.8,close:0,p:[[.5,.98],[.28,.88],[.22,.64],[.32,.44],[.24,.06],[.36,.04],[.44,.40],[.56,.40],[.64,.04],[.76,.06],[.68,.44],[.78,.64],[.72,.88]]},
+ {zh:"星星",en:"Star",icon:"⭐",asp:1,close:0,p:Array.from({length:10},(_,i)=>{const r=i%2?.2:.5,a=(-90+i*36)*Math.PI/180;return[.5+r*Math.cos(a),.54+r*Math.sin(a)]})}];
+/* which picture the n-th finished trouble (0-based) belongs to, and where that picture starts */
+function picOf(n){let start=0,i=0;for(;;){const pic=PICS[i%PICS.length];if(n<start+pic.p.length)return{pic,i,start};start+=pic.p.length;i++}}
+const picName=pic=>L(pic.zh,"The "+pic.en);
+/* a star's shape by level: small = round dot, medium = four-point sparkle,
+   big = five-point star, super = a large eight-point burst */
+function starShape(lv,x,y,c){
+ const pts=(n,ro,ri)=>{let d="";for(let i=0;i<n*2;i++){const r=i%2?ri:ro,a=(-90+i*180/n)*Math.PI/180;d+=(i?"L":"M")+(x+r*Math.cos(a)).toFixed(1)+" "+(y+r*Math.sin(a)).toFixed(1)}return`<path d="${d}Z" fill="${c}"/>`};
+ if(lv==="m")return pts(4,7,1.8);
+ if(lv==="b")return pts(5,7.4,3);
+ if(lv==="x")return pts(8,11,4)+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#fff"/>`;
+ return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${c}"/>`}
 function drawSky(){
- const d=st.done.slice(-40),svg=$("sky");
- skyInfo(null,d.length);
- if(!d.length){cancelAnimationFrame(GL.raf);svg.innerHTML='<text x="300" y="135" text-anchor="middle" fill="#a9addb" font-size="16">'+L("还是一片黑暗。完成第一个麻烦，点亮第一颗星。","Still all dark. Finish your first trouble to light the first star.")+'</text>';return}
- const off=st.done.length-d.length;
- const P=d.map((o,i)=>{const k=i+off;return{x:40+((k*97)%13)/12*520+rnd(k)*20-10,y:30+rnd(k+7)*200,o}});
+ const all=st.done,n=all.length,svg=$("sky");
+ /* the picture on show: the one the newest star belongs to (or the first, before any star) */
+ const info=n?picOf(n-1):{pic:PICS[0],i:0,start:0},pic=info.pic,size=pic.p.length;
+ const filled=n?n-info.start:0,complete=filled===size;
+ const H=210,W=H*pic.asp,left=300-W/2,top=25,at=([u,v])=>({x:left+u*W,y:top+v*H});
+ const spots=pic.p.map(at),d=all.slice(info.start,info.start+filled);
+ const P=d.map((o,i)=>({...spots[i],o}));
+ skyInfo(null,n);
+ $("skyprog").innerHTML=complete
+  ?L(`星座完成：${pic.icon} <b>${esc(pic.zh)}</b>！下一颗星会开始新的图案。`,`Constellation complete: ${pic.icon} <b>${esc(picName(pic))}</b>! Your next star starts a new picture.`)
+  :L(`正在拼：${pic.icon} <b>${esc(pic.zh)}</b> · ${filled} / ${size} 颗星`,`Now forming: ${pic.icon} <b>${esc(picName(pic))}</b> · ${filled} / ${size} stars`);
+ /* finished pictures, with a count when one has been made more than once */
+ const doneCount=info.i+(complete?1:0),tally=new Map();
+ for(let k=0;k<doneCount;k++){const q=PICS[k%PICS.length];tally.set(q,(tally.get(q)||0)+1)}
+ $("skydone").innerHTML=[...tally].map(([q,c])=>`<span>${q.icon} ${esc(L(q.zh,q.en))}${c>1?" ×"+c:""}</span>`).join("");
  /* soft glow around each star: brightest at the centre, fading out to nothing at the edge */
  let h=`<defs>${Object.keys(COL).map(k=>`<radialGradient id="glow-${k}"><stop offset="0" stop-color="${COL[k]}" stop-opacity=".95"/><stop offset=".3" stop-color="${COL[k]}" stop-opacity=".45"/><stop offset=".65" stop-color="${COL[k]}" stop-opacity=".12"/><stop offset="1" stop-color="${COL[k]}" stop-opacity="0"/></radialGradient>`).join("")}</defs>`;
- const pts=P.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ");
  h+=`<filter id="glintBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>`;
- h+=`<polyline points="${pts}" fill="none" stroke="rgba(190,180,255,.22)" stroke-width="1.2"/>`;
- if(P.length>1)h+=`<polyline class="glint-glow" points="${pts}" pathLength="1000" fill="none" stroke="#ffe2a8" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="35 965" filter="url(#glintBlur)"/>`
-  +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round" stroke-dasharray="17 983"/>`
+ /* faint outline and empty spots of the whole picture, so you can see what's forming */
+ const ghost=spots.concat(pic.close===null?[]:[spots[pic.close]]).map(q=>q.x.toFixed(1)+","+q.y.toFixed(1)).join(" ");
+ if(!complete)h+=`<polyline points="${ghost}" fill="none" stroke="rgba(190,180,255,.08)" stroke-width="1" stroke-dasharray="3 5"/>`
+  +spots.slice(filled).map(q=>`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="1.6" fill="rgba(210,205,255,.28)"/>`).join("");
+ /* the lit line: through the stars so far, and closed up when the picture is complete */
+ const path=P.map((q,i)=>({x:q.x,y:q.y,si:i}));
+ if(complete&&pic.close!==null)path.push({...P[pic.close],si:pic.close});
+ const pts=path.map(q=>q.x.toFixed(1)+","+q.y.toFixed(1)).join(" ");
+ if(path.length>1)h+=`<polyline points="${pts}" fill="none" stroke="rgba(190,180,255,${complete?.4:.22})" stroke-width="1.2" stroke-linejoin="round"/>`
+  +`<polyline class="glint-glow" points="${pts}" pathLength="1000" fill="none" stroke="#ffe2a8" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="17.5 982.5" filter="url(#glintBlur)"/>`
+  +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round" stroke-dasharray="8.5 991.5"/>`
   +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#7fe9ff" stroke-opacity=".4" stroke-width=".6" stroke-linecap="round" stroke-dasharray="3.5 996.5"/>`;
- h+=P.map(p=>{const c=COL[p.o.lv],r=p.o.lv==="x"?7:p.o.lv==="b"?5.5:p.o.lv==="m"?4.5:3.5;
-  const k=P.indexOf(p)+off,tw=(2.2+rnd(k+3)*3.3).toFixed(2),tdl=(rnd(k+11)*5).toFixed(2);
-  return `<g class="st" tabindex="0" role="img" style="--tw:${tw}s;--tdl:-${tdl}s" data-k="${P.indexOf(p)}" aria-label="${esc(starLabel(p.o))}"><circle class="halo" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r*3.6}" fill="url(#glow-${p.o.lv})" opacity=".55"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>${p.o.v?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
+ h+=P.map((q,i)=>{const c=COL[q.o.lv],r=q.o.lv==="x"?7:q.o.lv==="b"?5.5:q.o.lv==="m"?4.5:3.5;
+  const k=info.start+i,tw=(2.2+rnd(k+3)*3.3).toFixed(2),tdl=(rnd(k+11)*5).toFixed(2),x=q.x.toFixed(1),y=q.y.toFixed(1);
+  return `<g class="st" tabindex="0" role="img" style="--tw:${tw}s;--tdl:-${tdl}s" data-k="${i}" aria-label="${esc(starLabel(q.o))}"><circle class="halo" cx="${x}" cy="${y}" r="${r*3.6}" fill="url(#glow-${q.o.lv})" opacity=".55"/>${starShape(q.o.lv,q.x,q.y,c)}${q.o.v?`<circle cx="${x}" cy="${y}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
  svg.innerHTML=h;
- svg.querySelectorAll(".st").forEach(g=>{const o=P[+g.dataset.k].o,on=()=>{svg.querySelectorAll(".st.on").forEach(x=>x.classList.remove("on"));g.classList.add("on");skyInfo(o,d.length)},
-  off=()=>{g.classList.remove("on");skyInfo(null,d.length)};
-  g.onmouseenter=on;g.onfocus=on;g.onclick=on;g.onmouseleave=off;g.onblur=off})
- glintSetup(P)
+ svg.querySelectorAll(".st").forEach(g=>{const o=P[+g.dataset.k].o,on=()=>{svg.querySelectorAll(".st.on").forEach(x=>x.classList.remove("on"));g.classList.add("on");skyInfo(o,n)},
+  off=()=>{g.classList.remove("on");skyInfo(null,n)};
+  g.onmouseenter=on;g.onfocus=on;g.onclick=on;g.onmouseleave=off;g.onblur=off});
+ if(complete)svg.classList.add("complete");else svg.classList.remove("complete");
+ glintSetup(path)
 }
+/* when the star just finished completes a picture: the host celebrates and the bells sparkle */
+function celebrateIfComplete(){const n=st.done.length,info=picOf(n-1);
+ if(n-info.start!==info.pic.p.length)return;
+ const q=info.pic;setTimeout(()=>{say({text:L(`星座完成：${q.icon} ${q.zh}！你的星空又多了一幅画。`,`Constellation complete: ${q.icon} ${picName(q)}! Your sky has a new picture.`),tone:""});musicSparkle()},2600)}
 /* The spark on the constellation line travels star to star: it moves along one line, fades
    into the star it reaches (which lights up for a moment), rests, then sets off for the next
    star. After the last star it rests a little longer and starts over from the first. */
@@ -651,12 +709,12 @@ function glintSetup(P){cancelAnimationFrame(GL.raf);
    if(tt<st.t1){pos=st.a+(st.b-st.a)*Math.max(0,tt-st.t0)/(st.t1-st.t0);break}
    if(!nx||tt<nx.t0){pos=st.b;at=st.star;alpha=Math.max(0,1-(tt-st.t1)/GL.fade);break}}
   place(pos,alpha);
-  if(at!==lastStar){lastStar=at;const g=stars[at];if(g){g.classList.add("hit");setTimeout(()=>g.classList.remove("hit"),700)}}
+  if(at!==lastStar){lastStar=at;const g=P[at]?stars[P[at].si??at]:null;if(g){g.classList.add("hit");setTimeout(()=>g.classList.remove("hit"),700)}}
   GL.raf=requestAnimationFrame(frame)};
  GL.raf=requestAnimationFrame(frame)}
 const starLabel=o=>nm(o.lv)+(o.v?L(" · 已审核"," · verified"):"")+" · "+o.date+" · "+locT(o).text;
 /* the line under the constellation: the hovered star's trouble, or a hint */
-function skyInfo(o,count){const el=$("skyinfo");
+function skyInfo(o,count){const el=$("skyinfo");if(!el)return;
  if(o){el.innerHTML=`<b>${esc(nm(o.lv)+(o.v?L(" · 已审核"," · verified"):"")+" · "+o.date)}</b>　${esc(locT(o).text)}`;return}
  el.textContent=count?L("把鼠标移到星星上（手机上点一下），看看它是哪个麻烦。","Hover over a star (or tap it) to see its trouble."):""}
 function show(){
@@ -696,7 +754,7 @@ function countSpin(){const tk=todayKey(),left=spinsLeft();if(st.day!==tk){st.day
 $("draw").onclick=draw;$("portal").onclick=draw;
 $("portal").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();draw()}};
 const REQ=["照片里比出 3 根手指","照片里露出你的一只鞋","照片角落放一张写着今天日期的纸条","照片里比一个心","照片里出现一样蓝色的东西","用歪 45 度的角度拍"];
-function finish(verified){const c=st.cur;if(!c)return;st.done.push({lv:c.lv,id:c.id,text:c.text,date:today(),v:!!verified,ev:c.ev||""});
+function finish(verified){const c=st.cur;if(!c)return;st.done.push({lv:c.lv,id:c.id,text:c.text,date:today(),v:!!verified,ev:c.ev||""});celebrateIfComplete();
  const tk=todayKey();if(st.lastDone!==tk){st.streak=st.lastDone===yKey()?(st.streak||0)+1:1;st.lastDone=tk}
  if(c.lv==="x"){st.debt=0;say(line("clear"))}else say(line("done"));st.cur=null;closeProof();save();show();if(st.streak>1&&st.lastDone===todayKey())say(line("streak",{n:st.streak}))}
 let photoBlob=null;
