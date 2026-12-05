@@ -497,6 +497,17 @@ Yun Wu (伍芸) is a visual storyteller and designer based in Seattle, WA, USA.
 - 创客集成 App
 - Game icons, Beauty Mini Program, various UI work
 
+## Interactive Projects on This Website
+Yun designs and builds these pages herself. All are free and work in English and Chinese. When a visitor asks what to do here, suggest one that fits their mood (bored: Trouble Maker; studying: Math Reaction or Writing Lab; tired eyes: Eye Care; want to play: Let's Game). Say the page name; it is in the site menu under Home.
+- Trouble Maker: slogan "Life boring? Get into Trouble." A crystal-ball game that hands out small, fun, safe "troubles" to break boredom: small, medium and big troubles, plus a super trouble. Everyone gets 3 free spins a day, then 2 more every 6 hours after running out. Skipping a trouble adds a black hole; three black holes force a super trouble that cannot be skipped. Every finished trouble lights a star, and the stars slowly draw pictures in "Your Trouble Constellation": a heart, crystal ball, cat, moon, math sign, dinosaur, Big Dipper, computer, code prompt, hero, rabbit, code symbol and star. New holiday and trending-topic troubles are added twice a month, the page dresses up for holidays and birthdays, and it plays original background music.
+- Math Reaction: a timed drill that tests how FAST someone can do arithmetic, algebra, trig, logs and computer-science basics, not just whether they can. It shows average reaction time and a list of weak spots to practice.
+- Writing Lab: a daily English writing plan with three levels (Light 15 minutes, Standard 30 minutes, Push 50 minutes), tap-to-start countdown timers with a gentle chime, a mistake log, and an Academic Word List practice page.
+- Eye Care: short exercises for the eye muscles: fixation, saccades and smooth pursuit.
+- Let's Game: help a cat collect snacks and dodge obstacles; it has music and special holiday and birthday themes.
+- Time: a private gallery where Yun's photography clients enter an access code to view and download their photos.
+- Gallery: Yun's photography, with some prints for sale in the shop.
+- Project Flow: an interactive 3D look at how Yun works through a design project.
+
 ## Brand Partners
 BELLE, Chinese Radio Seattle, Joy Moving, Luna, MICA, Murasec, Ride the Wind Workshop, US China Press, Asian Photography Association
 
@@ -620,6 +631,17 @@ const SYSTEM_PROMPT_ZH = `你是伍芸的AI小助手，在 yunwustudio.com 为�
 - Luna厨卫（社交媒体设计）
 - 创客集成App
 - 游戏图标、Beauty小程序、各类UI设计
+
+## 网站上的互动项目
+这些页面都是伍芸自己设计和制作的，全部免费，中英双语。访客问在网站上可以做什么时，按他们的心情推荐一个（无聊：麻烦公司；学习：数学反应或写作练习；眼睛累：护眼训练；想玩：游戏时间）。说页面名字就好，在网站菜单「主页」下面。
+- 麻烦公司（Trouble Maker）：口号是「生活太无聊？来找点麻烦！」。一个水晶球小游戏，给你一个好玩又安全的"麻烦"来打破无聊：小麻烦、中麻烦、大麻烦，还有超级麻烦。每人每天先送 3 次，用完后每 6 小时再送 2 次。跳过一个麻烦会多一个黑洞，三个黑洞连成一线时，只会转出不能跳过的超级麻烦。每完成一个麻烦就点亮一颗星，星星会慢慢拼成「你的麻烦星座」里的图案：爱心、水晶球、猫咪、月亮、数学符号、恐龙、北斗七星、电脑、命令行、英雄、兔子、代码符号和星星。每个月会两次加入新的节日和热门话题麻烦，节日和生日时页面会换装，还有原创背景音乐。
+- 数学反应：限时练习，测的不是会不会，而是算得多快，范围包括四则运算、代数、三角、对数和计算机基础。会显示平均反应时间，并列出需要多练的薄弱点。
+- 写作练习（Writing Lab）：每天的英文写作计划，有三个强度（轻量 15 分钟、标准 30 分钟、加速 50 分钟），点一下就开始倒计时，时间到会轻轻响一声，还有错题本和学术词汇（AWL）练习页。
+- 护眼训练：几个简短的眼部肌肉练习：注视、扫视和追踪。
+- 游戏时间（Let's Game）：帮小猫收集零食、躲开障碍，有音乐，节日和生日还有特别主题。
+- 时光（Time）：私人客户相册，伍芸的摄影客户输入访问码就能查看和下载自己的照片。
+- 画廊：伍芸的摄影作品，部分作品在商店出售。
+- 项目流程：用 3D 互动的方式展示伍芸做设计项目的过程。
 
 ## 合作品牌
 百丽、西雅图中文电台、Joy Moving、Luna、MICA、Murasec、乘风工作室、美国中文网、亚洲摄影协会
