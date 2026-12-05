@@ -1,4 +1,5 @@
 import { lookup, lookupOptional, setAt } from '../../utils/lookup';
+import { siteKnowledgeFor } from '../../utils/siteKnowledge';
 // Cloudflare Pages Function: POST /api/chat
 // AI chat endpoint using Cloudflare Workers AI
 // Refactored: Dynamic photo fetching from R2 metadata with strict prompt injection
@@ -782,7 +783,12 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
           : `\n\n## Current Visitor\nThe visitor's name is "${cleanUsername}". Please address them by their name occasionally and naturally during the conversation to provide a personalized experience (do not overdo it, keep it natural).`;
     }
 
-    const systemPrompt = basePrompt + usernamePrompt + weatherPrompt + photoPrompt;
+    // Details about the page(s) the visitor is asking about (utils/siteKnowledge.ts)
+    const pagePrompt = siteKnowledgeFor(
+      userMsgs.map((m) => m.content),
+      language
+    );
+    const systemPrompt = basePrompt + usernamePrompt + weatherPrompt + photoPrompt + pagePrompt;
 
     const aiMessages: ChatMessage[] = [{ role: 'system', content: systemPrompt }, ...messages];
 
