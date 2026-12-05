@@ -127,8 +127,9 @@ label{letter-spacing:.02em}
 @keyframes stwinkle{0%,100%{opacity:1}45%{opacity:.3}55%{opacity:.35}}
 /* the line between stars is dim (about the stars' dim moment); a small spark of light travels
    along it, like the shimmer running round the "Spin the crystal ball" button */
-#sky .glint,#sky .glint-glow{animation:glintmove 6.6s linear infinite}
-@keyframes glintmove{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+/* a star the spark has just reached lights up for a moment */
+#sky .st.hit:not(:hover):not(.on){animation:none;opacity:1;transform:scale(1.25)}
+#sky .st.hit .halo{opacity:1}
 @media(prefers-reduced-motion:reduce){#sky .glint,#sky .glint-glow{display:none}}
 @media(prefers-reduced-motion:reduce){#sky .st,#sky .st .halo{transition:none;animation:none}}
 .skyinfo{min-height:1.6em;margin:8px 0 0;font-size:14px;color:var(--mut)}
@@ -610,7 +611,7 @@ function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x
 function drawSky(){
  const d=st.done.slice(-40),svg=$("sky");
  skyInfo(null,d.length);
- if(!d.length){svg.innerHTML='<text x="300" y="135" text-anchor="middle" fill="#a9addb" font-size="16">'+L("还是一片黑暗。完成第一个麻烦，点亮第一颗星。","Still all dark. Finish your first trouble to light the first star.")+'</text>';return}
+ if(!d.length){cancelAnimationFrame(GL.raf);svg.innerHTML='<text x="300" y="135" text-anchor="middle" fill="#a9addb" font-size="16">'+L("还是一片黑暗。完成第一个麻烦，点亮第一颗星。","Still all dark. Finish your first trouble to light the first star.")+'</text>';return}
  const off=st.done.length-d.length;
  const P=d.map((o,i)=>{const k=i+off;return{x:40+((k*97)%13)/12*520+rnd(k)*20-10,y:30+rnd(k+7)*200,o}});
  /* soft glow around each star: brightest at the centre, fading out to nothing at the edge */
@@ -620,7 +621,7 @@ function drawSky(){
  h+=`<polyline points="${pts}" fill="none" stroke="rgba(190,180,255,.22)" stroke-width="1.2"/>`;
  if(P.length>1)h+=`<polyline class="glint-glow" points="${pts}" pathLength="1000" fill="none" stroke="#ffe2a8" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="35 965" filter="url(#glintBlur)"/>`
   +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round" stroke-dasharray="17 983"/>`
-  +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#7fe9ff" stroke-opacity=".4" stroke-width=".6" stroke-linecap="round" stroke-dasharray="7 993" style="animation-delay:-.12s"/>`;
+  +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#7fe9ff" stroke-opacity=".4" stroke-width=".6" stroke-linecap="round" stroke-dasharray="3.5 996.5"/>`;
  h+=P.map(p=>{const c=COL[p.o.lv],r=p.o.lv==="x"?7:p.o.lv==="b"?5.5:p.o.lv==="m"?4.5:3.5;
   const k=P.indexOf(p)+off,tw=(2.2+rnd(k+3)*3.3).toFixed(2),tdl=(rnd(k+11)*5).toFixed(2);
   return `<g class="st" tabindex="0" role="img" style="--tw:${tw}s;--tdl:-${tdl}s" data-k="${P.indexOf(p)}" aria-label="${esc(starLabel(p.o))}"><circle class="halo" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r*3.6}" fill="url(#glow-${p.o.lv})" opacity=".55"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>${p.o.v?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
@@ -628,7 +629,31 @@ function drawSky(){
  svg.querySelectorAll(".st").forEach(g=>{const o=P[+g.dataset.k].o,on=()=>{svg.querySelectorAll(".st.on").forEach(x=>x.classList.remove("on"));g.classList.add("on");skyInfo(o,d.length)},
   off=()=>{g.classList.remove("on");skyInfo(null,d.length)};
   g.onmouseenter=on;g.onfocus=on;g.onclick=on;g.onmouseleave=off;g.onblur=off})
+ glintSetup(P)
 }
+/* The spark on the constellation line travels star to star: it moves along one line, fades
+   into the star it reaches (which lights up for a moment), rests, then sets off for the next
+   star. After the last star it rests a little longer and starts over from the first. */
+const GL={len:[17.5,8.5,3.5],speed:1000/13.2,pause:1.2,endPause:2.4,fade:.35,raf:0};
+function glintSetup(P){cancelAnimationFrame(GL.raf);
+ const svg=$("sky"),els=[...svg.querySelectorAll(".glint-glow,.glint")],stars=[...svg.querySelectorAll(".st")];
+ if(P.length<2||reduce||!els.length)return;
+ /* where each star sits along the line, in the line's 0-1000 units */
+ const seg=[];let len=0;for(let i=1;i<P.length;i++){const dd=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);seg.push(dd);len+=dd}
+ const cum=[0];for(const dd of seg)cum.push(cum[cum.length-1]+dd/len*1000);
+ const steps=[];let t=0;
+ for(let i=0;i<seg.length;i++){const dur=(cum[i+1]-cum[i])/GL.speed;steps.push({t0:t,t1:t+dur,a:cum[i],b:cum[i+1],star:i+1});t+=dur+(i===seg.length-1?GL.endPause:GL.pause)}
+ const total=t,start=performance.now();let lastStar=-1;
+ const place=(pos,alpha)=>els.forEach((e,j)=>{const a=Math.min(GL.len[j],pos);
+  e.setAttribute("stroke-dasharray",`${a.toFixed(2)} ${(1000-a).toFixed(2)}`);e.setAttribute("stroke-dashoffset",(a-pos).toFixed(2));e.style.opacity=String(alpha)});
+ const frame=now=>{const tt=((now-start)/1000)%total;let pos=0,alpha=1,at=-1;
+  for(let i=0;i<steps.length;i++){const st=steps[i],nx=steps[i+1];
+   if(tt<st.t1){pos=st.a+(st.b-st.a)*Math.max(0,tt-st.t0)/(st.t1-st.t0);break}
+   if(!nx||tt<nx.t0){pos=st.b;at=st.star;alpha=Math.max(0,1-(tt-st.t1)/GL.fade);break}}
+  place(pos,alpha);
+  if(at!==lastStar){lastStar=at;const g=stars[at];if(g){g.classList.add("hit");setTimeout(()=>g.classList.remove("hit"),700)}}
+  GL.raf=requestAnimationFrame(frame)};
+ GL.raf=requestAnimationFrame(frame)}
 const starLabel=o=>nm(o.lv)+(o.v?L(" · 已审核"," · verified"):"")+" · "+o.date+" · "+locT(o).text;
 /* the line under the constellation: the hovered star's trouble, or a hint */
 function skyInfo(o,count){const el=$("skyinfo");
