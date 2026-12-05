@@ -486,11 +486,11 @@ Yun Wu (伍芸) is a visual storyteller and designer based in Seattle, WA, USA.
 - Has 100,000+ social media followers
 
 ## Services Offered
-1. Design: UI/UX design, web design, app design, branding
-2. Video: Story-driven photo and video campaigns for brands
-3. Photography: Social media content, brand partnerships, lifestyle photography
-4. Interactive Web Projects: websites and small interactive tools built from idea to launch, like the Math, Writing Lab and Trouble Maker pages on this site
-5. Consulting: creative, design and business consulting (brand story and creative direction, website or app reviews, setting up the online side of a small business)
+1. Consulting: creative, design and business consulting (brand story and creative direction, website or app reviews, setting up the online side of a small business)
+2. Interactive Web Projects: websites and small interactive tools built from idea to launch, like the Math, Writing Lab and Trouble Maker pages on this site
+3. Design: UI/UX design, web design, app design, branding
+4. Video: Story-driven photo and video campaigns for brands
+5. Photography: Social media content, brand partnerships, lifestyle photography
 
 ## Notable Projects
 - HUADI (Web Design)
@@ -623,11 +623,11 @@ const SYSTEM_PROMPT_ZH = `你是伍芸的AI小助手，在 yunwustudio.com 为�
 - 社交媒体粉丝超过10万
 
 ## 提供的服务
-1. 设计：UI/UX设计、网页设计、应用设计、品牌设计
-2. 影片：为品牌打造故事驱动的照片和视频内容
-3. 摄影：社交媒体内容、品牌合作、生活方式摄影
-4. 互动网页项目：从想法到上线设计制作网站和小型互动工具，比如本网站上的数学、写作练习和麻烦公司页面
-5. 咨询：创意、设计和商业咨询（品牌故事和创意方向、网站或 App 审查、帮小企业搭好线上业务）
+1. 咨询：创意、设计和商业咨询（品牌故事和创意方向、网站或 App 审查、帮小企业搭好线上业务）
+2. 互动网页项目：从想法到上线设计制作网站和小型互动工具，比如本网站上的数学、写作练习和麻烦公司页面
+3. 设计：UI/UX设计、网页设计、应用设计、品牌设计
+4. 影片：为品牌打造故事驱动的照片和视频内容
+5. 摄影：社交媒体内容、品牌合作、生活方式摄影
 
 ## 代表项目
 - HUADI（网页设计）
