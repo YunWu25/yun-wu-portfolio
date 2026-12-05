@@ -461,10 +461,12 @@ const IDLE=()=>L("水晶球里藏着今天的麻烦。<br>小、中、大，开�
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const BLANK=()=>({debt:0,done:[],cur:null,last:"",streak:0,lastDone:"",day:"",left:SPINS,refillAt:0,seen:[],total:0,cnt:{s:0,m:0,b:0,x:0}});
+const BLANK=()=>({debt:0,done:[],cur:null,last:"",streak:0,lastDone:"",day:"",left:SPINS,refillAt:0,seen:[],total:0,cnt:{s:0,m:0,b:0,x:0},seq:[],summon:false});
 const clean=o=>{const b=BLANK();if(o&&typeof o==="object"){b.debt=Math.max(0,Math.min(3,+o.debt||0));b.done=Array.isArray(o.done)?o.done.slice(-500):[];
  /* totals keep counting past the 500 stored troubles; older saves start from their history */
  const full=Array.isArray(o.done)?o.done:[];
+ b.seq=Array.isArray(o.seq)?o.seq.filter(q=>q&&typeof q.id==="string").map(q=>({id:q.id,f:typeof q.f==="string"?q.f:null,why:q.why==="holiday"||q.why==="super"?q.why:undefined,y:Number.isFinite(+q.y)?+q.y:undefined})):[];
+ b.summon=o.summon===true;
  b.total=Math.max(full.length,Number.isFinite(+o.total)?Math.floor(+o.total):0);
  for(const k of ["s","m","b","x"]){const c=o.cnt&&Number.isFinite(+o.cnt[k])?Math.floor(+o.cnt[k]):0;b.cnt[k]=Math.max(c,full.filter(d=>d&&d.lv===k).length)}
  b.cur=o.cur&&NAME[o.cur.lv]&&o.cur.text?{lv:String(o.cur.lv),text:String(o.cur.text),ev:String(o.cur.ev||""),id:o.cur.id?String(o.cur.id):undefined,req:o.cur.req?String(o.cur.req):undefined}:null;
@@ -622,36 +624,126 @@ seed();requestAnimationFrame(tick);addEventListener("resize",()=>{seed();if(redu
 function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 /* ---------- the constellation: finished troubles fill in pictures ----------
    Each finished trouble lights the next star of the current picture, in drawing order, and the
-   line joins them so the picture appears bit by bit. When a picture is complete it gets a
-   celebration, joins the "finished" list, and the next star starts a new picture. A faint
-   outline shows the picture being formed. Points sit in a 0-1 box (y down); close = which star
-   the last one joins back to (null = an open line); br = stars that start a new stroke (the pen
-   lifts: no line into them, the travelling spark hops across).
-   x = extra details (each a separate stroke) that a picture gains from its second time round,
-   so long-time players see richer pictures as their stars add up. */
+   lines join them so the picture appears bit by bit. Pictures belong to families that grow:
+   the first time a family comes round you get its simple picture, then a detailed one, then
+   new members, and finally a group picture. Holidays bring a seasonal guest picture, and a
+   super trouble summons the next hero. A picture that comes back may be smaller, somewhere
+   else in the sky, or facing the other way. Each player's own run of pictures is kept in
+   st.seq, so it stays the same on every visit.
+   Shapes sit in a 0-1 box (y down) and are made of strokes; a stroke's c = which of its
+   points its last point joins back to (null = an open line). The pen lifts between strokes. */
 const ring=(cx,cy,rx,ry,degs)=>degs.map(a=>[cx+rx*Math.cos(a*Math.PI/180),cy+ry*Math.sin(a*Math.PI/180)]);
-const PICS=[
- {zh:"爱心",x:[[[.14,.76],[.86,.24]],[[.76,.22],[.88,.22],[.86,.34]]],en:"Heart",icon:"❤️",asp:1.1,close:0,p:[[.5,.95],[.18,.62],[.02,.30],[.20,.05],[.5,.25],[.80,.05],[.98,.30],[.82,.62]]},
- {zh:"水晶球",x:[[[.30,.30],[.36,.18],[.48,.12]],[[.30,.84],[.70,.84]]],en:"Crystal Ball",icon:"🔮",asp:1,close:0,p:ring(.5,.42,.38,.38,[120,163,206,249,292,335,18,60]).concat([[.80,.96],[.20,.96]])},
- {zh:"猫咪",x:[[[.33,.52],[.42,.52]],[[.58,.52],[.67,.52]],[[.45,.68],[.50,.72],[.55,.68]],[[.04,.60],[.28,.66]],[[.72,.66],[.96,.60]]],en:"Cat",icon:"🐱",asp:1,close:0,p:[[.5,.98],[.30,.90],[.17,.66],[.18,.38],[.22,.04],[.39,.24],[.61,.24],[.78,.04],[.82,.38],[.83,.66],[.70,.90]]},
- {zh:"月亮",x:[[[.86,.14],[.86,.34]],[[.77,.24],[.95,.24]]],en:"Moon",icon:"🌙",asp:.8,close:0,p:ring(.5,.5,.48,.48,[270,234,198,162,126,90]).concat(ring(.70,.46,.36,.36,[120,180,240]))},
- {zh:"数学",x:[[[.74,.38],[.74,.62]],[[.62,.50],[.86,.50]]],en:"Math Sign",icon:"∑",asp:.85,close:null,p:[[.90,.18],[.86,.04],[.12,.04],[.56,.50],[.12,.96],[.86,.96],[.90,.82]]},
- {zh:"恐龙",x:[[[.12,.12]],[[.40,.36],[.44,.27],[.48,.35],[.52,.26],[.56,.33]]],en:"Dinosaur",icon:"🦕",asp:1.6,close:0,p:[[.06,.12],[.16,.06],[.22,.18],[.34,.42],[.58,.34],[.98,.64],[.70,.62],[.68,.94],[.56,.68],[.40,.94],[.30,.60],[.14,.24]]},
- {zh:"北斗七星",x:[[[.99,.02]],[[.235,.05]]],en:"Big Dipper",icon:"✨",asp:1.7,close:3,p:[[.02,.20],[.20,.10],[.36,.20],[.50,.36],[.54,.70],[.90,.80],[.94,.42]]},
- {zh:"电脑",x:[[[.14,.12],[.86,.12],[.86,.56],[.14,.56]],[[.50,.61]]],en:"Computer",icon:"🖥️",asp:1.3,close:0,p:[[.06,.04],[.94,.04],[.94,.66],[.60,.66],[.64,.86],[.82,.96],[.18,.96],[.36,.86],[.40,.66],[.06,.66]]},
- {zh:"命令行",x:[[[.56,.30],[.90,.30]],[[.56,.50],[.78,.50]]],en:"Prompt",icon:">_",asp:1.3,close:null,br:[5],p:[[.06,.10],[.26,.29],[.46,.48],[.26,.67],[.06,.86],[.56,.90],[.96,.90]]},
- {zh:"英雄",x:[[[.50,.27],[.56,.33],[.50,.39],[.44,.33]],[[.22,.30],[.04,.92]],[[.78,.30],[.96,.92]]],en:"Hero",icon:"🦸",asp:.75,close:0,p:[[.5,.02],[.60,.09],[.57,.19],[.76,.25],[.92,.46],[.68,.48],[.66,.98],[.50,.64],[.34,.98],[.32,.48],[.08,.46],[.24,.25],[.43,.19],[.40,.09]]},
- {zh:"兔子",x:[[[.40,.62]],[[.60,.62]],[[.46,.74],[.50,.78],[.54,.74]]],en:"Rabbit",icon:"🐰",asp:.8,close:0,p:[[.5,.98],[.28,.88],[.22,.64],[.32,.44],[.24,.06],[.36,.04],[.44,.40],[.56,.40],[.64,.04],[.76,.06],[.68,.44],[.78,.64],[.72,.88]]},
- {zh:"代码",en:"Code",icon:"</>",asp:1.4,close:null,br:[3,5],p:[[.30,.12],[.05,.50],[.30,.88],[.60,.06],[.40,.94],[.70,.12],[.95,.50],[.70,.88]]},
- {zh:"星星",x:[[[.14,.10],[.22,.18]],[[.86,.10],[.78,.18]]],en:"Star",icon:"⭐",asp:1,close:0,p:Array.from({length:10},(_,i)=>{const r=i%2?.2:.5,a=(-90+i*36)*Math.PI/180;return[.5+r*Math.cos(a),.54+r*Math.sin(a)]})}];
+const ST=(p,c=null)=>({p,c});
+const SH={};
+const def=(id,zh,en,icon,asp,strokes,o={})=>(SH[id]={id,zh,en,icon,asp,s:strokes,...o});
+/* the detailed version of a shape: its strokes plus extra ones */
+const more=(id,base,extra)=>def(id,base.zh+"（精细版）",base.en+" (detailed)",base.icon,base.asp,base.s.concat(extra.map(q=>ST(q))),{flip:base.flip});
+/* put a shape into part of a bigger picture: top-left (u0,v0) and height h, in that picture's
+   box; only = which of its strokes to use (group pictures use just the outlines) */
+const put=(sh,u0,v0,h,asp,mirror,only)=>{const w=h*sh.asp/asp;return(only?only.map(i=>sh.s[i]):sh.s).map(t=>ST(t.p.map(([u,v])=>[u0+(mirror?1-u:u)*w,v0+v*h]),t.c))};
+const shSize=sh=>sh.s.reduce((n,t)=>n+t.p.length,0);
+
+/* --- the original pictures and their detailed versions --- */
+const heart=def("heart","爱心","Heart","❤️",1.1,[ST([[.5,.95],[.18,.62],[.02,.30],[.20,.05],[.5,.25],[.80,.05],[.98,.30],[.82,.62]],0)]);
+more("heartD",heart,[[[.14,.76],[.86,.24]],[[.76,.22],[.88,.22],[.86,.34]]]);
+const ball=def("ball","水晶球","Crystal Ball","🔮",1,[ST(ring(.5,.42,.38,.38,[120,163,206,249,292,335,18,60]).concat([[.80,.96],[.20,.96]]),0)]);
+more("ballD",ball,[[[.30,.30],[.36,.18],[.48,.12]],[[.30,.84],[.70,.84]]]);
+const cat=def("cat","猫咪","Cat","🐱",1,[ST([[.5,.98],[.30,.90],[.17,.66],[.18,.38],[.22,.04],[.39,.24],[.61,.24],[.78,.04],[.82,.38],[.83,.66],[.70,.90]],0)],{flip:1});
+more("catD",cat,[[[.33,.52],[.42,.52]],[[.58,.52],[.67,.52]],[[.45,.68],[.50,.72],[.55,.68]],[[.04,.60],[.28,.66]],[[.72,.66],[.96,.60]]]);
+const moon=def("moon","月亮","Moon","🌙",.8,[ST(ring(.5,.5,.48,.48,[270,234,198,162,126,90]).concat(ring(.70,.46,.36,.36,[120,180,240])),0)],{flip:1});
+more("moonD",moon,[[[.86,.14],[.86,.34]],[[.77,.24],[.95,.24]]]);
+const sigma=def("sigma","数学","Math Sign","∑",.85,[ST([[.90,.18],[.86,.04],[.12,.04],[.56,.50],[.12,.96],[.86,.96],[.90,.82]])]);
+more("sigmaD",sigma,[[[.74,.38],[.74,.62]],[[.62,.50],[.86,.50]]]);
+const dino=def("dino","恐龙","Dinosaur","🦕",1.6,[ST([[.06,.12],[.16,.06],[.22,.18],[.34,.42],[.58,.34],[.98,.64],[.70,.62],[.68,.94],[.56,.68],[.40,.94],[.30,.60],[.14,.24]],0)],{flip:1});
+more("dinoD",dino,[[[.12,.12]],[[.40,.36],[.44,.27],[.48,.35],[.52,.26],[.56,.33]]]);
+const dipper=def("dipper","北斗七星","Big Dipper","✨",1.7,[ST([[.02,.20],[.20,.10],[.36,.20],[.50,.36],[.54,.70],[.90,.80],[.94,.42]],3)]);
+more("dipperD",dipper,[[[.99,.02]],[[.235,.05]]]);
+const computer=def("computer","电脑","Computer","🖥️",1.3,[ST([[.06,.04],[.94,.04],[.94,.66],[.60,.66],[.64,.86],[.82,.96],[.18,.96],[.36,.86],[.40,.66],[.06,.66]],0)]);
+more("computerD",computer,[[[.14,.12],[.86,.12],[.86,.56],[.14,.56]],[[.50,.61]]]);
+const prompt=def("prompt","命令行","Prompt",">_",1.3,[ST([[.06,.10],[.26,.29],[.46,.48],[.26,.67],[.06,.86]]),ST([[.56,.90],[.96,.90]])]);
+more("promptD",prompt,[[[.56,.30],[.90,.30]],[[.56,.50],[.78,.50]]]);
+const hero=def("hero","英雄","Hero","🦸",.75,[ST([[.5,.02],[.60,.09],[.57,.19],[.76,.25],[.92,.46],[.68,.48],[.66,.98],[.50,.64],[.34,.98],[.32,.48],[.08,.46],[.24,.25],[.43,.19],[.40,.09]],0)],{flip:1});
+more("heroD",hero,[[[.50,.27],[.56,.33],[.50,.39],[.44,.33]],[[.22,.30],[.04,.92]],[[.78,.30],[.96,.92]]]);
+const rabbit=def("rabbit","兔子","Rabbit","🐰",.8,[ST([[.5,.98],[.28,.88],[.22,.64],[.32,.44],[.24,.06],[.36,.04],[.44,.40],[.56,.40],[.64,.04],[.76,.06],[.68,.44],[.78,.64],[.72,.88]],0)],{flip:1});
+more("rabbitD",rabbit,[[[.40,.62]],[[.60,.62]],[[.46,.74],[.50,.78],[.54,.74]]]);
+def("code","代码","Code","</>",1.4,[ST([[.30,.12],[.05,.50],[.30,.88]]),ST([[.60,.06],[.40,.94]]),ST([[.70,.12],[.95,.50],[.70,.88]])]);
+const star=def("star","星星","Star","⭐",1,[ST(Array.from({length:10},(_,i)=>{const r=i%2?.2:.5,a=(-90+i*36)*Math.PI/180;return[.5+r*Math.cos(a),.54+r*Math.sin(a)]}),0)]);
+more("starD",star,[[[.14,.10],[.22,.18]],[[.86,.10],[.78,.18]]]);
+
+/* --- new family members --- */
+const dog=def("dog","小狗","Dog","🐶",1,[ST([[.5,.10],[.66,.12],[.80,.10],[.94,.40],[.84,.58],[.76,.34],[.74,.62],[.62,.86],[.5,.92],[.38,.86],[.26,.62],[.24,.34],[.16,.58],[.06,.40],[.20,.10],[.34,.12]],0),
+ ST([[.38,.42]]),ST([[.62,.42]]),ST([[.45,.62],[.55,.62],[.50,.69]])],{flip:1});
+const bird=def("bird","小鸟","Bird","🐦",1.4,[ST([[.02,.38],[.16,.24],[.30,.20],[.44,.30],[.66,.40],[.98,.28],[.92,.50],[.66,.66],[.36,.70],[.20,.56],[.14,.44]],0),
+ ST([[.22,.33]]),ST([[.40,.46],[.56,.40],[.72,.52]]),ST([[.46,.71],[.44,.94]]),ST([[.56,.69],[.56,.94]])],{flip:1});
+const fish=def("fish","小鱼","Fish","🐟",1.5,[ST([[.04,.50],[.20,.24],[.44,.12],[.66,.24],[.80,.44],[.98,.18],[.92,.50],[.98,.82],[.80,.56],[.66,.76],[.44,.88],[.20,.76]],0),
+ ST([[.20,.42]]),ST([[.32,.32],[.34,.50],[.32,.68]]),ST([[.36,.14],[.48,.01],[.58,.17]])],{flip:1});
+def("animalTeam","动物朋友","Animal Friends","🐾",2.6,[...put(cat,.03,.30,.66,2.6),...put(dog,.31,.06,.90,2.6,false,[0]),...put(bird,.65,.12,.56,2.6,true,[0])]);
+const lungs=def("lungs","肺","Lungs","🫁",1.1,[ST([[.5,.02],[.5,.20]]),ST([[.38,.40],[.5,.28],[.62,.40]]),
+ ST([[.40,.18],[.22,.26],[.08,.56],[.06,.86],[.20,.96],[.42,.86],[.44,.50]],0),ST([[.60,.18],[.78,.26],[.92,.56],[.94,.86],[.80,.96],[.58,.86],[.56,.50]],0)]);
+def("brain","大脑","Brain","🧠",1.3,[ST([[.10,.60],[.06,.40],[.16,.18],[.36,.06],[.60,.05],[.82,.14],[.95,.34],[.94,.58],[.82,.72],[.60,.76],[.40,.74],[.22,.72]],0),
+ ST([[.62,.80],[.66,.97]]),ST([[.30,.20],[.42,.32],[.36,.48]]),ST([[.56,.16],[.62,.34],[.74,.40]]),ST([[.50,.52],[.66,.58],[.80,.52]])],{flip:1});
+def("hand","手","Hand","✋",.85,[ST([[.32,.98],[.26,.70],[.20,.64],[.04,.42],[.20,.40],[.30,.46],[.28,.08],[.40,.40],[.46,.02],[.52,.40],[.64,.08],[.64,.42],[.82,.22],[.76,.50],[.74,.74],[.68,.98]],0)],{flip:1});
+def("bodyTeam","身体","The Body","🫀",.8,[ST(ring(.5,.10,.10,.08,[0,60,120,180,240,300]),0),ST([[.40,.20],[.08,.28],[.14,.98],[.86,.98],[.92,.28],[.60,.20]],0),
+ ...put(lungs,.21,.30,.42,.8,false,[2,3]),...put(heart,.39,.73,.16,.8)]);
+const heroFly=def("heroFly","飞翔的英雄","Flying Hero","🦸",1.8,[ST([[.02,.42],[.28,.36],[.34,.22],[.44,.20],[.42,.34],[.70,.36],[.98,.30],[.98,.44],[.70,.52],[.40,.54],[.30,.48],[.04,.50]],0),
+ ST([[.46,.36],[.62,.14],[.86,.10]])],{flip:1});
+def("heroShield","持盾英雄","Shield Hero","🛡️",1.1,[...put(hero,.32,0,1,1.1),ST(ring(.17,.56,.15,.17,[0,45,90,135,180,225,270,315]),0)],{flip:1});
+def("heroTeam","英雄小队","Hero Team","🦸",2.4,[...put(hero,.04,.24,.76,2.4,false,[0]),...put(heroFly,.28,.02,.36,2.4,false,[0]),...put(hero,.71,.24,.76,2.4,true,[0])]);
+
+/* --- holiday guests --- */
+def("tree","圣诞树","Christmas Tree","🎄",.8,[ST([[.5,.02],[.70,.30],[.60,.30],[.82,.56],[.68,.56],[.94,.84],[.58,.84],[.58,.98],[.42,.98],[.42,.84],[.06,.84],[.32,.56],[.18,.56],[.40,.30],[.30,.30]],0)]);
+def("firework","烟花","Fireworks","🎆",1,Array.from({length:8},(_,i)=>{const a=i*45*Math.PI/180;return ST([[.5+.12*Math.cos(a),.5+.12*Math.sin(a)],[.5+.46*Math.cos(a),.5+.46*Math.sin(a)]])}));
+def("lantern","红灯笼","Lantern","🏮",.8,[ST([[.38,.06],[.62,.06]]),ST(ring(.5,.48,.42,.34,[270,315,0,45,90,135,180,225]),0),ST([[.34,.20],[.28,.48],[.34,.76]]),ST([[.66,.20],[.72,.48],[.66,.76]]),ST([[.5,.86],[.5,.98]])]);
+def("twoHearts","两颗心","Two Hearts","💕",1.4,[...put(heart,.04,.26,.70,1.4),...put(heart,.42,.04,.70,1.4)]);
+def("mooncake","月饼","Mooncake","🥮",1,[ST(ring(.5,.5,.46,.46,[0,30,60,90,120,150,180,210,240,270,300,330]),0),ST(ring(.5,.5,.2,.2,[0,60,120,180,240,300]),0)]);
+def("pumpkin","南瓜灯","Pumpkin","🎃",1.2,[ST(ring(.5,.56,.46,.40,[270,300,330,0,30,60,90,120,150,180,210,240]),0),ST([[.48,.18],[.52,.02],[.60,.04]]),
+ ST([[.32,.46],[.40,.36],[.44,.48]]),ST([[.56,.48],[.60,.36],[.68,.46]]),ST([[.34,.70],[.50,.78],[.66,.70]])]);
+def("leaf","枫叶","Maple Leaf","🍁",1,[ST([[.5,.02],[.58,.22],[.74,.14],[.70,.36],[.94,.36],[.78,.52],[.86,.68],[.58,.64],[.52,.80],[.48,.80],[.42,.64],[.14,.68],[.22,.52],[.06,.36],[.30,.36],[.26,.14],[.42,.22]],0),ST([[.5,.86],[.5,.98]])]);
+def("cake","生日蛋糕","Birthday Cake","🎂",1.1,[ST([[.10,.50],[.90,.50],[.90,.96],[.10,.96]],0),ST([[.10,.72],[.90,.72]]),
+ ST([[.30,.46],[.30,.32]]),ST([[.5,.46],[.5,.28]]),ST([[.70,.46],[.70,.32]]),ST([[.30,.22]]),ST([[.5,.18]]),ST([[.70,.22]])]);
+
+/* families, in the order they take turns; each grows through its stages */
+const FAMILIES=[
+ {id:"body",stages:["heart","heartD","lungs","brain","hand","bodyTeam"]},
+ {id:"magic",stages:["ball","ballD"]},
+ {id:"animals",stages:["cat","catD","dog","bird","fish","animalTeam"]},
+ {id:"sky",stages:["moon","moonD"]},
+ {id:"math",stages:["sigma","sigmaD"]},
+ {id:"dino",stages:["dino","dinoD"]},
+ {id:"dipper",stages:["dipper","dipperD"]},
+ {id:"tech",stages:["computer","computerD"]},
+ {id:"prompt",stages:["prompt","promptD"]},
+ {id:"heroes",stages:["hero","heroD","heroFly","heroShield","heroTeam"]},
+ {id:"rabbit",stages:["rabbit","rabbitD"]},
+ {id:"code",stages:["code"]},
+ {id:"star",stages:["star","starD"]}];
+const SEASONAL={xmas:"tree",newyear:"firework",cny:"lantern",valentine:"twoHearts",midautumn:"mooncake",halloween:"pumpkin",thanksgiving:"leaf",birthday:"cake"};
+/* a family's picture on its n-th turn; after the last stage it goes round again from stage 2 */
+const stageOf=(fam,n)=>{const L=fam.stages.length;return fam.stages[n<L?n:L>1?1+((n-1)%(L-1)):0]};
+const turns=(seq,fid)=>seq.filter(q=>q.f===fid).length;
+/* the next family in turn (holiday guests and summoned heroes don't move the turn on) */
+function autoNext(seq){let last=-1;for(let i=seq.length-1;i>=0;i--){if(!seq[i].why){last=FAMILIES.findIndex(f=>f.id===seq[i].f);break}}
+ const fam=FAMILIES[(last+1)%FAMILIES.length];return{f:fam.id,id:stageOf(fam,turns(seq,fam.id))}}
+/* choosing the next picture: a holiday guest, a hero a super trouble summoned, or the next in turn */
+function chooseNext(seq){let th=null;try{th=theme}catch(e){}
+ const y=new Date().getFullYear(),sid=th?SEASONAL[th]:null;
+ if(sid&&!seq.some(q=>q.id===sid&&q.y===y))return{f:null,id:sid,why:"holiday",y};
+ if(st.summon){st.summon=false;const fam=FAMILIES.find(f=>f.id==="heroes");return{f:"heroes",id:stageOf(fam,turns(seq,"heroes")),why:"super"}}
+ return autoNext(seq)}
+const covered=seq=>seq.reduce((n,q)=>n+shSize(SH[q.id]),0);
+/* keep the run valid: drop unknown pictures, and fill in any missing ones (older saves) */
+function fixSeq(){st.seq=(st.seq||[]).filter(q=>SH[q.id]);while(covered(st.seq)<st.total)st.seq.push(autoNext(st.seq))}
 /* which picture the n-th finished trouble (0-based) belongs to, and where that picture starts */
-/* the points of picture number i (0 = the first picture ever): the outline, plus the extra
-   details from its second time round; br = stars that start a new stroke */
-function picShape(i){const pic=PICS[i%PICS.length],detailed=i>=PICS.length&&!!pic.x;let pts=pic.p.slice(),br=(pic.br||[]).slice();
- if(detailed)for(const stroke of pic.x){br.push(pts.length);pts=pts.concat(stroke)}
- return{pic,pts,br,baseN:pic.p.length,detailed}}
-function picOf(n){let start=0,i=0;for(;;){const sh=picShape(i);if(n<start+sh.pts.length)return{...sh,i,start};start+=sh.pts.length;i++}}
-const picName=pic=>L(pic.zh,"The "+pic.en);
+function picOf(n){let start=0;for(let i=0;i<st.seq.length;i++){const q=st.seq[i],sz=shSize(SH[q.id]);if(n<start+sz)return{item:q,i,start};start+=sz}
+ return{item:autoNext(st.seq),i:st.seq.length,start}}
+const picName=sh=>L(sh.zh,"The "+sh.en);
+/* where a picture sits: centred and full size the first time; when it comes back it may be
+   smaller, somewhere else, or (animals, heroes and other figures) facing the other way */
+function layout(i,sh){const again=st.seq.slice(0,i).some(q=>q.id===sh.id);
+ let H=210,W=H*sh.asp;if(W>560){W=560;H=W/sh.asp}
+ if(!again)return{H,W,left:300-W/2,top:(260-H)/2,mirror:false};
+ const k=.66+rnd(i*7+1)*.34;H*=k;W*=k;
+ return{H,W,left:20+rnd(i*7+2)*(560-W),top:12+rnd(i*7+3)*(236-H),mirror:!!sh.flip&&rnd(i*7+4)<.5}}
 /* a star's shape by level: small = round dot, medium = four-point sparkle,
    big = five-point star, super = a large eight-point burst */
 function starShape(lv,x,y,c){
@@ -661,58 +753,57 @@ function starShape(lv,x,y,c){
  if(lv==="x")return pts(8,11,4)+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#fff"/>`;
  return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${c}"/>`}
 function drawSky(){
+ fixSeq();
  const all=st.done,n=st.total,svg=$("sky");
- /* the picture on show: the one the newest star belongs to (or the first, before any star) */
- const info=n?picOf(n-1):{...picShape(0),i:0,start:0},pic=info.pic,size=info.pts.length,baseN=info.baseN;
- const filled=n?n-info.start:0,complete=filled===size;
- const H=210,W=H*pic.asp,left=300-W/2,top=25,at=([u,v])=>({x:left+u*W,y:top+v*H});
+ const cur=n?picOf(n-1):{item:st.seq[0]||autoNext([]),i:0,start:0},item=cur.item,sh=SH[item.id];
+ const size=shSize(sh),filled=n?n-cur.start:0,complete=filled===size;
+ const lay=layout(cur.i,sh);
+ const spots=[];for(const t of sh.s)for(const [u,v] of t.p)spots.push({x:lay.left+(lay.mirror?1-u:u)*lay.W,y:lay.top+v*lay.H});
  /* this picture's stars are the newest ones in the history (off > 0 only for very old saves) */
- const spots=info.pts.map(at),d=filled?all.slice(-filled):[],off=filled-d.length;
+ const d=filled?all.slice(-filled):[],off=filled-d.length;
  const P=d.map((o,i)=>({...spots[i+off],o}));
- const label=pic=>esc(info.detailed?L(pic.zh+"（精细版）",picName(pic)+" (detailed)"):L(pic.zh,picName(pic)));
  skyInfo(null,n);
+ const why=item.why==="holiday"?L("节日来客：","Holiday guest: "):item.why==="super"?L("超级麻烦召唤：","Summoned by a super trouble: "):"";
+ const nm=esc(picName(sh)),ic=esc(sh.icon);
  $("skyprog").innerHTML=complete
-  ?L(`星座完成：${esc(pic.icon)} <b>${label(pic)}</b>！下一颗星会开始新的图案。`,`Constellation complete: ${esc(pic.icon)} <b>${label(pic)}</b>! Your next star starts a new picture.`)
-  :L(`正在拼：${esc(pic.icon)} <b>${label(pic)}</b> · ${filled} / ${size} 颗星`,`Now forming: ${esc(pic.icon)} <b>${label(pic)}</b> · ${filled} / ${size} stars`);
+  ?L(`星座完成：${ic} <b>${nm}</b>！下一颗星会开始新的图案。`,`Constellation complete: ${ic} <b>${nm}</b>! Your next star starts a new picture.`)
+  :why?`${esc(why)}${ic} <b>${nm}</b> · `+L(`${filled} / ${size} 颗星`,`${filled} / ${size} stars`)
+  :L(`正在拼：${ic} <b>${nm}</b> · ${filled} / ${size} 颗星`,`Now forming: ${ic} <b>${nm}</b> · ${filled} / ${size} stars`);
  /* finished pictures, with a count when one has been made more than once */
- const doneCount=info.i+(complete?1:0),tally=new Map();
- for(let k=0;k<doneCount;k++){const q=PICS[k%PICS.length];tally.set(q,(tally.get(q)||0)+1)}
- $("skydone").innerHTML=[...tally].map(([q,c])=>`<span>${esc(q.icon)} ${esc(L(q.zh,q.en))}${c>1?" ×"+c:""}</span>`).join("");
+ const tally=new Map();for(const q of st.seq.slice(0,cur.i+(complete?1:0))){const t=SH[q.id];tally.set(t,(tally.get(t)||0)+1)}
+ $("skydone").innerHTML=[...tally].map(([t,c])=>`<span>${esc(t.icon)} ${esc(L(t.zh,t.en))}${c>1?" ×"+c:""}</span>`).join("");
  /* soft glow around each star: brightest at the centre, fading out to nothing at the edge */
  let h=`<defs>${Object.keys(COL).map(k=>`<radialGradient id="glow-${k}"><stop offset="0" stop-color="${COL[k]}" stop-opacity=".95"/><stop offset=".3" stop-color="${COL[k]}" stop-opacity=".45"/><stop offset=".65" stop-color="${COL[k]}" stop-opacity=".12"/><stop offset="1" stop-color="${COL[k]}" stop-opacity="0"/></radialGradient>`).join("")}</defs>`;
  h+=`<filter id="glintBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>`;
+ /* the lines of the first m stars, stroke by stroke; a finished closed stroke joins back up.
+    si = the star's place in the picture, ei = its drawn star (for the spark) */
+ const lines=m=>{const out=[];let g=0;for(const t of sh.s){const seg=[];for(let j=0;j<t.p.length;j++,g++)if(g<m)seg.push({...spots[g],si:g,ei:g-off});
+  if(seg.length===t.p.length&&t.c!==null){const k=g-t.p.length+t.c;seg.push({...spots[k],si:k,ei:k-off})}if(seg.length)out.push(seg)}return out};
+ const dOf=segs=>segs.map(seg=>seg.map((q,i)=>(i?"L":"M")+q.x.toFixed(1)+" "+q.y.toFixed(1)).join("")).join("");
  /* faint outline and empty spots of the whole picture, so you can see what's forming */
- const br=info.br;
- /* a line through points (si = the star's place in the picture), lifting the pen before any
-    star in br; a "closing" point closes the outline back to star pic.close */
- const lineD=qs=>qs.map((q,i)=>(i&&!(br.includes(q.si)&&!q.closing)?"L":"M")+q.x.toFixed(1)+" "+q.y.toFixed(1)).join("");
- /* close the outline right after its last star, before any detail strokes */
- const withClose=qs=>{if(pic.close===null)return qs;const k=qs.findIndex(q=>q.si===baseN-1);if(k<0)return qs;
-  const c=spots[pic.close];return qs.slice(0,k+1).concat([{x:c.x,y:c.y,si:pic.close,ei:pic.close-off,closing:true}],qs.slice(k+1))};
- const ghost=withClose(spots.map((q,i)=>({...q,si:i})));
- if(!complete)h+=`<path d="${lineD(ghost)}" fill="none" stroke="rgba(190,180,255,.08)" stroke-width="1" stroke-dasharray="3 5"/>`
+ if(!complete)h+=`<path d="${dOf(lines(size))}" fill="none" stroke="rgba(190,180,255,.08)" stroke-width="1" stroke-dasharray="3 5"/>`
   +spots.slice(filled).map(q=>`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="1.6" fill="rgba(210,205,255,.28)"/>`).join("");
- /* the lit line: through the stars so far, and closed up when the picture is complete */
- const path=withClose(P.map((q,i)=>({x:q.x,y:q.y,si:i+off,ei:i})));
+ /* the lit lines; the travelling spark follows them one after another */
+ const segs=lines(filled),path=segs.flat();
  const pts=path.map(q=>q.x.toFixed(1)+","+q.y.toFixed(1)).join(" ");
- if(path.length>1)h+=`<path d="${lineD(path)}" fill="none" stroke="rgba(190,180,255,${complete?.4:.22})" stroke-width="1.2" stroke-linejoin="round"/>`
+ if(path.length>1)h+=`<path d="${dOf(segs)}" fill="none" stroke="rgba(190,180,255,${complete?.4:.22})" stroke-width="1.2" stroke-linejoin="round"/>`
   +`<polyline class="glint-glow" points="${pts}" pathLength="1000" fill="none" stroke="#ffe2a8" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="17.5 982.5" filter="url(#glintBlur)"/>`
   +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round" stroke-dasharray="8.5 991.5"/>`
   +`<polyline class="glint" points="${pts}" pathLength="1000" fill="none" stroke="#7fe9ff" stroke-opacity=".4" stroke-width=".6" stroke-linecap="round" stroke-dasharray="3.5 996.5"/>`;
  h+=P.map((q,i)=>{const c=COL[q.o.lv],r=q.o.lv==="x"?7:q.o.lv==="b"?5.5:q.o.lv==="m"?4.5:3.5;
-  const k=info.start+i,tw=(2.2+rnd(k+3)*3.3).toFixed(2),tdl=(rnd(k+11)*5).toFixed(2),x=q.x.toFixed(1),y=q.y.toFixed(1);
+  const k=cur.start+i,tw=(2.2+rnd(k+3)*3.3).toFixed(2),tdl=(rnd(k+11)*5).toFixed(2),x=q.x.toFixed(1),y=q.y.toFixed(1);
   return `<g class="st" tabindex="0" role="img" style="--tw:${tw}s;--tdl:-${tdl}s" data-k="${i}" aria-label="${esc(starLabel(q.o))}"><circle class="halo" cx="${x}" cy="${y}" r="${r*3.6}" fill="url(#glow-${q.o.lv})" opacity=".55"/>${starShape(q.o.lv,q.x,q.y,c)}${q.o.v?`<circle cx="${x}" cy="${y}" r="${r+4}" fill="none" stroke="#ffc46b" stroke-width="1.2"/>`:""}</g>`}).join("");
  svg.innerHTML=h;
  svg.querySelectorAll(".st").forEach(g=>{const o=P[+g.dataset.k].o,on=()=>{svg.querySelectorAll(".st.on").forEach(x=>x.classList.remove("on"));g.classList.add("on");skyInfo(o,n)},
-  off=()=>{g.classList.remove("on");skyInfo(null,n)};
-  g.onmouseenter=on;g.onfocus=on;g.onclick=on;g.onmouseleave=off;g.onblur=off});
+  off2=()=>{g.classList.remove("on");skyInfo(null,n)};
+  g.onmouseenter=on;g.onfocus=on;g.onclick=on;g.onmouseleave=off2;g.onblur=off2});
  if(complete)svg.classList.add("complete");else svg.classList.remove("complete");
  glintSetup(path)
 }
 /* when the star just finished completes a picture: the host celebrates and the bells sparkle */
-function celebrateIfComplete(){const n=st.total,info=picOf(n-1);
- if(n-info.start!==info.pts.length)return;
- const q=info.pic;setTimeout(()=>{say({text:L(`星座完成：${q.icon} ${q.zh}！你的星空又多了一幅画。`,`Constellation complete: ${q.icon} ${picName(q)}! Your sky has a new picture.`),tone:""});musicSparkle()},2600)}
+function celebrateIfComplete(){const n=st.total,c=picOf(n-1),sh=SH[c.item.id];
+ if(n-c.start!==shSize(sh))return;
+ setTimeout(()=>{say({text:L(`星座完成：${sh.icon} ${sh.zh}！你的星空又多了一幅画。`,`Constellation complete: ${sh.icon} ${picName(sh)}! Your sky has a new picture.`),tone:""});musicSparkle()},2600)}
 /* The spark on the constellation line travels star to star: it moves along one line, fades
    into the star it reaches (which lights up for a moment), rests, then sets off for the next
    star. After the last star it rests a little longer and starts over from the first. */
@@ -779,6 +870,8 @@ $("draw").onclick=draw;$("portal").onclick=draw;
 $("portal").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();draw()}};
 const REQ=["照片里比出 3 根手指","照片里露出你的一只鞋","照片角落放一张写着今天日期的纸条","照片里比一个心","照片里出现一样蓝色的东西","用歪 45 度的角度拍"];
 function finish(verified){const c=st.cur;if(!c)return;st.done.push({lv:c.lv,id:c.id,text:c.text,date:today(),v:!!verified,ev:c.ev||""});
+ if(c.lv==="x")st.summon=true;
+ fixSeq();if(st.total>=covered(st.seq))st.seq.push(chooseNext(st.seq));  /* this star starts a new picture */
  st.total=(st.total||0)+1;st.cnt[c.lv]=(st.cnt[c.lv]||0)+1;celebrateIfComplete();
  const tk=todayKey();if(st.lastDone!==tk){st.streak=st.lastDone===yKey()?(st.streak||0)+1:1;st.lastDone=tk}
  if(c.lv==="x"){st.debt=0;say(line("clear"))}else say(line("done"));st.cur=null;closeProof();save();show();if(st.streak>1&&st.lastDone===todayKey())say(line("streak",{n:st.streak}))}

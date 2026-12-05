@@ -416,3 +416,78 @@ test('Trouble Maker constellation keeps counting past 500, new titles, detailed 
   await expect(p.locator('#stats')).toContainText('Comet Rider');
   await ctx.close();
 });
+
+test('Trouble Maker constellation: holiday guests and heroes summoned by super troubles', async ({
+  browser,
+}) => {
+  // Finish one trouble (with a photo if it needs one); the game picks its level at random.
+  const finishOne = async (p: Page) => {
+    await p.locator('#draw').click();
+    await expect(p.locator('#lv')).toBeVisible();
+    await p.locator('#done').click();
+    if (await p.locator('#proof').isVisible()) {
+      await p
+        .locator('#photo')
+        .setInputFiles({ name: 'proof.png', mimeType: 'image/png', buffer: PNG });
+      await p.locator('#check').click();
+    }
+    await expect(p.locator('#lv')).toBeHidden();
+  };
+  const heart = Array.from({ length: 8 }, () => ({
+    lv: 's',
+    id: 'local-s1',
+    text: 'x',
+    date: '12/1',
+  }));
+  const open = async (date: string, extra: object) => {
+    const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+    const p = await ctx.newPage();
+    await p.clock.setFixedTime(new Date(date));
+    await p.addInitScript((extra) => {
+      localStorage.setItem('language', 'en');
+      localStorage.setItem('trouble-music', '0');
+      localStorage.setItem(
+        'trouble-v1',
+        JSON.stringify({
+          debt: 0,
+          cur: null,
+          done: Array.from({ length: 8 }, () => ({
+            lv: 's',
+            id: 'local-s1',
+            text: 'x',
+            date: '12/1',
+          })),
+          total: 8,
+          ...extra,
+        })
+      );
+    }, extra);
+    await p.goto('/trouble-maker-app/index.html');
+    return { ctx, p };
+  };
+  expect(heart).toHaveLength(8);
+
+  // Christmas Day: the next picture is a Christmas tree.
+  let { ctx, p } = await open('2026-12-25T12:00', { seq: [{ id: 'heart', f: 'body' }] });
+  await expect(p.locator('#skyprog')).toContainText('Constellation complete');
+  await finishOne(p);
+  await expect(p.locator('#skyprog')).toContainText('Holiday guest: 🎄 The Christmas Tree · 1 /');
+  await ctx.close();
+
+  // A super trouble earlier on: the next picture is a hero.
+  ({ ctx, p } = await open('2026-12-03T12:00', {
+    seq: [{ id: 'heart', f: 'body' }],
+    summon: true,
+  }));
+  await finishOne(p);
+  await expect(p.locator('#skyprog')).toContainText(
+    'Summoned by a super trouble: 🦸 The Hero · 1 /'
+  );
+  await ctx.close();
+
+  // An ordinary day: the families take turns (Crystal Ball after the Heart).
+  ({ ctx, p } = await open('2026-12-03T12:00', { seq: [{ id: 'heart', f: 'body' }] }));
+  await finishOne(p);
+  await expect(p.locator('#skyprog')).toContainText('Now forming: 🔮 The Crystal Ball · 1 /');
+  await ctx.close();
+});
