@@ -126,11 +126,19 @@ const About: React.FC<AboutProps> = ({ language }) => {
           {t.quote}{' '}
           <cite className={`text-sm not-italic ${COLORS.gray500} ml-3`}>{t.quoteAuthor}</cite>
         </blockquote>
+        {/* Phones get the 1200px photo, bigger screens the 2400px one. width/height reserve
+            its space so the text below doesn't jump when it loads. */}
         <img
           data-wobble-target
           src="images/about-page-yun.jpg"
+          srcSet="images/about-page-yun-1200.jpg 1200w, images/about-page-yun.jpg 2400w"
+          sizes="(max-width: 1200px) 100vw, 1100px"
+          width={2400}
+          height={1339}
+          loading="lazy"
+          decoding="async"
           alt="Yun Wu"
-          className={`w-full ${BORDERS.radius.md} my-4`}
+          className={`w-full h-auto ${BORDERS.radius.md} my-4`}
         />
         <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600} mb-6`}>{t.bio2}</p>
 

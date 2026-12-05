@@ -88,8 +88,21 @@ export function useCanvasLayer(
     };
     rafRef.current = requestAnimationFrame(loop);
 
+    // Browsers slow down animation in background tabs but don't always stop it; stop
+    // drawing while the tab is hidden so these full-screen layers use no CPU or battery.
+    // Resetting lastTime on return keeps the first frame from jumping ahead.
+    const onVisibilityChange = () => {
+      cancelAnimationFrame(rafRef.current);
+      if (!document.hidden) {
+        lastTime = 0;
+        rafRef.current = requestAnimationFrame(loop);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     return () => {
       cancelAnimationFrame(rafRef.current);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', resize);
       scrollContainer?.removeEventListener('scroll', onScroll);
       motionQuery.removeEventListener('change', onMotionChange);

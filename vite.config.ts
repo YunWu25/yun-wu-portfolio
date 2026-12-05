@@ -17,18 +17,10 @@ export default defineConfig(() => {
       },
     },
     build: {
-      // Three.js vendor chunk is large but cached separately
+      // No manual chunks: with them, React's shared runtime landed in the Three.js chunk,
+      // so every page (home included) preloaded ~1 MB of Three.js. Left to itself, Rollup
+      // keeps Three.js with the lazy Project Flow page, the only page that uses it.
       chunkSizeWarningLimit: 1200,
-      rollupOptions: {
-        output: {
-          manualChunks: {
-            // Split Three.js into its own chunk for better caching
-            'three-vendor': ['three', '@react-three/fiber', '@react-three/drei'],
-            // Split React into its own chunk
-            'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          },
-        },
-      },
     },
   };
 });
