@@ -1,16 +1,21 @@
 import { lookup } from './utils/lookup';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { BrowserRouter, useLocation, useNavigate, Routes, Route } from 'react-router-dom';
 import Splash from './components/Splash';
 import MainContent from './components/MainContent';
 import FloatingBubble from './components/FloatingBubble';
-import ChatWidget from './components/chat/ChatWidget';
 import {
   BubbleCollisionProvider,
   useGlobalWobbleCollision,
 } from './components/BubbleCollisionContext';
-import { PhotoManager } from './components/admin/PhotoManager';
-import { ChatLogs } from './components/admin/ChatLogs';
+// Loaded only when needed, so they aren't part of every page's first download
+const ChatWidget = lazy(() => import('./components/chat/ChatWidget'));
+const PhotoManager = lazy(() =>
+  import('./components/admin/PhotoManager').then((m) => ({ default: m.PhotoManager }))
+);
+const ChatLogs = lazy(() =>
+  import('./components/admin/ChatLogs').then((m) => ({ default: m.ChatLogs }))
+);
 import { WeatherProvider } from './components/weather/WeatherContext';
 import WeatherSystem from './components/weather/WeatherSystem';
 import NightCloudCanvas from './components/weather/NightCloudCanvas';
@@ -161,7 +166,9 @@ const AppContent: React.FC = () => {
           <FloatingBubble />
 
           {/* AI Chat Widget */}
-          <ChatWidget language={language} />
+          <Suspense fallback={null}>
+            <ChatWidget language={language} />
+          </Suspense>
         </div>
       </WeatherProvider>
     </BubbleCollisionProvider>
@@ -178,8 +185,22 @@ const App: React.FC = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/admin/chat-logs" element={<ChatLogs />} />
-        <Route path="/admin/*" element={<PhotoManager />} />
+        <Route
+          path="/admin/chat-logs"
+          element={
+            <Suspense fallback={null}>
+              <ChatLogs />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense fallback={null}>
+              <PhotoManager />
+            </Suspense>
+          }
+        />
         <Route path="*" element={<AppContent />} />
       </Routes>
     </BrowserRouter>

@@ -363,6 +363,32 @@ const CAT_TYPES = [
   { name: 'Lavender Cat', fur: '#c4b5fd', furLight: '#ddd6fe', innerEar: '#fecaca', nose: '#f472b6' },
 ];
 
+// On-screen text, in English and Chinese
+const GAME_TEXT = {
+  en: {
+    description: 'Help the cat collect snacks and dodge obstacles! Use ← → or A/D to move, SPACE/↑/CLICK to jump. Mobile: Use the on-screen joystick!',
+    title: 'Let\'s Game',
+    startPrompt: 'Press SPACE or Click to Start',
+    gameOver: 'GAME OVER',
+    retry: 'Press SPACE to Retry',
+    score: 'SCORE',
+    collected: 'COLLECTED',
+    paused: 'PAUSED',
+    resume: 'Press ESC or tap the pause button to Resume',
+  },
+  zh: {
+    description: '帮助小猫收集零食并躲避障碍物！用 ← → 或 A/D 移动，空格/↑/点击跳跃。手机：使用屏幕摇杆！',
+    title: '零食捕手',
+    startPrompt: '按空格键或点击开始',
+    gameOver: '游戏结束',
+    retry: '按空格键重试',
+    score: '得分',
+    collected: '收集',
+    paused: '已暂停',
+    resume: '按 ESC 或点击暂停按钮继续',
+  },
+};
+
 const Game: React.FC<GameProps> = ({ language }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameStateRef = useRef<'START' | 'PLAYING' | 'PAUSED' | 'GAMEOVER'>('START');
@@ -448,32 +474,10 @@ const Game: React.FC<GameProps> = ({ language }) => {
   // canvas itself (see isLandscape usage below)
   const [isLandscape, setIsLandscape] = useState(false);
 
-  const text = {
-    en: {
-      description: 'Help the cat collect snacks and dodge obstacles! Use ← → or A/D to move, SPACE/↑/CLICK to jump. Mobile: Use the on-screen joystick!',
-      title: 'Let\'s Game',
-      startPrompt: 'Press SPACE or Click to Start',
-      gameOver: 'GAME OVER',
-      retry: 'Press SPACE to Retry',
-      score: 'SCORE',
-      collected: 'COLLECTED',
-      paused: 'PAUSED',
-      resume: 'Press ESC or tap the pause button to Resume',
-    },
-    zh: {
-      description: '帮助小猫收集零食并躲避障碍物！用 ← → 或 A/D 移动，空格/↑/点击跳跃。手机：使用屏幕摇杆！',
-      title: '零食捕手',
-      startPrompt: '按空格键或点击开始',
-      gameOver: '游戏结束',
-      retry: '按空格键重试',
-      score: '得分',
-      collected: '收集',
-      paused: '已暂停',
-      resume: '按 ESC 或点击暂停按钮继续',
-    },
-  };
 
-  const t = lookup(text, language);
+  // GAME_TEXT lives outside the component, so t is the same object on every render and
+  // the game loop (which depends on t) isn't rebuilt each time you tap mute or pause.
+  const t = lookup(GAME_TEXT, language);
 
   // Initialize Audio Context
   const initAudio = useCallback(() => {
@@ -649,6 +653,9 @@ const Game: React.FC<GameProps> = ({ language }) => {
 
     const playBeat = () => {
       if (isMutedRef.current || gameStateRef.current !== 'PLAYING') return;
+      // A suspended context's clock is frozen, so beats scheduled now would all
+      // land on the same instant and burst out together once it resumes
+      if (ctx.state !== 'running') return;
 
       const now = ctx.currentTime;
       const melodyNote = melodyNotes[beatIndex % melodyNotes.length];
@@ -661,8 +668,14 @@ const Game: React.FC<GameProps> = ({ language }) => {
       beatIndex++;
     };
 
-    // Start the music loop
-    playBeat();
+    // Start the music loop. If the context is still suspended (first gesture, or iOS,
+    // which only unlocks audio on touchend/click), play the first note the moment it
+    // is running instead of waiting a whole beat for the next tick.
+    if (ctx.state === 'running') {
+      playBeat();
+    } else {
+      void ctx.resume().then(playBeat);
+    }
     musicIntervalRef.current = window.setInterval(playBeat, beatDuration * 1000);
   }, [initAudio, playNote]);
 
@@ -742,6 +755,36 @@ const Game: React.FC<GameProps> = ({ language }) => {
       }
     }
   }, [stopMusic, playArcadeMusic, playBirthdaySong]);
+
+  // Audio lifecycle: build the AudioContext up front (it starts suspended) and resume it
+  // on any gesture, including touchend/click, which iOS requires. When the player leaves
+  // the page, stop the music and close the context; before this, the music kept
+  // playing on other pages.
+  useEffect(() => {
+    const warmUp = window.setTimeout(() => {
+      initAudio();
+    }, 300);
+
+    const unlock = () => {
+      const ctx = audioContextRef.current;
+      if (ctx?.state === 'suspended') void ctx.resume();
+    };
+    const unlockEvents = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
+    unlockEvents.forEach((type) => {
+      window.addEventListener(type, unlock, { capture: true });
+    });
+
+    return () => {
+      window.clearTimeout(warmUp);
+      unlockEvents.forEach((type) => {
+        window.removeEventListener(type, unlock, { capture: true });
+      });
+      stopMusic();
+      const ctx = audioContextRef.current;
+      audioContextRef.current = null;
+      if (ctx && ctx.state !== 'closed') void ctx.close();
+    };
+  }, [initAudio, stopMusic]);
 
   // Get random collectible based on weights
   const getRandomCollectible = useCallback(() => {
