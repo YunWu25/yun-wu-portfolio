@@ -142,6 +142,20 @@ const About: React.FC<AboutProps> = ({ language }) => {
           <div className="space-y-6 max-w-3xl mx-auto">
             <div className="border-b border-gray-200 dark:border-dark-border pb-6">
               <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
+                {t.consulting}
+              </h3>
+              <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{t.consultingDesc}</p>
+            </div>
+
+            <div className="border-b border-gray-200 dark:border-dark-border pb-6">
+              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
+                {t.web}
+              </h3>
+              <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{t.webDesc}</p>
+            </div>
+
+            <div className="border-b border-gray-200 dark:border-dark-border pb-6">
+              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
                 {t.brandAmbassador}
               </h3>
               <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{t.brandAmbassadorDesc}</p>
@@ -154,25 +168,11 @@ const About: React.FC<AboutProps> = ({ language }) => {
               <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{t.servicesDesc}</p>
             </div>
 
-            <div className="border-b border-gray-200 dark:border-dark-border pb-6">
+            <div className="border-b border-gray-200 dark:border-dark-border pb-6 last:border-b-0">
               <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
                 {t.photography}
               </h3>
               <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{t.photographyDesc}</p>
-            </div>
-
-            <div className="border-b border-gray-200 dark:border-dark-border pb-6">
-              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
-                {t.web}
-              </h3>
-              <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{t.webDesc}</p>
-            </div>
-
-            <div className="border-b border-gray-200 dark:border-dark-border pb-6 last:border-b-0">
-              <h3 className={`font-sans text-xl md:text-2xl font-medium ${COLORS.gray600} mb-3`}>
-                {t.consulting}
-              </h3>
-              <p className={`${TYPOGRAPHY.bodySmall} ${COLORS.gray600}`}>{t.consultingDesc}</p>
             </div>
           </div>
         </div>
