@@ -349,7 +349,7 @@ test('Trouble Maker constellation: finished troubles fill in pictures, star shap
 });
 
 test('Trouble Maker constellation: symbols with separate strokes lift the pen', async ({
-  page,
+  browser,
 }) => {
   // Heart 8, Crystal Ball 10, Cat 11, Moon 9, Math 7, Dinosaur 12, Big Dipper 7, Computer 10,
   // Prompt 7 → the Prompt ">_" is complete after 81 stars, and Code "</>" after 116.
@@ -357,7 +357,7 @@ test('Trouble Maker constellation: symbols with separate strokes lift the pen', 
     [81, 'Prompt', 2],
     [116, 'Code', 3],
   ] as const) {
-    const ctx = await page.context().browser()!.newContext();
+    const ctx = await browser.newContext();
     const p = await ctx.newPage();
     await p.addInitScript((n) => {
       localStorage.setItem('language', 'en');
