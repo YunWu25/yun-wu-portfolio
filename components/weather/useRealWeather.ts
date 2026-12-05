@@ -171,7 +171,8 @@ export function useRealWeather(
       const isDay = c.is_day === 1;
       const emoji = weatherEmoji(mapped.type, isDay, isFullMoon(new Date()));
 
-      console.debug(
+      // The weather status line is for local development only.
+      if (import.meta.env.DEV) console.debug(
         `[weather] ${emoji} ${mapped.description} | type=${mapped.type} intensity=${mapped.intensity} ${isDay ? 'day' : 'night'} | ` +
         `wmo=${c.weather_code} temp=${c.temperature_2m}°C wind=${c.wind_speed_10m}km/h ` +
         `rain=${c.rain}mm snow=${c.snowfall}cm | poll=${POLL_INTERVAL_MS / 60000}min`
@@ -179,7 +180,7 @@ export function useRealWeather(
 
       onUpdateRef.current(mapped.type, mapped.intensity, isDay);
     } catch (e) {
-      console.debug('[weather] fetch failed:', e instanceof Error ? e.message : e);
+      if (import.meta.env.DEV) console.debug('[weather] fetch failed:', e instanceof Error ? e.message : e);
     }
   }, []);
 
