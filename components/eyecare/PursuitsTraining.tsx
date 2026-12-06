@@ -1,6 +1,7 @@
 import { lookup } from '../../utils/lookup';
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Language } from '../../App';
+import { ChimeToggle, useTimeUpChime } from './TimeUpChime';
 
 interface PursuitsTrainingProps {
   language: Language;
@@ -86,6 +87,7 @@ const PursuitsTraining: React.FC<PursuitsTrainingProps> = ({ language, onExit })
   const [pattern, setPattern] = useState<Pattern>('circle');
   const [direction, setDirection] = useState<Direction>('clockwise');
   const [timeRemaining, setTimeRemaining] = useState(180); // 3 minutes in seconds
+  const { toneOn, toggleTone } = useTimeUpChime(timeRemaining);
 
   const t = lookup(content, language);
 
@@ -399,6 +401,7 @@ const PursuitsTraining: React.FC<PursuitsTrainingProps> = ({ language, onExit })
             <span className={`ml-2 font-mono text-lg ${timeRemaining > 0 ? 'text-gray-300' : 'text-gray-300'}`}>
               {formatTime(timeRemaining)}
             </span>
+            <ChimeToggle language={language} toneOn={toneOn} onToggle={toggleTone} />
             {timeRemaining === 0 && (
               <span className="ml-2 text-gray-300 text-sm">✓</span>
             )}

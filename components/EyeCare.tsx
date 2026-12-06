@@ -1,7 +1,8 @@
 import { lookup } from '../utils/lookup';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Language } from '../App';
 import { COLORS, TYPOGRAPHY } from '../styles';
+import { loadChime, wakeChime } from '../utils/chime';
 import FixationTraining from './eyecare/FixationTraining';
 import SaccadesTraining from './eyecare/SaccadesTraining';
 import PursuitsTraining from './eyecare/PursuitsTraining';
@@ -54,6 +55,9 @@ const EyeCare: React.FC<EyeCareProps> = ({ language }) => {
   const [activeModule, setActiveModule] = useState<TrainingModule>(null);
   const [selectedModule, setSelectedModule] = useState<TrainingModule>(null);
   const t = lookup(content, language);
+
+  // Get the time-up chime ready (shared with Writing Lab) before Start is clicked.
+  useEffect(() => { loadChime(); }, []);
 
   // If a training module is active, show it fullscreen
   if (activeModule === 'fixation') {
@@ -120,7 +124,7 @@ const EyeCare: React.FC<EyeCareProps> = ({ language }) => {
       <div className="text-center">
         {selectedModule ? (
           <button
-            onClick={() => { setActiveModule(selectedModule); }}
+            onClick={() => { wakeChime(); setActiveModule(selectedModule); }}
             className={`
               px-8 py-4 rounded-full bg-coral text-white font-medium
               text-lg transition-all duration-300

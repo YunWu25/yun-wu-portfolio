@@ -1,6 +1,7 @@
 import { lookup } from '../../utils/lookup';
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Language } from '../../App';
+import { ChimeToggle, useTimeUpChime } from './TimeUpChime';
 
 interface SaccadesTrainingProps {
   language: Language;
@@ -76,6 +77,7 @@ const SaccadesTraining: React.FC<SaccadesTrainingProps> = ({ language, onExit })
   const [activeIndex, setActiveIndex] = useState(0);
   const [targets, setTargets] = useState<Target[]>([]);
   const [timeRemaining, setTimeRemaining] = useState(180); // 3 minutes in seconds
+  const { toneOn, toggleTone } = useTimeUpChime(timeRemaining);
 
   const t = lookup(content, language);
 
@@ -291,6 +293,7 @@ const SaccadesTraining: React.FC<SaccadesTrainingProps> = ({ language, onExit })
             <span className="ml-2 font-mono text-lg text-gray-300">
               {formatTime(timeRemaining)}
             </span>
+            <ChimeToggle language={language} toneOn={toneOn} onToggle={toggleTone} />
             {timeRemaining === 0 && (
               <span className="ml-2 text-gray-300 text-sm">✓</span>
             )}

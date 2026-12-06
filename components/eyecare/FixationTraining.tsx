@@ -1,6 +1,7 @@
 import { lookup } from '../../utils/lookup';
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Language } from '../../App';
+import { ChimeToggle, useTimeUpChime } from './TimeUpChime';
 
 interface FixationTrainingProps {
   language: Language;
@@ -52,6 +53,7 @@ const FixationTraining: React.FC<FixationTrainingProps> = ({ language, onExit })
   const [isRunning, setIsRunning] = useState(true);
   const [speed, setSpeed] = useState<Speed>('medium');
   const [timeRemaining, setTimeRemaining] = useState(180); // 3 minutes in seconds
+  const { toneOn, toggleTone } = useTimeUpChime(timeRemaining);
 
   // Target state
   const targetRef = useRef({
@@ -212,6 +214,7 @@ const FixationTraining: React.FC<FixationTrainingProps> = ({ language, onExit })
             <span className="ml-2 font-mono text-lg text-gray-300">
               {formatTime(timeRemaining)}
             </span>
+            <ChimeToggle language={language} toneOn={toneOn} onToggle={toggleTone} />
             {timeRemaining === 0 && (
               <span className="ml-2 text-gray-300 text-sm">✓</span>
             )}
