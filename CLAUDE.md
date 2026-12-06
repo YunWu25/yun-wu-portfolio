@@ -94,5 +94,6 @@ main 分支即线上。合并后自动部署，有 build 检查。
 ## 页面
 - /math — 数学反应速度测试，单文件，无依赖（`public/math-drill/index.html`，由 `components/MathDrill.tsx` 用 iframe 嵌入）
 - /writing-lab — 写作练习，两个独立页面（`public/writing-lab-app/index.html` 和 `awl.html`，由 `components/WritingLab.tsx` 用 iframe 嵌入）。文件夹名不能和页面路径相同，否则直接打开 /writing-lab 会进到文件夹，不是网站页面
+- 时间到提示音：/writing-lab 和 /eye-care 共用同一个提示音 `public/shared/chime.js`（代码现场生成，没有音频文件）；🔊/🔇 各自记住（`writinglab.tone`、`eyecare.tone`）
 - /trouble-maker — 麻烦公司（Trouble Maker），React 页面 `components/TroubleMaker.tsx`，四张等级卡片，中英双语。点任何一张都进入游戏 `public/trouble-maker-app/index.html`（水晶球，claude.ai artifact「麻烦公司 原型」的独立版，中英双语，跟网站同一个 localStorage `language`）。规则：每天 3 次，用完后每 6 小时再送 2 次；进度存在访客浏览器 `trouble-v1`。背景音乐是页面用代码现场生成的原创曲子（没有音乐文件），🔊/🔇 开关记在 `trouble-music`。「你的麻烦星座」：完成的麻烦一颗颗点亮图案。图案按家族轮流出现（身体、魔法、动物、天空、数学、恐龙、北斗、科技、命令行、英雄、兔子、代码、星星），每个家族逐步成长：简单版 → 精细版 → 新成员 → 合照（如动物朋友、身体、英雄小队）。节日开始新图案时会换成节日图案（圣诞树、烟花、灯笼、两颗心、月饼、南瓜灯、枫叶、生日蛋糕）；完成超级麻烦会召唤下一位英雄。再次出现的图案大小、位置、朝向会变。每个玩家的图案顺序存在 `trouble-v1` 的 `seq`。图案定义在游戏页的 `def(...)` / `FAMILIES`。不要用有版权的角色（例如复仇者联盟）当图案。节日和生日主题按日期自动切换，生日和农历日期在 `public/special-days.json`（Let's Game 也用这个文件）。
   - 限时麻烦在 `public/trouble-maker-app/events.json`（每条：id、lv s/m/b、ev/ev_en 活动名、text/text_en 任务、from/to 日期 YYYY-MM-DD）。每月定时任务只往里**新增**，不改不删；属于内容改动，可直接提交 main
