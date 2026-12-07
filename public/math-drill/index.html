@@ -170,6 +170,11 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
 .hhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .hhead button{font-size:.75rem;font-weight:500;padding:4px 10px;border-radius:999px;background:transparent;
   color:var(--muted);border:1px solid var(--line)}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#topics{margin-top:14px}
+#topics td.prac{text-align:right}
+#topics td.prac button{font-size:.75rem;font-weight:500;padding:3px 10px;border-radius:999px;background:transparent;color:var(--accent);border:1px solid var(--accent)}
+#topics .sub{color:var(--muted);font-size:.78rem}
 .spark{display:flex;align-items:flex-end;gap:5px;height:42px}
 .spark div{flex:1;max-width:30px;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px;opacity:.5}
 .spark div:last-child{opacity:1}
@@ -190,7 +195,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     </div>
 
     <div class="card" id="hist" hidden>
-      <div class="hhead"><h2 data-i="history"></h2><button type="button" id="clear" data-i="clear"></button></div>
+      <div class="hhead"><h2 data-i="history"></h2><div class="hbtns"><button type="button" id="dl" data-i="dl"></button><button type="button" id="clear" data-i="clear"></button></div></div>
       <div class="spark" id="spark"></div>
       <p class="last" id="lastline"></p>
       <div id="watchWrap" hidden>
@@ -198,6 +203,14 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
         <div class="weak" id="watchList" style="margin:9px 0"></div>
         <p class="lede" data-i="watchNote"></p>
         <button class="ghost" id="goWatch" style="width:100%;margin-top:11px" data-i="goWatch"></button>
+      </div>
+      <div id="topics" hidden>
+        <h2 data-i="byTopic"></h2>
+        <p class="lede" data-i="byTopicNote"></p>
+        <div class="tblwrap"><table>
+          <thead><tr><th data-i="tTopic"></th><th data-i="tSolid"></th><th data-i="tSpeed"></th><th></th></tr></thead>
+          <tbody id="topicRows"></tbody>
+        </table></div>
       </div>
     </div>
 
@@ -295,7 +308,11 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     title:L('数学反应速度测试','Math Reaction Speed Test'),
     intro:L('测的不是会不会，是<b>快不快</b>。算得出来但要想 5 秒，在考场上就是慢、中途容易算错、注意力被从题目抽走。',
             'It tests not whether you can, but <b>how fast</b>. If you can work it out but need 5 seconds, on a test that means slow, more slips along the way, and attention pulled off the problem.'),
-    history:L('记录','History'), clear:L('清除记录','Clear history'), clearSure:L('再点一次确认清除','Click again to clear'),
+    history:L('记录','History'),
+    dl:L('下载记录','Download'), dlTitle:L('下载我的记录（表格文件，可用 Excel / Numbers 打开）','Download my history (a spreadsheet file for Excel / Numbers)'),
+    byTopic:L('按类别看','By topic'),
+    byTopicNote:L('最弱的排在最前。稳 = 最近几次里按时答对的比例；速度 = 平均用时 / 时限。','Weakest first. Solid = share of recent tries right within the time limit; speed = average time / time limit.'),
+    tTopic:L('类别','Topic'), tSolid:L('稳','Solid'), tSpeed:L('速度','Speed'), practice:L('练','Practice'), clear:L('清除记录','Clear history'), clearSure:L('再点一次确认清除','Click again to clear'),
     watchNote:L('连续两次在时限内答对，就自动从这里划掉。','Get one right within the time limit twice in a row and it drops off this list.'),
     goWatch:L('只练盯着的这些','Practice only these'),
     which:L('测哪几类','Categories'), toggleAll:L('全选 / 全不选','All / none'),
@@ -347,6 +364,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     secs:function(ms){return (ms/1000).toFixed(1)+(LANG==='zh'?' 秒':' s')},
     last:function(d){return LANG==='zh'?'上次 '+d+' · ':'Last '+d+' · '},
     lastTail:function(n){return LANG==='zh'?' 稳 · 一共测过 '+n+' 次':' solid · '+n+' tests in total'},
+    topicSub:function(q,w){return LANG==='zh'?q+' 道题'+(w?' · '+w+' 道要练':''):q+' questions'+(w?' · '+w+' to practice':'')},
     chipTitle:function(f,k){return LANG==='zh'?'错过 '+f+' 次 · 当前连对 '+k+' 次':'Missed '+f+' times · current streak '+k}
   };
 
@@ -975,6 +993,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     [].forEach.call(document.querySelectorAll('[data-i]'),function(el){ el.textContent=s(el.dataset.i) });
     [].forEach.call(document.querySelectorAll('[data-ih]'),function(el){ el.innerHTML=s(el.dataset.ih) });
     $('ans').setAttribute('aria-label',s('answer'));
+    $('dl').title=s('dlTitle');
   }
 
   /* ---------- picker ---------- */
@@ -1400,6 +1419,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     line.appendChild(b);
     line.appendChild(document.createTextNode(txt.lastTail(st.runs.length)));
 
+    renderTopics(st);
     var w=watched(st), wrap=$('watchWrap'), wl=$('watchList');
     if(!w.length){ wrap.hidden=true; return }
     wrap.hidden=false;
@@ -1415,6 +1435,74 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
       wl.appendChild(c);
     });
   }
+  /* ---------- by topic: every topic you've tried, weakest first ---------- */
+  function topicStats(st){
+    var A=allQ(), w=watched(st), by={};
+    Object.keys(st.items).forEach(function(k){
+      var it=st.items[k], q=A[k]; if(!q) return;
+      var m=MODS.filter(function(x){return x.k===q.m})[0]; if(!m) return;
+      var t=by[m.k]||(by[m.k]={m:m,qs:0,tries:0,ok:0,ms:0,watch:[]});
+      t.qs++;
+      (it.h||[]).forEach(function(a){ t.tries++; t.ms+=a.ms; if(a.v==='ok') t.ok++ });
+      if(w.indexOf(k)>=0) t.watch.push(q);
+    });
+    return Object.keys(by).map(function(k){var t=by[k]; t.pct=t.tries?t.ok/t.tries:0; t.avg=t.tries?t.ms/t.tries:0; return t})
+      .filter(function(t){return t.tries})
+      .sort(function(a,b){return a.pct-b.pct || b.avg/b.m.th-a.avg/a.m.th});
+  }
+  function renderTopics(st){
+    var list=topicStats(st), box=$('topics'), body=$('topicRows');
+    box.hidden=!list.length; body.textContent='';
+    list.forEach(function(t){
+      var tr=document.createElement('tr');
+      var a=document.createElement('td'); a.textContent=T(t.m.nm);
+      var sub=document.createElement('div'); sub.className='sub'; sub.textContent=txt.topicSub(t.qs,t.watch.length); a.appendChild(sub);
+      var b=document.createElement('td'); b.className='num'; b.textContent=Math.round(t.pct*100)+'%';
+      var c=document.createElement('td'); c.className='num'; c.textContent=txt.secs(t.avg)+' / '+txt.secs(t.m.th);
+      var d=document.createElement('td'); d.className='prac';
+      if(t.watch.length){
+        var btn=document.createElement('button'); btn.type='button'; btn.textContent=s('practice');
+        btn.addEventListener('click',function(){ begin(t.watch.slice(),0) });
+        d.appendChild(btn);
+      }
+      tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); tr.appendChild(d); body.appendChild(tr);
+    });
+  }
+
+  /* ---------- download: the whole history as a spreadsheet file (made here, nothing uploaded) ---------- */
+  function csvCell(v){ v=String(v==null?'':v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v }
+  function csvRow(a){ return a.map(csvCell).join(',') }
+  $('dl').addEventListener('click',function(){
+    var st=loadStore(), A=allQ(), zh=LANG==='zh', rows=[];
+    rows.push(csvRow([zh?'按类别':'By topic']));
+    rows.push(csvRow(zh?['类别','题数','作答次数','按时答对','稳 %','平均秒','时限秒','要练']:['Topic','Questions','Tries','Right in time','Solid %','Avg s','Limit s','To practice']));
+    topicStats(st).forEach(function(t){
+      rows.push(csvRow([T(t.m.nm),t.qs,t.tries,t.ok,Math.round(t.pct*100),(t.avg/1000).toFixed(1),(t.m.th/1000).toFixed(1),t.watch.length]));
+    });
+    rows.push('');
+    rows.push(csvRow([zh?'每道题':'Each question']));
+    rows.push(csvRow(zh?['类别','题目','答案','作答次数','按时答对','慢','很慢','错','错过总数','当前连对','平均秒','上次练习','要练']
+                       :['Topic','Question','Answer','Tries','Right in time','Slow','Very slow','Wrong','Missed in total','Current streak','Avg s','Last practiced','To practice']));
+    var w=watched(st);
+    Object.keys(st.items).forEach(function(k){
+      var it=st.items[k], q=A[k]; if(!q) return;
+      var m=MODS.filter(function(x){return x.k===q.m})[0], h=it.h||[];
+      var n=function(v){return h.filter(function(a){return a.v===v}).length};
+      var avg=h.length?h.reduce(function(x,a){return x+a.ms},0)/h.length/1000:0;
+      rows.push(csvRow([m?T(m.nm):q.m,T(q.t),fmt(q.ans),h.length,n('ok'),n('slow'),n('vslow'),n('miss'),it.fail||0,it.streak||0,avg.toFixed(1),it.lastAt||'',w.indexOf(k)>=0?(zh?'是':'yes'):'']));
+    });
+    rows.push('');
+    rows.push(csvRow([zh?'每次测试':'Each test']));
+    rows.push(csvRow(zh?['时间','题数','稳','平均秒']:['Time','Questions','Solid','Avg s']));
+    st.runs.forEach(function(r){ rows.push(csvRow([r.at.slice(0,16).replace('T',' '),r.total,r.solid,(r.avgMs/1000).toFixed(1)])) });
+    // \ufeff tells Excel the file is UTF-8, so Chinese and symbols like √ ² show correctly
+    var blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='math-history-'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href) },1000);
+  });
+
   $('clear').addEventListener('click',function(){
     if(this.dataset.armed){ try{ localStorage.removeItem(KEY) }catch(e){}
       this.textContent=s('clear'); delete this.dataset.armed; renderHistory(); return }
