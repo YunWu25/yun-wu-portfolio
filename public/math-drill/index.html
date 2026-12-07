@@ -51,6 +51,7 @@ h1{font-family:var(--font-body);font-size:1.875rem;font-weight:300;margin:0;text
 h2{font-family:var(--font-body);font-size:1.1rem;font-weight:400;margin:0;color:var(--fg)}
 p{margin:0}
 .lede{color:var(--muted);font-size:.93rem}
+.updated{color:var(--muted);font-size:.75rem;text-align:center;margin-top:18px;opacity:.8}
 .startbar{display:flex;flex-direction:column;gap:10px;padding-top:4px}
 .startbar .primary{width:100%}
 /* Sections sit directly on the page background: no box, just a divider line above. */
@@ -170,6 +171,13 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
 .hhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .hhead button{font-size:.75rem;font-weight:500;padding:4px 10px;border-radius:999px;background:transparent;
   color:var(--muted);border:1px solid var(--line)}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#topics{margin-top:14px}
+#topics td.prac{text-align:right}
+#topics td.prac button{font-size:.75rem;font-weight:500;padding:3px 10px;border-radius:999px;background:transparent;color:var(--accent);border:1px solid var(--accent)}
+#next{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--sunk);font-size:.86rem;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#next button{font-size:.78rem;font-weight:500;padding:4px 12px;border-radius:999px;background:var(--accent);color:var(--on-accent);border:0}
+#topics .sub{color:var(--muted);font-size:.78rem}
 .spark{display:flex;align-items:flex-end;gap:5px;height:42px}
 .spark div{flex:1;max-width:30px;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px;opacity:.5}
 .spark div:last-child{opacity:1}
@@ -190,7 +198,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     </div>
 
     <div class="card" id="hist" hidden>
-      <div class="hhead"><h2 data-i="history"></h2><button type="button" id="clear" data-i="clear"></button></div>
+      <div class="hhead"><h2 data-i="history"></h2><div class="hbtns"><button type="button" id="dl" data-i="dl"></button><button type="button" id="clear" data-i="clear"></button></div></div>
       <div class="spark" id="spark"></div>
       <p class="last" id="lastline"></p>
       <div id="watchWrap" hidden>
@@ -198,6 +206,15 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
         <div class="weak" id="watchList" style="margin:9px 0"></div>
         <p class="lede" data-i="watchNote"></p>
         <button class="ghost" id="goWatch" style="width:100%;margin-top:11px" data-i="goWatch"></button>
+      </div>
+      <div id="topics" hidden>
+        <h2 data-i="byTopic"></h2>
+        <p class="lede" data-i="byTopicNote"></p>
+        <div class="tblwrap"><table>
+          <thead><tr><th data-i="tTopic"></th><th data-i="tSolid"></th><th data-i="tSpeed"></th><th></th></tr></thead>
+          <tbody id="topicRows"></tbody>
+        </table></div>
+        <div id="next" hidden><span id="nextText"></span><button type="button" id="nextBtn" data-i="turnOn"></button></div>
       </div>
     </div>
 
@@ -220,6 +237,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
       <button class="primary" id="go" data-i="go"></button>
       <p class="lede" data-ih="timing"></p>
     </div>
+    <p class="updated" data-i="updated"></p>
   </section>
 
   <section id="drill" hidden>
@@ -295,12 +313,19 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     title:L('数学反应速度测试','Math Reaction Speed Test'),
     intro:L('测的不是会不会，是<b>快不快</b>。算得出来但要想 5 秒，在考场上就是慢、中途容易算错、注意力被从题目抽走。',
             'It tests not whether you can, but <b>how fast</b>. If you can work it out but need 5 seconds, on a test that means slow, more slips along the way, and attention pulled off the problem.'),
-    history:L('记录','History'), clear:L('清除记录','Clear history'), clearSure:L('再点一次确认清除','Click again to clear'),
+    history:L('记录','History'),
+    dl:L('下载记录','Download'), dlTitle:L('下载我的记录（表格文件，可用 Excel / Numbers 打开）','Download my history (a spreadsheet file for Excel / Numbers)'),
+    byTopic:L('按类别看','By topic'),
+    byTopicNote:L('最弱的排在最前。稳 = 最近几次里按时答对的比例；速度 = 平均用时 / 时限。','Weakest first. Solid = share of recent tries right within the time limit; speed = average time / time limit.'),
+    turnOn:L('打开它','Turn it on'),
+    tTopic:L('类别','Topic'), tSolid:L('稳','Solid'), tSpeed:L('速度','Speed'), practice:L('练','Practice'), clear:L('清除记录','Clear history'), clearSure:L('再点一次确认清除','Click again to clear'),
     watchNote:L('连续两次在时限内答对，就自动从这里划掉。','Get one right within the time limit twice in a row and it drops off this list.'),
     goWatch:L('只练盯着的这些','Practice only these'),
     which:L('测哪几类','Categories'), toggleAll:L('全选 / 全不选','All / none'),
     howMany:L('题数','Questions'), len20:L('快测 20 题','Quick 20'), len40:L('40 题','40'), lenAll:L('全部','All'),
     go:L('开始','Start'),
+    /* change this date whenever questions are added or changed */
+    updated:L('题库更新于 2026 年 12 月','Questions last updated: Dec 2026'),
     timing:L('计时从题目出现算到你按下<b>第一个字符</b>，不算打字时间。','Timing runs from when the question appears to your <b>first keystroke</b>, so typing time doesn’t count.'),
     yourList:L('你的清单','Your list'), solid:L('稳','Solid'), toPractice:L('要练','To practice'),
     byCat:L('各类表现','By category'), detail:L('全部明细','All answers'),
@@ -347,6 +372,9 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     secs:function(ms){return (ms/1000).toFixed(1)+(LANG==='zh'?' 秒':' s')},
     last:function(d){return LANG==='zh'?'上次 '+d+' · ':'Last '+d+' · '},
     lastTail:function(n){return LANG==='zh'?' 稳 · 一共测过 '+n+' 次':' solid · '+n+' tests in total'},
+    topicSub:function(q,w){return LANG==='zh'?q+' 道题'+(w?' · '+w+' 道要练':''):q+' questions'+(w?' · '+w+' to practice':'')},
+    linked:function(q){return LANG==='zh'?'🔗 和 '+q+' 是同一组数':'🔗 same numbers as '+q},
+    nextUp:function(a,p,b){return LANG==='zh'?'✓ '+a+' 已经很稳（'+p+'%）。下一步可以试试「'+b+'」。':'✓ '+a+' is solid ('+p+'%). Ready for '+b+' next?'},
     chipTitle:function(f,k){return LANG==='zh'?'错过 '+f+' 次 · 当前连对 '+k+' 次':'Missed '+f+' times · current streak '+k}
   };
 
@@ -631,6 +659,173 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     return P.map(function(p){
       return {t:lin(p[0],p[1],p[2])+',  '+lin(p[3],p[4],p[5])+'　'+p[6]+' = ?',ans:p[7],sys:p.slice(0,6),ask:p[6]} })}
 
+  /* ----- MATH& 141: added Dec 2026 (even/odd, end behavior, rational functions, inequalities, growth) -----
+     Every question carries its data (fx, num/den, …) so tests/math-answers.spec.ts can recompute it. */
+  var EVEN=L('偶函数','even'), ODD=L('奇函数','odd'), NEITHER=L('都不是','neither'), H_EO=L('算 f(−x)：等于 f(x) 是偶，等于 −f(x) 是奇','work out f(−x): f(x) means even, −f(x) means odd');
+  function eoBank(){
+    var P=[['x²','even'],['x³','odd'],['x³ + x','odd'],['x² + 1','even'],['x + 1','neither'],['x⁴ − 3x²','even'],
+           ['5x','odd'],['1/x','odd'],['x² + x','neither'],['2x³ − x','odd'],['7','even'],['x³ + 1','neither']];
+    var O={even:EVEN,odd:ODD,neither:NEITHER};
+    return P.map(function(p){ return {t:L('f(x) = '+p[0]+'　奇偶性','f(x) = '+p[0]+'　even or odd?'),h:H_EO,ans:O[p[1]],opts:[EVEN,ODD,NEITHER],fx:p[0],eo:p[1]} })}
+  var UU=L('左上，右上','left up, right up'), DD=L('左下，右下','left down, right down'),
+      DU=L('左下，右上','left down, right up'), UD=L('左上，右下','left up, right down'),
+      H_END=L('只看最高次项：次数奇偶 + 系数正负','look only at the leading term: odd/even degree, positive/negative'),
+      ENDS={uu:UU,dd:DD,du:DU,ud:UD};
+  function endBank(){
+    var P=[['x³','du'],['−x³','ud'],['x⁴','uu'],['−2x⁴ + x','dd'],['3x⁵ − x²','du'],['−x² + 4x','dd'],
+           ['x³ − 4x² + 1','du'],['−x⁵ + 2x','ud'],['2x⁶ − x³','uu'],['−x⁴ + x³ + 1','dd']];
+    return P.map(function(p){ return {t:L('f(x) = '+p[0]+'　两端走向','f(x) = '+p[0]+'　end behavior'),h:H_END,ans:ENDS[p[1]],opts:[UU,DD,DU,UD],fx:p[0],ends:p[1]} })}
+  var VA=L('竖直渐近线 x = ?','vertical asymptote x = ?'), HA=L('水平渐近线 y = ?','horizontal asymptote y = ?'),
+      HOLE=L('图上的洞在 x = ?','the hole is at x = ?');
+  function ratBank(){
+    // [numerator, denominator, what to find, answer]
+    var P=[['x + 1','x − 2','va',2],['3x','x + 4','va',-4],['5','x − 7','va',7],['2x − 1','2x − 6','va',3],
+           ['x + 5','3x + 9','va',-3],['1','x + 1','va',-1],
+           ['3x + 1','x − 2','ha',3],['6x − 1','2x + 5','ha',3],['2x','x² + 1','ha',0],['−4x + 3','x + 1','ha',-4],
+           ['x² − 1','2x² + 3','ha',0.5],['5','x − 7','ha',0],
+           ['x² − 4','x − 2','hole',2],['x² − 9','x + 3','hole',-3],['x² + x − 6','x − 2','hole',2]];
+    var ASK={va:VA,ha:HA,hole:HOLE};
+    return P.map(function(p){
+      var f='f(x) = '+(p[0].length>1?'('+p[0]+')':p[0])+'/('+p[1]+')';
+      return {t:L(f+'　'+ASK[p[2]].zh,f+'　'+ASK[p[2]].en),ans:p[3],num:p[0],den:p[1],kind:p[2]} })}
+  function OR(a,b){ return L(a+' 或 '+b, a+' or '+b) }
+  var H_INEQ=L('乘或除以负数要把不等号反过来','multiplying or dividing by a negative flips the sign'),
+      H_ABS=L('|x − a| < b：夹在中间；|x − a| > b：两边分开','|x − a| < b: in between; |x − a| > b: two separate pieces');
+  function ineqBank(){
+    function Q(t,h,a){ var o=F(t,h,a,arguments[3],arguments[4],arguments[5]); o.ineq=t; return o }
+    return [
+      Q('2x + 3 > 11',H_INEQ,'x > 4','x < 4','x > 7','x > 5.5'),
+      Q('−3x ≥ 12',H_INEQ,'x ≤ −4','x ≥ −4','x ≥ 4','x ≤ 4'),
+      Q('5 − x < 2',H_INEQ,'x > 3','x < 3','x < −3','x > 7'),
+      Q('4x − 7 ≤ 9',H_INEQ,'x ≤ 4','x ≥ 4','x ≤ 0.5','x < 4'),
+      Q('−2x + 1 > 9',H_INEQ,'x < −4','x > −4','x < −5','x > 4'),
+      Q('x/3 − 1 ≥ 2',H_INEQ,'x ≥ 9','x ≥ 3','x ≥ 1','x ≤ 9'),
+      Q('|x − 3| < 5',H_ABS,'−2 < x < 8','x < 8',OR('x < −2','x > 8'),'−8 < x < 2'),
+      Q('|x + 1| ≤ 4',H_ABS,'−5 ≤ x ≤ 3','−3 ≤ x ≤ 5','x ≤ 3',OR('x ≤ −5','x ≥ 3')),
+      Q('|x − 2| > 3',H_ABS,OR('x < −1','x > 5'),'−1 < x < 5','x > 5',OR('x < −5','x > 1')),
+      Q('|2x − 4| ≥ 6',H_ABS,OR('x ≤ −1','x ≥ 5'),'−1 ≤ x ≤ 5','x ≥ 5',OR('x ≤ −5','x ≥ 1')),
+      Q('|x − 3| = 5',H_ABS,OR('x = −2','x = 8'),'x = 8',OR('x = 2','x = −8'),OR('x = −8','x = 8')),
+      Q('|x + 4| = 2',H_ABS,OR('x = −6','x = −2'),'x = −2',OR('x = 2','x = 6'),OR('x = −2','x = 2'))
+    ]}
+  function growthBank(){
+    // [zh, en, start, factor per step, steps, answer]
+    var P=[['1000 元，年利率 10%，按年复利，2 年后','$1000 at 10% a year, compounded yearly, after 2 years',1000,1.1,2,1210],
+           ['2000 元，年利率 5%，按年复利，2 年后','$2000 at 5% a year, compounded yearly, after 2 years',2000,1.05,2,2205],
+           ['1000 元，年利率 12%，按月复利，1 个月后','$1000 at 12% a year, compounded monthly, after 1 month',1000,1.01,1,1010],
+           ['1000 元，年利率 8%，按季复利，1 个季度后','$1000 at 8% a year, compounded quarterly, after 1 quarter',1000,1.02,1,1020],
+           ['500 元，每 3 年翻一倍，9 年后','$500 that doubles every 3 years, after 9 years',500,2,3,4000],
+           ['200 个，每年增长 50%，2 年后','200 that grow 50% a year, after 2 years',200,1.5,2,450],
+           ['3 个细菌，每小时变 3 倍，4 小时后','3 bacteria that triple every hour, after 4 hours',3,3,4,243],
+           ['800 元，每年贬值 25%，2 年后','$800 that loses 25% a year, after 2 years',800,0.75,2,450],
+           ['80 克，半衰期 5 年，15 年后','80 g with a half-life of 5 years, after 15 years',80,0.5,3,10],
+           ['64 克，每天减半，6 天后','64 g that halves every day, after 6 days',64,0.5,6,1]];
+    var H_G=L('起始值 × (每次的倍数)^次数','start × (growth factor)^(number of steps)');
+    return P.map(function(p){ return {t:L(p[0]+' = ?',p[1]+' = ?'),ans:p[5],h:H_G,start:p[2],factor:p[3],steps:p[4]} })}
+
+  /* ----- MATH& 142: added Dec 2026 (phase shift, law of sines & cosines, trig equations, vectors, polar) ----- */
+  var SHIFT=L('相位平移','phase shift'), H_PH=L('写成 sin(B(x − C/B))：平移 C/B，减号是右移','rewrite as sin(B(x − C/B)): shift C/B, minus means right');
+  function RT(a){return L('右移 '+a,'right '+a)} function LT(a){return L('左移 '+a,'left '+a)}
+  function phaseBank(){
+    // [function, B, C as a multiple of π in sin(Bx − C), right answer, wrong answers…]
+    var P=[['y = sin(x − π/2)',1,0.5,RT('π/2'),LT('π/2'),RT('π'),RT('2π')],
+           ['y = cos(x + π/3)',1,-1/3,LT('π/3'),RT('π/3'),LT('π/6'),LT('3π')],
+           ['y = sin(2x − π)',2,1,RT('π/2'),RT('π'),LT('π/2'),RT('2π')],
+           ['y = cos(3x + π)',3,-1,LT('π/3'),LT('π'),RT('π/3'),LT('3π')],
+           ['y = sin(2(x − π/4))',2,0.5,RT('π/4'),RT('π/2'),RT('π/8'),LT('π/4')],
+           ['y = 3 sin(x − π) + 2',1,1,RT('π'),LT('π'),RT('2'),RT('3π')],
+           ['y = sin(4x − 2π)',4,2,RT('π/2'),RT('2π'),RT('8π'),LT('π/2')],
+           ['y = cos(x/2 − π/4)',0.5,0.25,RT('π/2'),RT('π/4'),RT('π/8'),LT('π/2')]];
+    return P.map(function(p){ var o=F(p[0],SHIFT,p[3],p[4],p[5],p[6]); o.b=p[1]; o.c=p[2]; return o })}
+  var H_LAW=L('余弦定理 c² = a² + b² − 2ab cos C；正弦定理 a/sin A = b/sin B','law of cosines c² = a² + b² − 2ab cos C; law of sines a/sin A = b/sin B');
+  function lawBank(){
+    var o=[];
+    // law of cosines: sides a, b with angle C between them → side c
+    [[3,5,120,7],[8,5,60,7],[8,3,60,7],[7,8,120,13],[6,8,90,10]].forEach(function(p){
+      o.push({t:L('a = '+p[0]+'，b = '+p[1]+'，C = '+p[2]+'°　c = ?','a = '+p[0]+', b = '+p[1]+', C = '+p[2]+'°　c = ?'),ans:p[3],h:H_LAW,law:'cos',a:p[0],b:p[1],C:p[2]}) });
+    // law of cosines backwards: three sides → the angle C opposite c (degrees)
+    [[3,5,7,120],[5,8,7,60]].forEach(function(p){
+      o.push({t:L('a = '+p[0]+'，b = '+p[1]+'，c = '+p[2]+'　角 C = ?°','a = '+p[0]+', b = '+p[1]+', c = '+p[2]+'　angle C = ?°'),ans:p[3],h:H_LAW,law:'angle',a:p[0],b:p[1],c:p[2]}) });
+    // law of sines: a, A, B → b
+    [[5,30,90,10],[6,30,90,12],[10,90,30,5],[7,30,90,14]].forEach(function(p){
+      o.push({t:L('a = '+p[0]+'，A = '+p[1]+'°，B = '+p[2]+'°　b = ?','a = '+p[0]+', A = '+p[1]+'°, B = '+p[2]+'°　b = ?'),ans:p[3],h:H_LAW,law:'sin',a:p[0],A:p[1],B:p[2]}) });
+    // area = ½ ab sin C
+    [[6,8,30,12],[10,4,150,10],[5,6,90,15]].forEach(function(p){
+      o.push({t:L('a = '+p[0]+'，b = '+p[1]+'，C = '+p[2]+'°　面积 = ?','a = '+p[0]+', b = '+p[1]+', C = '+p[2]+'°　area = ?'),ans:p[3],h:L('面积 = ½ ab sin C','area = ½ ab sin C'),law:'area',a:p[0],b:p[1],C:p[2]}) });
+    return o;
+  }
+  var IN02=L('在 [0, 2π) 里的解','solutions in [0, 2π)');
+  function trigeqBank(){
+    // [equation, function, value, right answer, wrong answers…]
+    var P=[['sin x = 1/2','sin',1/2,'π/6, 5π/6','π/3, 2π/3','π/6, 7π/6','π/6, 11π/6'],
+           ['cos x = 0','cos',0,'π/2, 3π/2','0, π','π/2','π, 2π'],
+           ['tan x = 1','tan',1,'π/4, 5π/4','π/4, 3π/4','π/4','π/4, 7π/4'],
+           ['2 sin x + 1 = 0','sin',-1/2,'7π/6, 11π/6','π/6, 5π/6','5π/6, 7π/6','4π/3, 5π/3'],
+           ['cos x = −1','cos',-1,'π','0','π/2, 3π/2','3π/2'],
+           ['2 cos x = √3','cos',Math.sqrt(3)/2,'π/6, 11π/6','π/6, 5π/6','π/3, 5π/3','π/6, 7π/6'],
+           ['sin x = 0','sin',0,'0, π','π','π/2, 3π/2','0, π/2'],
+           ['tan x = −1','tan',-1,'3π/4, 7π/4','π/4, 5π/4','3π/4, 5π/4','5π/4, 7π/4']];
+    return P.map(function(p){ var o=F(p[0],IN02,p[3],p[4],p[5],p[6]); o.fn=p[1]; o.val=p[2]; return o })}
+  var H_VEC=L('|⟨a, b⟩| = √(a² + b²)；⟨a, b⟩·⟨c, d⟩ = ac + bd','|⟨a, b⟩| = √(a² + b²); ⟨a, b⟩·⟨c, d⟩ = ac + bd');
+  function vecBank(){
+    function V(v){return '⟨'+num(v[0])+', '+num(v[1])+'⟩'}
+    var o=[];
+    [[3,4],[6,8],[5,12],[-8,15]].forEach(function(u){ o.push({t:'|'+V(u)+'| = ?',ans:Math.round(Math.hypot(u[0],u[1])),h:H_VEC,vec:'len',u:u}) });
+    [[[1,2],[3,4]],[[2,-1],[4,3]],[[3,0],[0,5]],[[-2,5],[4,1]],[[2,3],[3,-2]]].forEach(function(p){
+      o.push({t:V(p[0])+' · '+V(p[1])+' = ?',ans:p[0][0]*p[1][0]+p[0][1]*p[1][1],h:H_VEC,vec:'dot',u:p[0],v:p[1]}) });
+    o.push({t:L('2'+V([3,-1])+' − '+V([1,4])+'　x 分量 = ?','2'+V([3,-1])+' − '+V([1,4])+'　x-component = ?'),ans:5,h:L('每个分量分别算','work each component separately'),vec:'combo',u:[3,-1],v:[1,4],k:2});
+    return o;
+  }
+  var TOXY=L('化成直角坐标 (x, y)','convert to (x, y)'), TOR=L('极坐标 r = ?','polar r = ?'), TOTH=L('极角 θ = ?（0 ≤ θ < 2π）','angle θ = ? (0 ≤ θ < 2π)'),
+      H_POL=L('x = r cos θ，y = r sin θ；r = √(x² + y²)','x = r cos θ, y = r sin θ; r = √(x² + y²)');
+  function polarBank(){
+    // (r, θ) → (x, y); θ as a multiple of π
+    var P=[['(2, 0)',2,0,'(2, 0)','(0, 2)','(−2, 0)','(2, 2)'],
+           ['(2, π/2)',2,0.5,'(0, 2)','(2, 0)','(0, −2)','(2, 2)'],
+           ['(4, π)',4,1,'(−4, 0)','(4, 0)','(0, −4)','(0, 4)'],
+           ['(2, π/3)',2,1/3,'(1, √3)','(√3, 1)','(1, 2)','(2, √3)'],
+           ['(2, π/6)',2,1/6,'(√3, 1)','(1, √3)','(2, 1)','(√3, 2)'],
+           ['(√2, π/4)',Math.SQRT2,0.25,'(1, 1)','(√2, √2)','(2, 2)','(1, √2)'],
+           ['(3, 3π/2)',3,1.5,'(0, −3)','(0, 3)','(−3, 0)','(3, 0)']];
+    var o=P.map(function(p){ var q=F(p[0],TOXY,p[3],p[4],p[5],p[6]); q.pr=p[1]; q.pth=p[2]; q.h=H_POL; return q });
+    // (x, y) → r
+    [[3,4],[-6,8],[0,-5]].forEach(function(p){ o.push({t:L('('+num(p[0])+', '+num(p[1])+')　'+TOR.zh,'('+num(p[0])+', '+num(p[1])+')　'+TOR.en),ans:Math.round(Math.hypot(p[0],p[1])),h:H_POL,px:p[0],py:p[1],ask:'r'}) });
+    // (x, y) → θ
+    o.push((function(){ var q=F('(1, 1)',TOTH,'π/4','π/2','3π/4','5π/4'); q.px=1; q.py=1; q.ask='th'; return q })());
+    o.push((function(){ var q=F('(0, −5)',TOTH,'3π/2','π/2','π','−π/2'); q.px=0; q.py=-5; q.ask='th'; return q })());
+    o.push((function(){ var q=F('(−1, 0)',TOTH,'π','0','π/2','3π/2'); q.px=-1; q.py=0; q.ask='th'; return q })());
+    return o;
+  }
+
+  /* ----- placement test: added Dec 2026 (slope, negative & zero exponents, scientific notation) ----- */
+  var H_SLOPE=L('m = (y₂ − y₁) / (x₂ − x₁)，可以输入 1/2','m = (y₂ − y₁) / (x₂ − x₁); you can type 1/2');
+  function slopeBank(){
+    var P=[[[1,2],[3,8]],[[-1,4],[2,-2]],[[0,0],[4,2]],[[2,5],[6,5]],[[-3,1],[1,3]],
+           [[5,-2],[1,6]],[[2,3],[5,12]],[[-4,-1],[2,2]],[[1,7],[4,1]],[[0,-3],[3,3]]];
+    function pt(p){return '('+num(p[0])+', '+num(p[1])+')'}
+    return P.map(function(p){
+      return {t:L(pt(p[0])+' 和 '+pt(p[1])+'　斜率 = ?',pt(p[0])+' and '+pt(p[1])+'　slope = ?'),
+              ans:(p[1][1]-p[0][1])/(p[1][0]-p[0][0]),h:H_SLOPE,p1:p[0],p2:p[1]} })}
+  var H_NEG=L('负指数 = 倒数，零次方 = 1；可以输入 1/8','negative exponent = reciprocal, power 0 = 1; you can type 1/8');
+  function negexpBank(){
+    var P=[['2⁻³',1/8],['5⁰',1],['10⁻²',0.01],['(1/2)⁻¹',2],['4⁻¹',0.25],['3⁻²',1/9],
+           ['(−7)⁰',1],['2⁻¹ + 2⁻¹',1],['10⁰ + 10⁻¹',1.1],['(2/3)⁻²',2.25],['6⁻¹ · 6²',6],['(1/5)⁻²',25]];
+    return P.map(function(p){return {t:p[0],ans:p[1],h:H_NEG}})}
+  var SCI=L('科学计数法','scientific notation'), H_SCI=L('a × 10ⁿ，且 1 ≤ a < 10','a × 10ⁿ with 1 ≤ a < 10');
+  function sciBank(){
+    function Q(t,a){ var o=F.apply(null,[t,SCI].concat([].slice.call(arguments,1))); o.sci=true; return o }
+    return [
+      Q('32000','3.2 × 10⁴','32 × 10³','3.2 × 10³','3.2 × 10⁵'),
+      Q('0.0045','4.5 × 10⁻³','4.5 × 10³','45 × 10⁻⁴','4.5 × 10⁻²'),
+      Q('450000','4.5 × 10⁵','45 × 10⁴','4.5 × 10⁴','4.5 × 10⁶'),
+      Q('0.00012','1.2 × 10⁻⁴','1.2 × 10⁻³','12 × 10⁻⁵','1.2 × 10⁴'),
+      Q('(2 × 10³)(3 × 10⁴)','6 × 10⁷','6 × 10¹²','5 × 10⁷','6 × 10¹'),
+      Q('(8 × 10⁶) ÷ (2 × 10²)','4 × 10⁴','4 × 10³','4 × 10⁸','6 × 10⁴'),
+      Q('(5 × 10³)(4 × 10²)','2 × 10⁶','20 × 10⁵','2 × 10⁵','9 × 10⁵'),
+      {t:'6.1 × 10³',ans:6100,h:L('小数点右移 3 位','move the point 3 places right')},
+      {t:'7 × 10⁻²',ans:0.07,h:L('小数点左移 2 位','move the point 2 places left')},
+      {t:'9.9 × 10⁻¹',ans:0.99,h:L('小数点左移 1 位','move the point 1 place left')}
+    ]}
+
   /* ----- MATH& 142 ----- */
   var SIGN=['+','−'], QN=[L('第一象限','Quadrant I'),L('第二象限','Quadrant II'),L('第三象限','Quadrant III'),L('第四象限','Quadrant IV')];
   function astcBank(){
@@ -898,6 +1093,9 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     {id:'alg0', nm:L('代数基础','Algebra basics'), st:NOW, mods:[
       {k:'eq',  nm:L('一次方程','Linear equations'), eg:'3x+7=22', d:L('解出 x —— 分级考占比最大的一块','Solve for x — the biggest part of the placement test'), bank:eqBank, th:3500, on:true},
       {k:'pow', nm:L('幂','Powers'), eg:'2⁶', d:L('2、3、5、10 的幂 —— 对数的底子','Powers of 2, 3, 5 and 10 — the groundwork for logs'), bank:powBank, th:2500, on:true},
+      {k:'slope',nm:L('两点求斜率','Slope from two points'), eg:'(1, 2) (3, 8)', d:L('分级考常考：纵坐标差 ÷ 横坐标差','A placement-test regular: change in y ÷ change in x'), bank:slopeBank, th:7000, on:false},
+      {k:'negexp',nm:L('负指数和零次方','Negative & zero exponents'), eg:'2⁻³', d:L('负指数是倒数，任何非零数的 0 次方是 1','A negative exponent is a reciprocal; anything nonzero to the 0 is 1'), bank:negexpBank, th:5000, on:false},
+      {k:'sci', nm:L('科学计数法','Scientific notation'), eg:'3.2 × 10⁴', d:L('a × 10ⁿ，1 ≤ a < 10','a × 10ⁿ with 1 ≤ a < 10'), bank:sciBank, th:7000, on:false},
       {k:'exp', nm:L('指数法则','Exponent rules'), eg:'x³·x⁴', d:L('指数加减乘 —— 通向根式和对数','Adding, subtracting and multiplying exponents — the way into radicals and logs'), bank:expBank, th:3000, on:false},
       {k:'dsq', nm:L('平方差速算','Difference-of-squares mental math'), eg:'49 × 51', d:L('49 × 51 = 50² − 1 = 2499 —— 平方差、完全平方变成心算','49 × 51 = 50² − 1 = 2499 — difference of squares and perfect squares as mental math'), bank:dsqBank, th:6000, on:false}]},
     {id:'conv', nm:L('换算','Conversions'), st:OPT, mods:[
@@ -914,6 +1112,11 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
       {k:'inv', nm:L('反函数','Inverse functions'), eg:'f⁻¹(x)', d:L('对调 x 和 y 再解出 y','Swap x and y, then solve for y'), bank:invBank, th:7000, on:false},
       {k:'trans',nm:L('图像变换','Graph transformations'), eg:'f(x − 3)', d:L('括号里的方向是反的：x − 3 是右移','Inside the brackets the direction flips: x − 3 moves right'), bank:transBank, th:6000, on:false},
       {k:'quad',nm:L('二次函数','Quadratic functions'), eg:L('顶点 · 两根和积','vertex · roots'), d:L('顶点、对称轴、两根之和与积、判别式','Vertex, axis, sum and product of roots, discriminant'), bank:quadBank, th:8000, on:false},
+      {k:'eo',  nm:L('奇偶函数','Even & odd functions'), eg:'f(−x)', d:L('f(−x) = f(x) 是偶，= −f(x) 是奇','f(−x) = f(x) is even, −f(x) is odd'), bank:eoBank, th:6000, on:false},
+      {k:'end', nm:L('多项式两端走向','Polynomial end behavior'), eg:'−x³', d:L('只看最高次项：图像两端往哪走','Only the leading term decides where the graph ends up'), bank:endBank, th:6000, on:false},
+      {k:'rat', nm:L('有理函数','Rational functions'), eg:'1/(x − 2)', d:L('竖直、水平渐近线和图上的洞','Vertical and horizontal asymptotes, and holes'), bank:ratBank, th:8000, on:false},
+      {k:'ineq',nm:L('不等式与绝对值','Inequalities & absolute value'), eg:'|x − 3| < 5', d:L('乘除负数要变号；绝对值拆成两段','Flip the sign for negatives; split absolute values into two cases'), bank:ineqBank, th:8000, on:false},
+      {k:'growth',nm:L('复利与增长','Compound interest & growth'), eg:'1000 × 1.1²', d:L('复利、翻倍、半衰期 —— 指数函数的实际用法','Compound interest, doubling, half-life — exponentials in real life'), bank:growthBank, th:10000, on:false},
       {k:'factor',nm:L('因式分解','Factoring'), eg:'x²−5x+6', d:L('二次三项式、平方差、完全平方 —— ABE Math 6 学过，现在就能开','Trinomials, difference of squares, perfect squares — covered in ABE Math 6, ready to turn on now'), bank:factorBank, th:6000, on:false},
       {k:'root',nm:L('根式化简','Simplifying radicals'), eg:'√48 = 4√3', d:L('化成最简根式 —— 12-21 那周学完再开','Simplest radical form — turn on after the week of 12-21'), bank:rootBank, th:5000, on:false},
       {k:'eqlog',nm:L('指数对数方程','Exponential & log equations'), eg:'2ˣ = 32', d:L('化成同底，或者两边取对数','Match the bases, or take logs of both sides'), bank:eqlogBank, th:6000, on:false},
@@ -925,6 +1128,11 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
       {k:'astc',nm:L('象限符号','Quadrant signs'), eg:'ASTC', d:L('All · Sin · Tan · Cos —— 哪个象限谁是正的','All · Sin · Tan · Cos — which ones are positive where'), bank:astcBank, th:4000, on:false},
       {k:'ident',nm:L('三角恒等式','Trig identities'), eg:'sin 2θ', d:L('倍角、余角、负角、毕达哥拉斯','Double angle, cofunction, negative angle, Pythagorean'), bank:identBank, th:6000, on:false},
       {k:'invtrig',nm:L('反三角','Inverse trig'), eg:'arcsin(1/2)', d:L('注意主值范围：arcsin(−1/2) 是 −π/6，不是 7π/6','Mind the range: arcsin(−1/2) is −π/6, not 7π/6'), bank:invtrigBank, th:6000, on:false},
+      {k:'phase',nm:L('相位平移','Phase shift'), eg:'sin(2x − π)', d:L('先提出 B：sin(2x − π) = sin(2(x − π/2))，右移 π/2','Factor out B first: sin(2x − π) = sin(2(x − π/2)), right π/2'), bank:phaseBank, th:8000, on:false},
+      {k:'law', nm:L('正弦余弦定理','Law of sines & cosines'), eg:'C = 120°', d:L('不是直角三角形也能求边和角','Find sides and angles when there is no right angle'), bank:lawBank, th:15000, on:false},
+      {k:'trigeq',nm:L('三角方程','Trig equations'), eg:'sin x = 1/2', d:L('一圈里通常有两个解','There are usually two answers in one turn'), bank:trigeqBank, th:8000, on:false},
+      {k:'vec', nm:L('向量','Vectors'), eg:'|⟨3, 4⟩|', d:L('长度、点积、加减','Length, dot product, adding and subtracting'), bank:vecBank, th:7000, on:false},
+      {k:'polar',nm:L('极坐标','Polar coordinates'), eg:'(2, π/3)', d:L('(r, θ) 和 (x, y) 互相转换','Convert between (r, θ) and (x, y)'), bank:polarBank, th:8000, on:false},
       {k:'amp', nm:L('振幅周期','Amplitude & period'), eg:'sin 2x', d:L('振幅 |A|，周期 2π/|B|（tan 是 π/|B|）','Amplitude |A|, period 2π/|B| (π/|B| for tan)'), bank:ampBank, th:6000, on:false}]},
     {id:'calc', nm:L('微积分 151/152 + 数列级数','Calculus 151/152 + series'), st:LATER, mods:[
       {k:'lim', nm:L('极限','Limits'), eg:'lim x→3', d:L('先约分，∞ 时看最高次','Cancel first; at ∞ compare the highest powers'), bank:limBank, th:8000, on:false},
@@ -975,6 +1183,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     [].forEach.call(document.querySelectorAll('[data-i]'),function(el){ el.textContent=s(el.dataset.i) });
     [].forEach.call(document.querySelectorAll('[data-ih]'),function(el){ el.innerHTML=s(el.dataset.ih) });
     $('ans').setAttribute('aria-label',s('answer'));
+    $('dl').title=s('dlTitle');
   }
 
   /* ---------- picker ---------- */
@@ -1095,12 +1304,59 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     for(var i=0;i<n;i++){ var r=Math.pow(0.8,n-1-i); w+=r*attemptScore(h[i],th); tot+=r }
     return w/tot;
   }
+  /* Related questions: a miss is usually one weak fact, not one question. Missing 7 × 8 means
+     56 ÷ 7, 56 ÷ 8 and (−7) × 8 are likely shaky too, even in another topic. A question's
+     "numbers" are the ones in its text and answer (superscripts split off, 0 and 1 ignored);
+     two questions are related when all the numbers of one (at least 2) appear in the other
+     (7 × 8 = 56 ↔ 56 ÷ 7 = 8 ↔ 7x = 56; 14² = 196 ↔ √196 = 14). Sharing only some numbers
+     is usually a coincidence (8 − 15 = −7), so that doesn't count, and neither does sharing
+     only small numbers (2–9 appear in almost every question).
+     While a question is weak (score ≥ REL_FROM: recently slow or wrong), each related question
+     in the chosen topics that isn't solid yet (fewer than 2 right in a row) counts as REL_W
+     (like a slow answer) instead of its own lower score, and up to 15% of each round is kept
+     for them, so they turn up until they are solid. */
+  var REL_FROM=3, REL_W=3, REL_SEATS=0.15, NUMS={}, UNSUP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
+  function numsOf(q){
+    var k=K(q.t); if(NUMS[k]) return NUMS[k];
+    var txt0=(String(k)+' '+String(K(q.ans))).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,function(x){return ' '+x.split('').map(function(c){return UNSUP[c]}).join('')+' '});
+    var seen={}, out=[];
+    (txt0.match(/\d+(?:\.\d+)?/g)||[]).forEach(function(d){ var v=parseFloat(d); if(v>1 && !seen[v]){ seen[v]=1; out.push(v) } });
+    return (NUMS[k]=out);
+  }
+  function related(a,b){
+    var x=numsOf(a), y=numsOf(b), n=0;
+    if(x.length<2 || y.length<2) return false;
+    x.forEach(function(v){ if(y.indexOf(v)>=0) n++ });
+    if(n<2 || n<Math.min(x.length,y.length)) return false;
+    // small numbers (2–9) turn up everywhere; a real link shares a bigger one (56, 196, 64…)
+    return x.some(function(v){ return v>=10 && y.indexOf(v)>=0 });
+  }
+  function weakQs(st){
+    var A=allQ();
+    return Object.keys(st.items).filter(function(k){
+      var q=A[k]; return q && MAP[q.m] && weight(st.items[k],MAP[q.m].th)>=REL_FROM;
+    }).map(function(k){return A[k]});
+  }
+  var LINKED={};   // question key → the weak question it was pulled in for (shown as a hint)
   function pickAdaptive(list,n){
+    LINKED={};
     if(!n || n>=list.length) return shuffle(list);
-    var st=loadStore();
-    var sc=list.map(function(q){ return {q:q, w:weight(st.items[K(q.t)], MAP[q.m].th)} });
+    var st=loadStore(), weak=weakQs(st);
+    var sc=list.map(function(q){
+      var k=K(q.t), it=st.items[k], w=weight(it, MAP[q.m].th);
+      if(w<REL_W && weak.length && (!it || it.streak<2)){
+        for(var i=0;i<weak.length;i++){
+          if(K(weak[i].t)!==k && related(weak[i],q)){ w=REL_W; LINKED[k]=weak[i]; break }
+        }
+      }
+      return {q:q, w:w};
+    });
     var must=sc.filter(function(x){return x.w>=MUST})
                .sort(function(a,b){return b.w-a.w}).slice(0,Math.ceil(n*0.4));
+    // seats kept for related questions (a random few, so each round shows different ones)
+    var rel=shuffle(sc.filter(function(x){return must.indexOf(x)<0 && LINKED[K(x.q.t)]}))
+               .slice(0,Math.max(0,Math.min(Math.ceil(n*REL_SEATS),n-must.length)));
+    must=must.concat(rel);
     // Weighted sampling without replacement (Efraimidis–Spirakis): key = u^(1/w), keep the largest.
     var rest=sc.filter(function(x){return must.indexOf(x)<0})
                .map(function(x){return {q:x.q, key:Math.pow(Math.random(),1/Math.max(x.w,0.01))}})
@@ -1112,7 +1368,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     if(!list.length) return;
     var n= cap===undefined?nWanted:cap;
     if(adaptive) qs=pickAdaptive(list,n);
-    else { qs=shuffle(list); if(n && qs.length>n) qs=qs.slice(0,n) }
+    else { LINKED={}; qs=shuffle(list); if(n && qs.length>n) qs=qs.slice(0,n) }
     idx=0; res=[];
     secStart.hidden=true; secDone.hidden=true; secDrill.hidden=false;
     toTop();
@@ -1123,7 +1379,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     var q=qs[idx];
     $('q').textContent=T(q.t);
     $('q').className='q'+(String(T(q.t)).length>14?' long':'');
-    $('qhint').textContent=T(q.h)||'';
+    $('qhint').textContent=T(q.h)||(LINKED[K(q.t)]?txt.linked(T(LINKED[K(q.t)].t)):'');
     $('count').textContent=txt.count(idx+1,qs.length);
     $('modnow').textContent=T(MAP[q.m].nm);
     if(q.pool||q.opts){
@@ -1400,6 +1656,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     line.appendChild(b);
     line.appendChild(document.createTextNode(txt.lastTail(st.runs.length)));
 
+    renderTopics(st);
     var w=watched(st), wrap=$('watchWrap'), wl=$('watchList');
     if(!w.length){ wrap.hidden=true; return }
     wrap.hidden=false;
@@ -1415,6 +1672,95 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
       wl.appendChild(c);
     });
   }
+  /* ---------- by topic: every topic you've tried, weakest first ---------- */
+  function topicStats(st){
+    var A=allQ(), w=watched(st), by={};
+    Object.keys(st.items).forEach(function(k){
+      var it=st.items[k], q=A[k]; if(!q) return;
+      var m=MODS.filter(function(x){return x.k===q.m})[0]; if(!m) return;
+      var t=by[m.k]||(by[m.k]={m:m,qs:0,tries:0,ok:0,ms:0,watch:[]});
+      t.qs++;
+      (it.h||[]).forEach(function(a){ t.tries++; t.ms+=a.ms; if(a.v==='ok') t.ok++ });
+      if(w.indexOf(k)>=0) t.watch.push(q);
+    });
+    return Object.keys(by).map(function(k){var t=by[k]; t.pct=t.tries?t.ok/t.tries:0; t.avg=t.tries?t.ms/t.tries:0; return t})
+      .filter(function(t){return t.tries})
+      .sort(function(a,b){return a.pct-b.pct || b.avg/b.m.th-a.avg/a.m.th});
+  }
+  function renderTopics(st){
+    var list=topicStats(st), box=$('topics'), body=$('topicRows');
+    box.hidden=!list.length; body.textContent='';
+    list.forEach(function(t){
+      var tr=document.createElement('tr');
+      var a=document.createElement('td'); a.textContent=T(t.m.nm);
+      var sub=document.createElement('div'); sub.className='sub'; sub.textContent=txt.topicSub(t.qs,t.watch.length); a.appendChild(sub);
+      var b=document.createElement('td'); b.className='num'; b.textContent=Math.round(t.pct*100)+'%';
+      var c=document.createElement('td'); c.className='num'; c.textContent=txt.secs(t.avg)+' / '+txt.secs(t.m.th);
+      var d=document.createElement('td'); d.className='prac';
+      if(t.watch.length){
+        var btn=document.createElement('button'); btn.type='button'; btn.textContent=s('practice');
+        btn.addEventListener('click',function(){ begin(t.watch.slice(),0) });
+        d.appendChild(btn);
+      }
+      tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); tr.appendChild(d); body.appendChild(tr);
+    });
+    renderNext(list);
+  }
+  /* "What's next": a topic that is solid (≥ 90% right in time over at least 20 recent tries, and
+     on average within its time limit) suggests the next topic down the list that's still off
+     (the list runs from basics to harder topics). One suggestion at a time. */
+  var NEXT_PCT=0.9, NEXT_TRIES=20;
+  function nextFor(m){
+    return MODS.slice(MODS.indexOf(m)+1).filter(function(x){return !x.on})[0];
+  }
+  function renderNext(list){
+    var box=$('next'), hit=null;
+    list.slice().reverse().some(function(t){
+      if(t.pct<NEXT_PCT || t.tries<NEXT_TRIES || t.avg>t.m.th) return false;
+      var nx=nextFor(t.m); if(nx){ hit={t:t,nx:nx}; return true } return false;
+    });
+    box.hidden=!hit; if(!hit) return;
+    $('nextText').textContent=txt.nextUp(T(hit.t.m.nm),Math.round(hit.t.pct*100),T(hit.nx.nm));
+    $('nextBtn').onclick=function(){
+      hit.nx.on=true; hit.nx.cb.checked=true; savePick();
+      setOpen(hit.nx.grp,true); refresh(); renderHistory();
+    };
+  }
+
+  /* ---------- download: the whole history as a spreadsheet file (made here, nothing uploaded) ---------- */
+  function csvCell(v){ v=String(v==null?'':v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v }
+  function csvRow(a){ return a.map(csvCell).join(',') }
+  $('dl').addEventListener('click',function(){
+    var st=loadStore(), A=allQ(), zh=LANG==='zh', rows=[];
+    rows.push(csvRow([zh?'按类别':'By topic']));
+    rows.push(csvRow(zh?['类别','题数','作答次数','按时答对','稳 %','平均秒','时限秒','要练']:['Topic','Questions','Tries','Right in time','Solid %','Avg s','Limit s','To practice']));
+    topicStats(st).forEach(function(t){
+      rows.push(csvRow([T(t.m.nm),t.qs,t.tries,t.ok,Math.round(t.pct*100),(t.avg/1000).toFixed(1),(t.m.th/1000).toFixed(1),t.watch.length]));
+    });
+    rows.push('');
+    rows.push(csvRow([zh?'每道题':'Each question']));
+    rows.push(csvRow(zh?['类别','题目','答案','作答次数','按时答对','慢','很慢','错','错过总数','当前连对','平均秒','上次练习','要练']
+                       :['Topic','Question','Answer','Tries','Right in time','Slow','Very slow','Wrong','Missed in total','Current streak','Avg s','Last practiced','To practice']));
+    var w=watched(st);
+    Object.keys(st.items).forEach(function(k){
+      var it=st.items[k], q=A[k]; if(!q) return;
+      var m=MODS.filter(function(x){return x.k===q.m})[0], h=it.h||[];
+      var n=function(v){return h.filter(function(a){return a.v===v}).length};
+      var avg=h.length?h.reduce(function(x,a){return x+a.ms},0)/h.length/1000:0;
+      rows.push(csvRow([m?T(m.nm):q.m,T(q.t),fmt(q.ans),h.length,n('ok'),n('slow'),n('vslow'),n('miss'),it.fail||0,it.streak||0,avg.toFixed(1),it.lastAt||'',w.indexOf(k)>=0?(zh?'是':'yes'):'']));
+    });
+    rows.push('');
+    rows.push(csvRow([zh?'每次测试':'Each test']));
+    rows.push(csvRow(zh?['时间','题数','稳','平均秒']:['Time','Questions','Solid','Avg s']));
+    st.runs.forEach(function(r){ rows.push(csvRow([r.at.slice(0,16).replace('T',' '),r.total,r.solid,(r.avgMs/1000).toFixed(1)])) });
+    // \ufeff tells Excel the file is UTF-8, so Chinese and symbols like √ ² show correctly
+    var blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='math-history-'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href) },1000);
+  });
+
   $('clear').addEventListener('click',function(){
     if(this.dataset.armed){ try{ localStorage.removeItem(KEY) }catch(e){}
       this.textContent=s('clear'); delete this.dataset.armed; renderHistory(); return }
@@ -1453,7 +1799,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
   try{ renderHistory() }catch(e){ $('hist').hidden=true }
 
   // Read-only hooks for checking the drill from a test script.
-  window.__mathDrill={weight:weight, pickAdaptive:pickAdaptive, parseAns:parseAns,
+  window.__mathDrill={related:related, numsOf:numsOf, weight:weight, pickAdaptive:pickAdaptive, parseAns:parseAns,
     banks:function(){ return MODS.map(function(m){ return {k:m.k, on:m.on, th:m.th, qs:m.bank()} }) }};
 })();
 </script>
