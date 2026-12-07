@@ -174,6 +174,8 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
 #topics{margin-top:14px}
 #topics td.prac{text-align:right}
 #topics td.prac button{font-size:.75rem;font-weight:500;padding:3px 10px;border-radius:999px;background:transparent;color:var(--accent);border:1px solid var(--accent)}
+#next{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--sunk);font-size:.86rem;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#next button{font-size:.78rem;font-weight:500;padding:4px 12px;border-radius:999px;background:var(--accent);color:var(--on-accent);border:0}
 #topics .sub{color:var(--muted);font-size:.78rem}
 .spark{display:flex;align-items:flex-end;gap:5px;height:42px}
 .spark div{flex:1;max-width:30px;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px;opacity:.5}
@@ -211,6 +213,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
           <thead><tr><th data-i="tTopic"></th><th data-i="tSolid"></th><th data-i="tSpeed"></th><th></th></tr></thead>
           <tbody id="topicRows"></tbody>
         </table></div>
+        <div id="next" hidden><span id="nextText"></span><button type="button" id="nextBtn" data-i="turnOn"></button></div>
       </div>
     </div>
 
@@ -312,6 +315,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     dl:L('下载记录','Download'), dlTitle:L('下载我的记录（表格文件，可用 Excel / Numbers 打开）','Download my history (a spreadsheet file for Excel / Numbers)'),
     byTopic:L('按类别看','By topic'),
     byTopicNote:L('最弱的排在最前。稳 = 最近几次里按时答对的比例；速度 = 平均用时 / 时限。','Weakest first. Solid = share of recent tries right within the time limit; speed = average time / time limit.'),
+    turnOn:L('打开它','Turn it on'),
     tTopic:L('类别','Topic'), tSolid:L('稳','Solid'), tSpeed:L('速度','Speed'), practice:L('练','Practice'), clear:L('清除记录','Clear history'), clearSure:L('再点一次确认清除','Click again to clear'),
     watchNote:L('连续两次在时限内答对，就自动从这里划掉。','Get one right within the time limit twice in a row and it drops off this list.'),
     goWatch:L('只练盯着的这些','Practice only these'),
@@ -365,6 +369,8 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     last:function(d){return LANG==='zh'?'上次 '+d+' · ':'Last '+d+' · '},
     lastTail:function(n){return LANG==='zh'?' 稳 · 一共测过 '+n+' 次':' solid · '+n+' tests in total'},
     topicSub:function(q,w){return LANG==='zh'?q+' 道题'+(w?' · '+w+' 道要练':''):q+' questions'+(w?' · '+w+' to practice':'')},
+    linked:function(q){return LANG==='zh'?'🔗 和 '+q+' 是同一组数':'🔗 same numbers as '+q},
+    nextUp:function(a,p,b){return LANG==='zh'?'✓ '+a+' 已经很稳（'+p+'%）。下一步可以试试「'+b+'」。':'✓ '+a+' is solid ('+p+'%). Ready for '+b+' next?'},
     chipTitle:function(f,k){return LANG==='zh'?'错过 '+f+' 次 · 当前连对 '+k+' 次':'Missed '+f+' times · current streak '+k}
   };
 
@@ -1114,12 +1120,59 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     for(var i=0;i<n;i++){ var r=Math.pow(0.8,n-1-i); w+=r*attemptScore(h[i],th); tot+=r }
     return w/tot;
   }
+  /* Related questions: a miss is usually one weak fact, not one question. Missing 7 × 8 means
+     56 ÷ 7, 56 ÷ 8 and (−7) × 8 are likely shaky too, even in another topic. A question's
+     "numbers" are the ones in its text and answer (superscripts split off, 0 and 1 ignored);
+     two questions are related when all the numbers of one (at least 2) appear in the other
+     (7 × 8 = 56 ↔ 56 ÷ 7 = 8 ↔ 7x = 56; 14² = 196 ↔ √196 = 14). Sharing only some numbers
+     is usually a coincidence (8 − 15 = −7), so that doesn't count, and neither does sharing
+     only small numbers (2–9 appear in almost every question).
+     While a question is weak (score ≥ REL_FROM: recently slow or wrong), each related question
+     in the chosen topics that isn't solid yet (fewer than 2 right in a row) counts as REL_W
+     (like a slow answer) instead of its own lower score, and up to 15% of each round is kept
+     for them, so they turn up until they are solid. */
+  var REL_FROM=3, REL_W=3, REL_SEATS=0.15, NUMS={}, UNSUP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
+  function numsOf(q){
+    var k=K(q.t); if(NUMS[k]) return NUMS[k];
+    var txt0=(String(k)+' '+String(K(q.ans))).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,function(x){return ' '+x.split('').map(function(c){return UNSUP[c]}).join('')+' '});
+    var seen={}, out=[];
+    (txt0.match(/\d+(?:\.\d+)?/g)||[]).forEach(function(d){ var v=parseFloat(d); if(v>1 && !seen[v]){ seen[v]=1; out.push(v) } });
+    return (NUMS[k]=out);
+  }
+  function related(a,b){
+    var x=numsOf(a), y=numsOf(b), n=0;
+    if(x.length<2 || y.length<2) return false;
+    x.forEach(function(v){ if(y.indexOf(v)>=0) n++ });
+    if(n<2 || n<Math.min(x.length,y.length)) return false;
+    // small numbers (2–9) turn up everywhere; a real link shares a bigger one (56, 196, 64…)
+    return x.some(function(v){ return v>=10 && y.indexOf(v)>=0 });
+  }
+  function weakQs(st){
+    var A=allQ();
+    return Object.keys(st.items).filter(function(k){
+      var q=A[k]; return q && MAP[q.m] && weight(st.items[k],MAP[q.m].th)>=REL_FROM;
+    }).map(function(k){return A[k]});
+  }
+  var LINKED={};   // question key → the weak question it was pulled in for (shown as a hint)
   function pickAdaptive(list,n){
+    LINKED={};
     if(!n || n>=list.length) return shuffle(list);
-    var st=loadStore();
-    var sc=list.map(function(q){ return {q:q, w:weight(st.items[K(q.t)], MAP[q.m].th)} });
+    var st=loadStore(), weak=weakQs(st);
+    var sc=list.map(function(q){
+      var k=K(q.t), it=st.items[k], w=weight(it, MAP[q.m].th);
+      if(w<REL_W && weak.length && (!it || it.streak<2)){
+        for(var i=0;i<weak.length;i++){
+          if(K(weak[i].t)!==k && related(weak[i],q)){ w=REL_W; LINKED[k]=weak[i]; break }
+        }
+      }
+      return {q:q, w:w};
+    });
     var must=sc.filter(function(x){return x.w>=MUST})
                .sort(function(a,b){return b.w-a.w}).slice(0,Math.ceil(n*0.4));
+    // seats kept for related questions (a random few, so each round shows different ones)
+    var rel=shuffle(sc.filter(function(x){return must.indexOf(x)<0 && LINKED[K(x.q.t)]}))
+               .slice(0,Math.max(0,Math.min(Math.ceil(n*REL_SEATS),n-must.length)));
+    must=must.concat(rel);
     // Weighted sampling without replacement (Efraimidis–Spirakis): key = u^(1/w), keep the largest.
     var rest=sc.filter(function(x){return must.indexOf(x)<0})
                .map(function(x){return {q:x.q, key:Math.pow(Math.random(),1/Math.max(x.w,0.01))}})
@@ -1131,7 +1184,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     if(!list.length) return;
     var n= cap===undefined?nWanted:cap;
     if(adaptive) qs=pickAdaptive(list,n);
-    else { qs=shuffle(list); if(n && qs.length>n) qs=qs.slice(0,n) }
+    else { LINKED={}; qs=shuffle(list); if(n && qs.length>n) qs=qs.slice(0,n) }
     idx=0; res=[];
     secStart.hidden=true; secDone.hidden=true; secDrill.hidden=false;
     toTop();
@@ -1142,7 +1195,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     var q=qs[idx];
     $('q').textContent=T(q.t);
     $('q').className='q'+(String(T(q.t)).length>14?' long':'');
-    $('qhint').textContent=T(q.h)||'';
+    $('qhint').textContent=T(q.h)||(LINKED[K(q.t)]?txt.linked(T(LINKED[K(q.t)].t)):'');
     $('count').textContent=txt.count(idx+1,qs.length);
     $('modnow').textContent=T(MAP[q.m].nm);
     if(q.pool||q.opts){
@@ -1467,6 +1520,27 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
       }
       tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); tr.appendChild(d); body.appendChild(tr);
     });
+    renderNext(list);
+  }
+  /* "What's next": a topic that is solid (≥ 90% right in time over at least 20 recent tries, and
+     on average within its time limit) suggests the next topic down the list that's still off
+     (the list runs from basics to harder topics). One suggestion at a time. */
+  var NEXT_PCT=0.9, NEXT_TRIES=20;
+  function nextFor(m){
+    return MODS.slice(MODS.indexOf(m)+1).filter(function(x){return !x.on})[0];
+  }
+  function renderNext(list){
+    var box=$('next'), hit=null;
+    list.slice().reverse().some(function(t){
+      if(t.pct<NEXT_PCT || t.tries<NEXT_TRIES || t.avg>t.m.th) return false;
+      var nx=nextFor(t.m); if(nx){ hit={t:t,nx:nx}; return true } return false;
+    });
+    box.hidden=!hit; if(!hit) return;
+    $('nextText').textContent=txt.nextUp(T(hit.t.m.nm),Math.round(hit.t.pct*100),T(hit.nx.nm));
+    $('nextBtn').onclick=function(){
+      hit.nx.on=true; hit.nx.cb.checked=true; savePick();
+      setOpen(hit.nx.grp,true); refresh(); renderHistory();
+    };
   }
 
   /* ---------- download: the whole history as a spreadsheet file (made here, nothing uploaded) ---------- */
@@ -1541,7 +1615,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
   try{ renderHistory() }catch(e){ $('hist').hidden=true }
 
   // Read-only hooks for checking the drill from a test script.
-  window.__mathDrill={weight:weight, pickAdaptive:pickAdaptive, parseAns:parseAns,
+  window.__mathDrill={related:related, numsOf:numsOf, weight:weight, pickAdaptive:pickAdaptive, parseAns:parseAns,
     banks:function(){ return MODS.map(function(m){ return {k:m.k, on:m.on, th:m.th, qs:m.bank()} }) }};
 })();
 </script>
