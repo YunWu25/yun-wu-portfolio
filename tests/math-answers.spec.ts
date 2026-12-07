@@ -53,14 +53,14 @@ function expected(q: Q): number | undefined {
   if (['mul', 'div', 'sq', 'sqrt', 'neg', 'nadd', 'trap', 'pow', 'dsq', 'frac'].includes(q.m)) return calc(t);
   if (q.m === 'pct' && (m = /^([\d.]+)% of ([\d.]+)$/.exec(t))) return (Number(m[1]) / 100) * Number(m[2]);
   if (q.m === 'mod' && (m = /^(\d+) mod (\d+)$/.exec(t))) return Number(m[1]) % Number(m[2]);
-  if (q.m === 'bin' && (m = /^([01]+)₂ = \?$/.exec(t))) return parseInt(m[1], 2);
-  if (q.m === 'hex' && (m = /^0x([0-9A-Fa-f]+) = \?$/.exec(t))) return parseInt(m[1], 16);
+  if (q.m === 'bin' && (m = /^([01]+)₂ = \?$/.exec(t))) return parseInt(m[1] ?? "", 2);
+  if (q.m === 'hex' && (m = /^0x([0-9A-Fa-f]+) = \?$/.exec(t))) return parseInt(m[1] ?? "", 16);
   if (q.m === 'bits' && (m = /^(\d+) (<<|>>|&|\||\^) (\d+)$/.exec(t))) {
     const a = Number(m[1]), b = Number(m[3]);
     return m[2] === '<<' ? a << b : m[2] === '>>' ? a >> b : m[2] === '&' ? a & b : m[2] === '|' ? a | b : a ^ b;
   }
   if (q.m === 'log' && (m = /^log([₀-₉]+) ([\d.]+)$/.exec(t))) {
-    const base = Number(plain(m[1], SUBS));
+    const base = Number(plain(m[1] ?? "", SUBS));
     return Math.log(Number(m[2])) / Math.log(base);
   }
   if (q.m === 'comb' && (m = /^(\d+)!$/.exec(t))) { let f = 1; for (let k = 2; k <= Number(m[1]); k++) f *= k; return f; }
@@ -107,7 +107,7 @@ const deg = (d: number) => (d * Math.PI) / 180;
 // "x > 4", "−2 < x < 8", "x < −1 or x > 5", "x = −2 or x = 8" → is x in it?
 function inSet(option: string, x: number): boolean {
   const cmp = (a: number, op: string, b: number) =>
-    op === '<' ? a < b : op === '>' ? a > b : op === '≤' ? a <= b : op === '≥' ? a >= b : op === '=' ? close(a, b) : NaN > 0;
+    op === '<' ? a < b : op === '>' ? a > b : op === '≤' ? a <= b : op === '≥' ? a >= b : op === '=' ? close(a, b) : false;
   return option.split(' or ').some((part) => {
     const t = part.trim().split(/\s+/);
     if (t.length === 3 && t[0] === 'x') return cmp(x, t[1] ?? '', calc(t[2] ?? ''));
@@ -122,8 +122,7 @@ function holds(ineq: string, x: number): boolean {
   return op === '<' ? a < b : op === '>' ? a > b : op === '≤' ? a <= b - 1e-12 || close(a, b) : op === '≥' ? a >= b || close(a, b) : close(a, b);
 }
 const GRID = Array.from({ length: 161 }, (_, k) => -20 + k * 0.25);
-const sameSet = (a: number[], b: number[]) =>
-  a.length === b.length && [...a].sort((p, q) => p - q).every((v, k) => close(v, [...b].sort((p, q) => p - q)[k] ?? NaN));
+const sameSet = (a: number[], b: number[]) => a.length === b.length && a.every((v) => b.some((w) => close(v, w)));
 const angles = (list: string) => list.split(',').map((a) => calc(a.trim()));
 const norm = (a: number) => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
 function trigSolutions(fn: string, v: number): number[] {
@@ -177,9 +176,9 @@ function checkNew(q: Raw): { want?: number; right?: (o: string) => boolean } | u
     case 'trigeq': {
       const sol = trigSolutions(str(q.fn), n(q.val));
       // the equation text must say the same thing as fn = val
-      const m = /^(\d*) ?(sin|cos|tan) x( [+−] \d+)? = (.+)$/.exec(t);
+      const m = /^(\d*) ?(sin|cos|tan) x([^=]*)= (.+)$/.exec(t);
       if (!m) throw new Error('cannot read ' + t);
-      const k = m[1] ? Number(m[1]) : 1, add = m[3] ? calc(m[3].trim()) : 0;
+      const k = m[1] ? Number(m[1]) : 1, add = m[3]?.trim() ? calc(m[3].trim()) : 0;
       if (m[2] !== q.fn || !close((calc(m[4] ?? '') - add) / k, n(q.val))) throw new Error(t + ': data does not match the text');
       return { right: (o) => sameSet(angles(o), sol) };
     }
@@ -221,7 +220,7 @@ test('Math page: the Dec 2026 topics are all right, and every wrong choice is wr
     const en = (v: unknown): unknown =>
       v !== null && typeof v === 'object' && !Array.isArray(v) && 'en' in v ? (v as Record<string, unknown>).en : Array.isArray(v) ? v.map(en) : v;
     const md = (window as unknown as { __mathDrill: { banks: () => { k: string; qs: Record<string, unknown>[] }[] } }).__mathDrill;
-    return md.banks().flatMap((m) => m.qs.map((q) => { const o: Record<string, unknown> = { m: m.k }; Object.keys(q).forEach((k) => { o[k] = en(q[k]); }); return o; }));
+    return md.banks().flatMap((m) => m.qs.map((q) => Object.fromEntries([['m', m.k], ...Object.entries(q).map(([k, v]) => [k, en(v)])]) as Record<string, unknown>));
   });
   const NEW = ['eo', 'end', 'rat', 'ineq', 'growth', 'phase', 'law', 'trigeq', 'vec', 'polar', 'slope', 'negexp', 'sci'];
   const wrong: string[] = [];
@@ -255,9 +254,9 @@ test('Math page: no two questions share the same text (history is saved by quest
   await page.goto('/math-drill/index.html?lang=en');
   const dups: string[] = await page.evaluate(() => {
     const K = (v: unknown) => (v !== null && typeof v === 'object' ? String((v as Record<string, unknown>).zh) : String(v));
-    const seen: Record<string, string> = {}, out: string[] = [];
+    const seen = new Map<string, string>(), out: string[] = [];
     const md = (window as unknown as { __mathDrill: { banks: () => { k: string; qs: { t: unknown }[] }[] } }).__mathDrill;
-    md.banks().forEach((m) => { m.qs.forEach((q) => { const k = K(q.t); if (k in seen) out.push(`${k} (${String(seen[k])} and ${m.k})`); else seen[k] = m.k; }); });
+    md.banks().forEach((m) => { m.qs.forEach((q) => { const k = K(q.t), first = seen.get(k); if (first !== undefined) out.push(`${k} (${first} and ${m.k})`); else seen.set(k, m.k); }); });
     return out;
   });
   expect(dups).toEqual([]);
