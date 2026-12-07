@@ -51,6 +51,7 @@ h1{font-family:var(--font-body);font-size:1.875rem;font-weight:300;margin:0;text
 h2{font-family:var(--font-body);font-size:1.1rem;font-weight:400;margin:0;color:var(--fg)}
 p{margin:0}
 .lede{color:var(--muted);font-size:.93rem}
+.updated{color:var(--muted);font-size:.75rem;text-align:center;margin-top:18px;opacity:.8}
 .startbar{display:flex;flex-direction:column;gap:10px;padding-top:4px}
 .startbar .primary{width:100%}
 /* Sections sit directly on the page background: no box, just a divider line above. */
@@ -236,6 +237,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
       <button class="primary" id="go" data-i="go"></button>
       <p class="lede" data-ih="timing"></p>
     </div>
+    <p class="updated" data-i="updated"></p>
   </section>
 
   <section id="drill" hidden>
@@ -322,6 +324,8 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-display);font-we
     which:L('测哪几类','Categories'), toggleAll:L('全选 / 全不选','All / none'),
     howMany:L('题数','Questions'), len20:L('快测 20 题','Quick 20'), len40:L('40 题','40'), lenAll:L('全部','All'),
     go:L('开始','Start'),
+    /* change this date whenever questions are added or changed */
+    updated:L('题库更新于 2026 年 12 月','Questions last updated: Dec 2026'),
     timing:L('计时从题目出现算到你按下<b>第一个字符</b>，不算打字时间。','Timing runs from when the question appears to your <b>first keystroke</b>, so typing time doesn’t count.'),
     yourList:L('你的清单','Your list'), solid:L('稳','Solid'), toPractice:L('要练','To practice'),
     byCat:L('各类表现','By category'), detail:L('全部明细','All answers'),
