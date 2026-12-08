@@ -78,7 +78,7 @@ test('Math and Writing Lab frames load and follow the language switch', async ({
 
   await page.goto('/writing-lab');
   const lab = page.frameLocator('#content-container iframe');
-  await expect(lab.locator('.intro')).toContainText('Pick a level');
+  await expect(lab.locator('.intro')).toContainText('Pick the level');
   await page
     .locator('button:visible', { hasText: /^中文$/ })
     .first()
