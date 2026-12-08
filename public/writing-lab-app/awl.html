@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AWL Sublist 1 · Writing Lab</title>
+<title>AWL · Writing Lab</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap">
 <style>
 /* Same type scale as writing-lab/index.html, which follows the rest of yunwustudio.com:
    30px light title · 20px card titles · 18px light body · 16px secondary · 14px uppercase labels.
    Card state: 1 = 在练 (amber), 2 = 拿下 (coral, the site's "chosen" colour).
-   Progress is kept in this browser (localStorage "awl1.local"). */
+   All 570 words, in 10 sublists. Sublist 1 is written in this page; 2–10 come from
+   awl-words.json the first time one is opened (then the browser keeps it).
+   Progress is kept in this browser, one key per sublist: "awl1.local" … "awl10.local";
+   the open sublist is "awl.sublist". */
 [hidden]{display:none!important}
 /* ---- two languages: each text is written as <span class="zh"> + <span class="en"> ---- */
 html[lang="en"] .zh{display:none!important}
@@ -70,7 +73,16 @@ h1{font-size:30px;font-weight:300;color:var(--fg);margin:0;text-align:center;lin
   background:transparent;color:var(--muted);border:none;border-radius:7px;padding:6px 16px;transition:color .2s}
 .chip:hover{color:var(--coral)}
 .chip[aria-pressed="true"]{background:var(--card);color:var(--coral);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.09)}
-.chip:focus-visible,.sbtn:focus-visible,textarea:focus-visible,.back:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:28px 0 0}
+.tab{font-family:var(--font);font-size:14px;font-weight:400;line-height:1.3;cursor:pointer;min-width:3.2rem;
+  background:transparent;color:var(--muted);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;
+  display:flex;flex-direction:column;align-items:center;transition:color .2s,border-color .2s}
+.tab small{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.tab:hover{color:var(--coral);border-color:var(--coral)}
+.tab[aria-pressed="true"]{background:var(--coral-soft);border-color:var(--coral);color:var(--coral);font-weight:500}
+.tab.done small{color:var(--coral)}
+.tabs-note{text-align:center;font-size:14px;color:var(--faint);margin:8px 0 0}
+.tab:focus-visible,.chip:focus-visible,.sbtn:focus-visible,textarea:focus-visible,.back:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
 
 /* ---- cards (Eye Care's cards) ---- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(18rem,1fr));gap:20px;margin:0;padding:0;list-style:none}
@@ -119,13 +131,16 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
 <div class="wrap">
   <a class="back" href="index.html"><span class="zh">← 回到 Writing Lab</span><span class="en">← Back to Writing Lab</span></a>
 
-  <h1>AWL Sublist 1</h1>
+  <h1>AWL Sublist <span id="num">1</span></h1>
   <p class="intro"><span class="zh">一周挑 <strong>5 个</strong>按「在练」，整周硬塞进每天的写作里。周日不看笔记造句 —— 写得出来就按「拿下」，写不出来留着下周。<strong>你的句子自己写</strong>，这一栏不给答案。</span><span class="en">Each week, pick <strong>5 words</strong> and mark them "Practicing", then force them into every day's writing. On Sunday, write a sentence for each without notes — if you can, mark it "Mastered"; if not, keep it for next week. <strong>Write your own sentences</strong> — this page doesn't give answers.</span></p>
+
+  <div class="tabs" id="tabs" role="group" aria-label="Sublist"></div>
+  <p class="tabs-note"><span class="zh">570 个词分 10 组，1 最常用。一组一组往下学，每组的进度分开保存。</span><span class="en">570 words in 10 sublists; 1 is the most common. Work down in order — each sublist keeps its own progress.</span></p>
 
   <div class="bar">
     <div class="bar-top">
-      <p class="bar-title"><span class="zh">60 个词</span><span class="en">60 words</span></p>
-      <p class="count"><b id="done">0</b> / 60 <span class="zh">拿下</span><span class="en">mastered</span>　·　<span id="learning">0</span> <span class="zh">在练</span><span class="en">practicing</span></p>
+      <p class="bar-title"><span id="total1">60</span> <span class="zh">个词</span><span class="en">words</span></p>
+      <p class="count"><b id="done">0</b> / <span id="total2">60</span> <span class="zh">拿下</span><span class="en">mastered</span>　·　<span id="learning">0</span> <span class="zh">在练</span><span class="en">practicing</span></p>
     </div>
     <span class="track"><span class="fill" id="fill"></span></span>
     <div class="chips">
@@ -209,15 +224,52 @@ var WORDS=[
 var LANG=document.documentElement.lang==='en'?'en':'zh';
 var STR={
   zh:{fam:'词族',col:'搭配',mine:'你的句子',ph:'用这个词写一句关于你自己的话…',st:['没学','在练','拿下'],
-      noFam:'（只当名词用，没有别的形式）',empty:'这一类还没有词。换个筛选看看。',noSave:'这台浏览器不让保存，刷新后改动会丢。'},
+      noFam:'（没有常用的其他词形）',empty:'这一类还没有词。换个筛选看看。',offline:'词表没加载出来。检查一下网络，再点一次这一组。',noSave:'这台浏览器不让保存，刷新后改动会丢。'},
   en:{fam:'Word family',col:'Collocations',mine:'Your sentence',ph:'Write a sentence about yourself with this word…',st:['Not started','Practicing','Mastered'],
-      noFam:'(used as a noun only; no other forms)',empty:'No words here yet. Try another filter.',noSave:"This browser won't let the page save; changes will be lost on refresh."}
+      noFam:'(no other common forms)',empty:'No words here yet. Try another filter.',offline:"Couldn't load the words. Check your connection and tap this sublist again.",noSave:"This browser won't let the page save; changes will be lost on refresh."}
 };
 function t(k){ return STR[LANG][k] }
 
-var LS='awl1.local';
+/* ---------- sublists ---------- */
+var LISTS={1:WORDS}, SIZE={1:60,2:60,3:60,4:60,5:60,6:60,7:60,8:60,9:60,10:30};
+var cur=1, LS='awl1.local';
 var state={}, filter='all', timers={};
-try{ state=JSON.parse(localStorage.getItem(LS)||'{}')||{} }catch(e){ state={} }
+function key(n){ return 'awl'+n+'.local' }
+function load(n){ try{ return JSON.parse(localStorage.getItem(key(n))||'{}')||{} }catch(e){ return {} } }
+function masteredIn(n){ var st=load(n), d=0; Object.keys(st).forEach(function(w){ if(st[w]&&st[w].s===2) d++ }); return d }
+function tabs(){
+  var box=document.getElementById('tabs'); box.innerHTML='';
+  for(var n=1;n<=10;n++){
+    var b=document.createElement('button'), d=masteredIn(n);
+    b.type='button'; b.className='tab'+(d>=SIZE[n]?' done':'');
+    b.setAttribute('aria-pressed',String(n===cur));
+    b.setAttribute('aria-label','Sublist '+n+' · '+d+' / '+SIZE[n]);
+    b.innerHTML=n+'<small>'+d+'/'+SIZE[n]+'</small>';
+    (function(n){ b.addEventListener('click',function(){ openList(n,true) }) })(n);
+    box.appendChild(b);
+  }
+}
+var wordsFile=null;   // one download for sublists 2–10, kept for the visit
+function getList(n){
+  if(LISTS[n]) return Promise.resolve(LISTS[n]);
+  if(!wordsFile) wordsFile=fetch('awl-words.json').then(function(r){ if(!r.ok) throw new Error(r.status); return r.json() });
+  return wordsFile.then(function(all){ Object.keys(all).forEach(function(k){ LISTS[k]=all[k] }); return LISTS[n] },
+                        function(e){ wordsFile=null; throw e });
+}
+function openList(n,save){
+  flush();
+  document.getElementById('grid').innerHTML='';   // nothing typed while loading lands in the wrong list
+  cur=n; LS=key(n); state=load(n); filter='all';
+  document.querySelectorAll('.chip').forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-f')==='all' ? 'true':'false') });
+  document.getElementById('num').textContent=n;
+  document.getElementById('total1').textContent=SIZE[n];
+  document.getElementById('total2').textContent=SIZE[n];
+  document.title='AWL Sublist '+n+' · Writing Lab';
+  if(save){ try{ localStorage.setItem('awl.sublist',String(n)) }catch(e){} }
+  tabs();
+  getList(n).then(function(list){ if(cur===n){ WORDS=list; build() } },
+    function(){ if(cur===n){ document.getElementById('grid').innerHTML='<li class="empty">'+t('offline')+'</li>' } });
+}
 
 function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
 
@@ -271,6 +323,8 @@ function tally(){
   document.getElementById('done').textContent=d;
   document.getElementById('learning').textContent=l;
   document.getElementById('fill').style.width=(d/WORDS.length*100)+'%';
+  var tb=document.querySelectorAll('#tabs .tab')[cur-1];
+  if(tb){ tb.querySelector('small').textContent=d+'/'+SIZE[cur]; tb.classList.toggle('done',d>=SIZE[cur]) }
 }
 
 function set(w,patch){
@@ -315,7 +369,11 @@ document.querySelectorAll('.chip').forEach(function(c){
   });
 });
 
-build();
+(function(){
+  var n=parseInt((location.search.match(/[?&]list=(\d+)/)||[])[1],10);
+  if(!(n>=1&&n<=10)){ try{ n=parseInt(localStorage.getItem('awl.sublist'),10) }catch(e){} }
+  openList(n>=1&&n<=10 ? n : 1, false);
+})();
 </script>
 </body>
 </html>
