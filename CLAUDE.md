@@ -92,6 +92,7 @@ main 分支即线上。合并后自动部署，有 build 检查。
 - 推完把 PR 链接给我
 
 ## 页面
+- 各工具页（/math、/writing-lab 等）顶部介绍要长得一样：一段文字、同样大小和灰色、重点词用珊瑚色粗体，不要再加一行小字。改完和 /math 截图对比
 - /math — 数学反应速度测试，单文件，无依赖（`public/math-drill/index.html`，由 `components/MathDrill.tsx` 用 iframe 嵌入）
   - 题库写在页面代码里（各 `xxxBank()`），不会自动更新，也**不做自动加题**（错的答案会让人记错）。加题/改题：写进对应 bank，跑 `npx playwright test tests/math-answers.spec.ts`（自动重算能算的答案），并把页面上的「题库更新于」日期（`updated:` 文案）改成当月；走分支 + PR
   - 记录只存在访客自己的浏览器（`mathdrill.v1`），网站不收集任何答题数据；「按类别看」、下载记录、相关题（同一组数）、下一步建议都只用本地记录
