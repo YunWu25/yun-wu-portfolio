@@ -141,6 +141,9 @@ html.framed .tbar{position:absolute;bottom:auto;top:0;padding-bottom:12px;border
 .td-q{font-size:21px;font-weight:300;color:var(--fg);line-height:1.6;margin:0 0 8px}
 .td-extra{font-size:16px;color:var(--muted);margin:0 0 4px}
 .td-extra:empty{display:none}
+.td-cw{font-size:16px;color:var(--muted);margin:6px 0 0}
+.td-cw b{color:var(--coral);font-weight:500}
+.td-cw:empty{display:none}
 .td-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0}
 .td-go{font-family:var(--font);font-size:15px;font-weight:500;line-height:1.5;cursor:pointer;color:var(--coral);
   background:var(--coral-soft);border:1px solid transparent;border-radius:999px;padding:6px 16px}
@@ -317,6 +320,7 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
     <div class="td-kinds" id="tdKinds" role="group" aria-label="Topic type / 题目类型"></div>
     <p class="td-q" id="tdQ" aria-live="polite"></p>
     <p class="td-extra" id="tdExtra"></p>
+    <p class="td-cw" id="tdCw"></p>
     <div class="td-btns">
       <button type="button" class="td-go" id="tdGo" aria-pressed="false"></button>
       <button type="button" class="tctl" id="tdNext"><span class="zh">换一个</span><span class="en">Another one</span></button>
@@ -357,6 +361,44 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
   </div>
 
   <p><span class="zh">这七条是你现在最大的失分点，不是词汇量。练到不用想就对，写作会有一次明显的跳跃。</span><span class="en">These seven cost you more points right now than vocabulary does. Drill them until you get them right without thinking, and your writing will take a clear jump.</span></p>
+
+  <p class="eyebrow"><span class="zh">每天用 2 个 · 让句子连成一篇</span><span class="en">Use 2 every day · turn sentences into one piece</span></p>
+  <h2 id="connect"><span class="zh">连接词</span><span class="en">Connecting words</span></h2>
+  <p class="sub"><span class="zh">连接词告诉读者「下一句和上一句是什么关系」：补充、转折、原因、结果……没有它们，150 词读起来像一张清单。按用途记，不要按字母记。</span><span class="en">Connecting words tell the reader how the next sentence relates to the last one: adding, contrasting, cause, result… Without them, 150 words read like a list. Learn them by job, not alphabetically.</span></p>
+
+  <div class="tbl-wrap">
+    <table class="connect">
+      <thead><tr><th><span class="zh">用途</span><span class="en">Job</span></th><th><span class="zh">连接词</span><span class="en">Words</span></th><th><span class="zh">例句</span><span class="en">Example</span></th></tr></thead>
+      <tbody>
+        <tr><td class="cat"><span class="zh">补充</span><span class="en">Adding</span></td><td class="cw">in addition · furthermore · moreover · also</td><td>The class is online. <b>In addition</b>, it has a quiz every week.</td></tr>
+        <tr><td class="cat"><span class="zh">转折</span><span class="en">Contrast</span></td><td class="cw">however · on the other hand · whereas · although</td><td>I like online classes. <b>However</b>, I miss asking questions in person.</td></tr>
+        <tr><td class="cat"><span class="zh">原因</span><span class="en">Cause</span></td><td class="cw">because · because of · since · due to</td><td>The bus was late <b>because of</b> the snow.</td></tr>
+        <tr><td class="cat"><span class="zh">结果</span><span class="en">Result</span></td><td class="cw">therefore · as a result · consequently · so</td><td>I practiced every day. <b>As a result</b>, my scores went up.</td></tr>
+        <tr><td class="cat"><span class="zh">举例</span><span class="en">Example</span></td><td class="cw">for example · for instance · such as</td><td>Some skills, <b>such as</b> cooking, take years to learn.</td></tr>
+        <tr><td class="cat"><span class="zh">顺序</span><span class="en">Order</span></td><td class="cw">first · then · after that · finally</td><td><b>First</b>, read the question. <b>Then</b>, underline the key words.</td></tr>
+        <tr><td class="cat"><span class="zh">相似</span><span class="en">Similarity</span></td><td class="cw">similarly · likewise · in the same way</td><td>Math needs daily practice. <b>Similarly</b>, writing improves only if you write every day.</td></tr>
+        <tr><td class="cat"><span class="zh">总结</span><span class="en">Concluding</span></td><td class="cw">in conclusion · overall · in short</td><td><b>Overall</b>, the change was worth the effort.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="zh">最常见的错误</span><span class="en">The most common mistakes</span></h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th><span class="zh">你写的</span><span class="en">You wrote</span></th><th><span class="zh">应该是</span><span class="en">Should be</span></th><th><span class="zh">为什么</span><span class="en">Why</span></th></tr></thead>
+      <tbody>
+        <tr><td><span class="wrong">I like it, however it is expensive.</span></td><td><span class="right">I like it. However, it is expensive.</span></td><td><span class="zh"><em>however</em> 不能用逗号连两句 —— 用句号或分号，后面加逗号。和错题本里的「逗号粘连」是同一个错。</span><span class="en"><em>However</em> can't join two sentences with a comma — use a period or a semicolon, with a comma after it. Same mistake as the comma splice in your log.</span></td></tr>
+        <tr><td><span class="wrong">Although it was late, but I finished.</span></td><td><span class="right">Although it was late, I finished.</span></td><td><span class="zh">中文说「虽然……但是」，英文 <em>although</em> 和 <em>but</em> 只能用一个。</span><span class="en">Chinese says 虽然…但是, but in English you use <em>although</em> or <em>but</em>, never both.</span></td></tr>
+        <tr><td><span class="wrong">Because I was tired.</span></td><td><span class="right">I went home because I was tired.</span></td><td><span class="zh"><em>because</em> 开头的半句不能单独成句，要接在主句上。</span><span class="en">A <em>because</em> clause can't stand alone; attach it to a main sentence.</span></td></tr>
+        <tr><td><span class="wrong">Due to I was sick, …</span></td><td><span class="right">Because I was sick, …</span> / <span class="right">Due to my illness, …</span></td><td><span class="zh"><em>due to</em>、<em>because of</em> 后面接名词；<em>because</em> 后面接完整的句子。</span><span class="en"><em>Due to</em> and <em>because of</em> take a noun; <em>because</em> takes a full sentence.</span></td></tr>
+        <tr><td><span class="wrong">At last, I want to say …</span></td><td><span class="right">Finally, …</span> / <span class="right">In conclusion, …</span></td><td><span class="zh"><em>at last</em> 是「等了很久终于」，不是「最后一点」。</span><span class="en"><em>At last</em> means "after a long wait", not "my last point".</span></td></tr>
+        <tr><td><span class="wrong">Beside, it is cheap.</span></td><td><span class="right">Besides, it is cheap.</span></td><td><span class="zh"><em>besides</em> ＝ 而且；<em>beside</em> ＝ 在旁边。</span><span class="en"><em>Besides</em> = also; <em>beside</em> = next to.</span></td></tr>
+        <tr><td><span class="wrong">I study every day. On the other hand, I am tired.</span></td><td><span class="right">I study every day. However, I am still tired.</span></td><td><span class="zh"><em>on the other hand</em> 用来比较同一件事的两面；普通的转折用 <em>however</em>。</span><span class="en"><em>On the other hand</em> compares two sides of one question; for a simple contrast, use <em>however</em>.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><span class="zh">每天的「今日题目」会给你两个连接词，写的时候用上。一篇里也别塞太多 —— 150 词用 3 到 5 个就够，每句都用反而难读。</span><span class="en">The "Today's topic" card gives you two connecting words each day — use them in your writing. Don't overdo it: 3 to 5 in 150 words is plenty; one in every sentence is harder to read.</span></p>
 
   <p class="eyebrow"><span class="zh">第二优先 · 一周 5 个慢慢推</span><span class="en">Second priority · 5 a week, slowly</span></p>
   <h2><span class="zh">单词：先拿下这 60 个</span><span class="en">Vocabulary: master these 60 first</span></h2>
@@ -794,9 +836,23 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
       tdExtra.innerHTML=both('或者：看看 '+a+'历史上的今天</a>（英文维基百科），挑一件事写。','Or: see '+a+'what happened on this day in history</a> (Wikipedia) and write about one event.');
     } else tdExtra.innerHTML='';
   }
+  /* Two connecting words a day, from two different jobs in the "Connecting words" table
+     (the table is the only list, so the card and the table never disagree). */
+  function showConnect(){
+    var groups=[].map.call(document.querySelectorAll('table.connect td.cw'),function(td){
+      return td.textContent.split('·').map(function(w){ return w.trim() }).filter(Boolean);
+    });
+    var box=document.getElementById('tdCw'), n=groups.length;
+    if(n<2){ box.innerHTML=''; return }
+    var week=Math.floor((td.day+4)/7), g1=td.day%n, g2=(g1+1+week%(n-1))%n;
+    var a=groups[g1][td.day%groups[g1].length], b=groups[g2][week%groups[g2].length];
+    var w='<b>'+esc(a)+'</b> · <b>'+esc(b)+'</b>';
+    box.innerHTML=both('今天试着用上：'+w+'　<a href="#connect">连接词表 →</a>','Try using today: '+w+'　<a href="#connect">Connecting words →</a>');
+  }
   function setDay(){
     var t=today(); if(t.n===td.day) return;
     td.day=t.n; td.kind=t.d.getDay(); td.shift=0;
+    showConnect();
     tdDate.innerHTML=both((t.d.getMonth()+1)+' 月 '+t.d.getDate()+' 日', MONTHS[t.d.getMonth()]+' '+t.d.getDate());
     showTopic();
   }
@@ -807,6 +863,12 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
     tdKinds.appendChild(b); kindBtns.push(b);
   });
   tdNext.addEventListener('click',function(){ td.shift++; showTopic() });
+  // Inside the site's frame a plain #connect link doesn't move the outer page; scrollIntoView does.
+  document.getElementById('tdCw').addEventListener('click',function(e){
+    var a=e.target.closest('a[href="#connect"]'); if(!a) return;
+    e.preventDefault();
+    document.getElementById('connect').scrollIntoView({behavior:'smooth',block:'start'});
+  });
   // "Write now" uses the writing time of the level you picked (10 / 15 / 20 min).
   function writeMins(){
     var t=document.querySelector('.tier.chosen .tbtn') || document.querySelector('.tier.rec .tbtn');

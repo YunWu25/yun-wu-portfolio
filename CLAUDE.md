@@ -99,6 +99,7 @@ main 分支即线上。合并后自动部署，有 build 检查。
   - 记录只存在访客自己的浏览器（`mathdrill.v1`），网站不收集任何答题数据；「按类别看」、下载记录、相关题（同一组数）、下一步建议都只用本地记录
   - Mac 上每学期前提醒检查课程内容：`~/Library/LaunchAgents/com.yunwustudio.math-quarter-reminder.plist`（12/28、3/23、6/15、9/14 10:00，只弹提示，不改任何东西）
 - /writing-lab — 写作练习，两个独立页面（`public/writing-lab-app/index.html` 和 `awl.html`，由 `components/WritingLab.tsx` 用 iframe 嵌入）。文件夹名不能和页面路径相同，否则直接打开 /writing-lab 会进到文件夹，不是网站页面
+  - 连接词（`#connect`，在错题本和单词之间）：8 组按用途分 + 常见错误表。「今日题目」卡每天从表里不同的两组各挑一个词（读的是表里 `td.cw`，只有这一份词表，改表就行）。页面用美式拼写
   - AWL 单词页（`awl.html`）：全部 570 词分 10 组（标签 1–10）。第 1 组写在页面里，2–10 组在 `awl-words.json`（打开第 2 组以后才下载，约 15 KB）。词表固定不变（Coxhead 2000），不用更新；词和组号对照过 EAP Foundation 和昆士兰大学 PDF 两个来源，词族只用官方词族里的词形。进度每组一个 key：`awl1.local` … `awl10.local`，当前组 `awl.sublist`。`tests/awl-words.spec.ts` 检查数量和不重复
   - 「今日题目」卡：按日期自动换题，不用更新。星期决定类别（日 回顾、一 学校、二 想一想、三 新闻话题、四 讲清楚、五 讲故事、六 历史），周数决定是哪一题（每类约 16 题，约 4 个月一轮）。题库在页面代码的 `KINDS`；新闻和「历史上的今天」靠链接到每天更新的网站，页面本身不抓新闻。什么都不存
 - 时间到提示音：/writing-lab 和 /eye-care 共用同一个提示音 `public/shared/chime.js`（代码现场生成，没有音频文件）；🔊/🔇 各自记住（`writinglab.tone`、`eyecare.tone`）
