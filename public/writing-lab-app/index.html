@@ -63,14 +63,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offs
 h1{font-size:30px;font-weight:300;color:var(--fg);margin:0;text-align:center;line-height:1.3}
 /* First sentence matches the Gallery intro: 20px (24px from a 768px-wide window,
    i.e. this frame ~636px wide), light, gray-500, flush with the top of the content box. */
-.intro{text-align:center;margin:0;color:var(--muted);font-size:20px;font-weight:300;line-height:1.625}
+.intro{text-align:center;margin:0 0 48px;color:var(--muted);font-size:20px;font-weight:300;line-height:1.625}
 @media (min-width:636px){.intro{font-size:24px}}
 /* Full width like the Gallery intro: break out of .wrap and the body padding to the whole frame. */
-.intro,.sub.lead{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+.intro{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
 html.framed body{padding-top:0}
-/* The level advice right under the intro (the page title lives in the site header). */
-.sub.lead{text-align:center;font-size:16px;color:var(--muted);margin:8px 0 48px}
-.intro b{color:var(--coral);font-weight:400}
+.intro b{color:var(--coral);font-weight:500}   /* same as the Math page */
 
 /* ---- sections ---- */
 .eyebrow{font-size:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:var(--faint);line-height:1.5;
@@ -133,6 +131,22 @@ html.framed .tbar{position:absolute;bottom:auto;top:0;padding-bottom:12px;border
 .tctl.tone{padding:5px 9px}
 
 /* ---- callout (About's quote box) ---- */
+.today{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:22px 24px;margin:40px 0 8px}
+.today .eyebrow{margin:0 0 10px}
+.td-kinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.td-kind{font-family:var(--font);font-size:13px;font-weight:400;line-height:1.5;cursor:pointer;background:transparent;color:var(--muted);
+  border:1px solid var(--line2);border-radius:999px;padding:3px 11px;transition:color .2s,border-color .2s,background .2s}
+.td-kind:hover{border-color:var(--coral);color:var(--fg)}
+.td-kind[aria-pressed="true"]{background:var(--coral-soft);border-color:var(--coral);color:var(--coral)}
+.td-q{font-size:21px;font-weight:300;color:var(--fg);line-height:1.6;margin:0 0 8px}
+.td-extra{font-size:16px;color:var(--muted);margin:0 0 4px}
+.td-extra:empty{display:none}
+.td-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0}
+.td-go{font-family:var(--font);font-size:15px;font-weight:500;line-height:1.5;cursor:pointer;color:var(--coral);
+  background:var(--coral-soft);border:1px solid transparent;border-radius:999px;padding:6px 16px}
+.td-go:hover{border-color:var(--coral)}
+.td-go[aria-pressed="true"]{background:var(--coral);color:var(--on-coral)}
+.td-news{font-size:15px;color:var(--muted);margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);line-height:1.8}
 .key{background:var(--soft);border-left:4px solid var(--coral);border-radius:0 8px 8px 0;padding:18px 22px;margin:28px 0}
 .key > :last-child{margin-bottom:0}
 .key p{margin-bottom:8px}
@@ -208,9 +222,7 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
 <body>
 <div class="wrap">
 
-  <p class="intro"><span class="zh">挑一个强度，照着做。<b>点时间</b>开始倒计时。</span><span class="en">Pick a level and follow it. <b>Tap a time</b> to start a countdown.</span></p>
-
-  <p class="sub lead"><span class="zh">挑你<strong>最累的那天也做得到</strong>的那个，不是你「应该」做到的那个。</span><span class="en">Pick the one you <strong>can still do on your most tired day</strong>, not the one you think you "should" do.</span></p>
+  <p class="intro"><span class="zh">挑一个<b>最累的那天也做得到</b>的强度，不是你「应该」做到的那个。<b>点时间</b>开始倒计时。</span><span class="en">Pick the level you <b>can still do on your most tired day</b>, not the one you think you "should" do. <b>Tap a time</b> to start a countdown.</span></p>
 
   <div class="tiers">
 
@@ -300,7 +312,23 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
     <p><span class="zh">遇到不会的词就绕过去 —— 这个「绕」就是考试时你真正需要的能力。写完之后再查、再改、再记进错题本。顺序不能反。</span><span class="en">When you don't know a word, write around it — that "writing around" is exactly the skill you need in an exam. Look things up, fix and log mistakes only after you finish. Never the other way round.</span></p>
   </div>
 
-  <h3><span class="zh">写什么（想不出来就从这里挑）</span><span class="en">What to write (pick one if you're stuck)</span></h3>
+  <section class="today" id="today" hidden>
+    <p class="eyebrow"><span class="zh">今日题目</span><span class="en">Today's topic</span> · <span id="tdDate"></span></p>
+    <div class="td-kinds" id="tdKinds" role="group" aria-label="Topic type / 题目类型"></div>
+    <p class="td-q" id="tdQ" aria-live="polite"></p>
+    <p class="td-extra" id="tdExtra"></p>
+    <div class="td-btns">
+      <button type="button" class="td-go" id="tdGo" aria-pressed="false"></button>
+      <button type="button" class="tctl" id="tdNext"><span class="zh">换一个</span><span class="en">Another one</span></button>
+    </div>
+    <p class="td-news"><span class="zh"><strong>或者写今天的新闻：</strong>挑一条标题，写三段 —— 发生了什么、为什么重要、你怎么看。适合英语学习者的新闻：</span><span class="en"><strong>Or write about today's news:</strong> pick one headline and write three parts — what happened, why it matters, what you think. News for English learners:</span>
+      <a href="https://www.bbc.co.uk/learningenglish/english/features/lingohack" target="_blank" rel="noopener">BBC Learning English</a> ·
+      <a href="https://breakingnewsenglish.com/" target="_blank" rel="noopener">Breaking News English</a> ·
+      <a href="https://www.newsinlevels.com/" target="_blank" rel="noopener">News in Levels</a> ·
+      <a href="https://learningenglish.voanews.com/" target="_blank" rel="noopener">VOA Learning English</a></p>
+  </section>
+
+  <h3><span class="zh">更多点子（想不出来就从这里挑）</span><span class="en">More ideas (pick one if you're stuck)</span></h3>
   <ul class="plain">
     <li><span class="zh">今天解决了一个什么问题？怎么解决的？</span><span class="en">What problem did you solve today? How?</span></li>
     <li><span class="zh">给一个外行解释一件你懂的事（Home Assistant、eBay 发货流程、刷 Tasmota）</span><span class="en">Explain something you know to a beginner (Home Assistant, shipping on eBay, flashing Tasmota)</span></li>
@@ -594,6 +622,7 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
       t.classList.toggle('chosen',k===i);
     });
     if(save){ try{ localStorage.setItem(TIERKEY,String(i)) }catch(e){} }
+    if(tdGo) goLabel();   // "Write now" follows the chosen level's writing time
   }
   tiers.forEach(function(t,i){
     t.tabIndex=0;   // not role=button: the card holds its own buttons and links
@@ -608,6 +637,192 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
     if(!(saved>=0&&saved<tiers.length)) saved=tiers.findIndex(function(t){ return t.classList.contains('rec') });
     if(saved>=0) choose(saved,false);
   })();
+
+  /* ---------- today's topic ----------
+     Changes by itself every day — nothing to update. The weekday picks the kind (Sunday look
+     back, Monday school, Tuesday big question, Wednesday news, Thursday explain, Friday story,
+     Saturday history), and the week number picks which topic of that kind, so a topic comes
+     back only after about four months. Everyone gets the same topic on the same day.
+     News and history stay fresh through links to sites that change daily. Nothing is saved. */
+  var KINDS=[
+    {zh:'回顾这周', en:'Look back', list:[
+      ['这周什么做得好？什么没做好？下周你会改哪一点？','What went well this week, and what didn\'t? What will you change next week?'],
+      ['错题本里哪个错误这周又出现了？用正确的写法写 5 个句子。','Which mistake from your log showed up again this week? Write 5 sentences that use the right form.'],
+      ['这周你在课堂以外学到了什么？','What did you learn this week outside of class?'],
+      ['这周谁帮了你？怎么帮的？','Who helped you this week, and how?'],
+      ['挑出这周你写得最好的一句话，用三种不同的方式重写。','Pick the best sentence you wrote this week. Rewrite it three different ways.'],
+      ['这周什么事花的时间比该花的多？为什么？','What took more time this week than it should have? Why?'],
+      ['下周你最期待的三件事是什么？','What are three things you are looking forward to next week?'],
+      ['写一个你这周做的决定，它是对的吗？','Describe one decision you made this week. Was it the right one?'],
+      ['把你这一周写成一篇关于你的短新闻（用第三人称）。','Write your week as a short news report about yourself, in the third person.'],
+      ['这周你读了或看了什么？用 100 词总结。','What did you read or watch this week? Summarize it in 100 words.'],
+      ['你想养成的一个习惯是什么？怎样从很小的一步开始？','What is one habit you want to start? How can you start very small?'],
+      ['给这周打 1 到 10 分，并解释为什么是这个分数。','Rate your week from 1 to 10 and explain the number.'],
+      ['这周有什么让你骄傲的事，哪怕很小？','What are you proud of this week, even if it\'s small?'],
+      ['这周你一直在拖的事是什么？为什么？','What did you keep putting off this week? Why?'],
+      ['给一周后的自己写一封信。','Write a letter to yourself one week from now.'],
+      ['这周学的哪个词或句型你最想记住？用它写一段话。','Which new word or sentence pattern from this week do you most want to keep? Write a paragraph that uses it.']
+    ]},
+    {zh:'学校', en:'School', list:[
+      ['这周学到的哪件事让你意外？把它讲给一个缺课的同学听。','What did you learn this week that surprised you? Explain it to a classmate who missed it.'],
+      ['网课和面对面上课，哪个对你更有效？给两个理由。','Online class or in-person class: which works better for you? Give two reasons.'],
+      ['没有老师在身边自学时，什么能帮你专心，什么会让你分心？','Studying with no teacher in the room: what helps you focus, and what distracts you?'],
+      ['描述你学习的地方。你会改什么让它更好？','Describe the place where you study. What would you change to make it better?'],
+      ['挑一道你做错的作业题：你当时怎么做的，正确的做法是什么？','Pick one homework problem you got wrong. What did you do, and what is the right way?'],
+      ['如果每所大学都要加一门课，你会加什么？为什么？','If every college had to add one class, what should it be, and why?'],
+      ['大学课程一定要考试吗？如果不考，用什么代替？','Should college classes have exams at all? What would you use instead?'],
+      ['写一封邮件给老师，请他帮你解释一个你不懂的地方（礼貌、清楚、150 词以内）。','Write an email asking your instructor to explain something you don\'t understand (polite, clear, under 150 words).'],
+      ['用第二语言学习，最难的是什么？举一个例子。','What is the hardest part of studying in a second language? Give an example.'],
+      ['描述一位你遇到过的好老师。他/她具体做了什么？','Describe a good teacher you have had. What exactly did they do?'],
+      ['小组作业：有用还是不公平？用一次真实经历来说明。','Group projects: useful or unfair? Use one real experience.'],
+      ['好几个截止日期撞在一起时，你怎么安排这一周？','How do you plan your week when several deadlines land at once?'],
+      ['不用公式，用大白话解释一个你课上学的数学概念。','Explain one math idea from your class in plain words, without formulas.'],
+      ['少选几门课把它们学好，还是多选几门课早点毕业？','Is it better to take fewer classes and do them well, or more classes to finish sooner?'],
+      ['新同学开学第一周最需要知道什么？','What should a new student know in their first week at your college?'],
+      ['学校该不该允许用 AI 写作业？界线应该划在哪里？','Should colleges allow AI tools for homework? Where would you draw the line?']
+    ]},
+    {zh:'想一想', en:'Big question', list:[
+      ['样样都会一点好，还是只把一件事做到最好？','Is it better to be good at many things, or excellent at one?'],
+      ['什么让一个地方有「家」的感觉？','What makes a place feel like home?'],
+      ['你宁愿知道未来，还是改变过去？为什么？','Would you rather know the future or change the past? Why?'],
+      ['有什么规则你觉得应该有，但现在没有？','What is a rule you think should exist but doesn\'t?'],
+      ['打破规则有没有可能是对的？举一个例子。','Is it ever right to break a rule? Give an example.'],
+      ['「成功」对你来说是什么？这个想法变过吗？','What does "success" mean to you? Has that changed over time?'],
+      ['人从失败里学得多，还是从成功里学得多？','Do people learn more from failure or from success?'],
+      ['每个人都应该会的一项基本技能是什么？','What is one basic skill everyone should have?'],
+      ['空闲时间什么都不做，算不算浪费？','Is free time wasted if you do nothing "useful" with it?'],
+      ['大多数人相信、但你不同意的一件事是什么？','What is something most people believe that you disagree with?'],
+      ['如果能给五年前的自己发一条消息，你会写什么？','If you could send one message to yourself five years ago, what would it say?'],
+      ['存钱好，还是把钱花在经历上好？','Is it better to save money or spend it on experiences?'],
+      ['怎样才算一个好朋友？举一个例子。','What makes a good friend? Use an example.'],
+      ['科技让人更亲近，还是更孤单？','Is technology making people more connected or more alone?'],
+      ['如果明天开始不用工作也有钱，你会做什么？','If you had enough money and never had to work again, what would you do with your days?'],
+      ['一个人的性格是天生的，还是后来养成的？','Is a person\'s character something they are born with, or something they build?']
+    ]},
+    {zh:'新闻话题', en:'In the news', list:[
+      ['有些学校上课禁止用手机。好不好？写一个支持的理由、一个反对的理由，再写你的看法。','Some schools ban phones in class. Give one reason for, one reason against, then your own view.'],
+      ['AI 现在能写文章、写代码。学校应该怎么应对？','AI can now write essays and code. How should schools respond?'],
+      ['有些公司在试一周四天工作制。在你熟悉的工作里行得通吗？','Some companies are trying a four-day work week. Would it work at a job you know?'],
+      ['上大学越来越贵。还值得吗？','College keeps getting more expensive. Is it still worth it?'],
+      ['社交媒体该不该有最低年龄？几岁？为什么？','Should social media have a minimum age? What age, and why?'],
+      ['很多城市禁用一次性塑料袋。真的有用吗？','Many cities have banned single-use plastic bags. Does it really help?'],
+      ['电动车：你会买吗？是什么让人还在犹豫？','Electric cars: would you buy one? What is stopping people?'],
+      ['在家办公：对员工好、对公司不好，还是两者都好？','Working from home: better for workers, worse for companies, or good for both?'],
+      ['你所在的地区该不该提高最低工资？谁得利，谁吃亏？','Should the minimum wage go up where you live? Who wins and who loses?'],
+      ['各国每年花很多钱探索太空。这些钱该不该用在别处？','Countries spend billions exploring space. Should that money go somewhere else?'],
+      ['自动驾驶汽车已经在公共道路上测试。你敢坐吗？','Self-driving cars are being tested on public roads. Would you ride in one?'],
+      ['网购让很多本地小店关门。这是个问题吗？','Online shopping is closing many local shops. Is that a problem?'],
+      ['公共交通应该免费吗？','Should public transport be free?'],
+      ['有些国家法律规定必须投票。这样好吗？','Some countries make voting required by law. Is that a good idea?'],
+      ['免费 App 收集你的数据作为交换，可以接受吗？','Free apps collect your data in return. Is that a fair deal?'],
+      ['很多城市房租一直涨。如果你来解决，你会先试什么？','Rents keep rising in many cities. What is one fix you would try first?']
+    ]},
+    {zh:'讲清楚', en:'Explain it', list:[
+      ['解释一样你每天都用的东西是怎么工作的（Wi‑Fi、冰箱、智能插座……）。','Explain how something you use every day works (Wi‑Fi, a fridge, a smart plug…).'],
+      ['一步一步解释怎么在网上卖掉一样东西。','Explain, step by step, how to sell something online.'],
+      ['为一件你常做的事写说明书 —— 陌生人照着做也能做成。','Write instructions for a task you do often, so a stranger could follow them.'],
+      ['向从没试过的人介绍你的一个爱好。','Explain one of your hobbies to someone who has never tried it.'],
+      ['教一位长辈怎么设置一个智能家居设备。','Explain to an older relative how to set up a smart home device.'],
+      ['解释两件人们常搞混的事的区别（天气和气候、Wi‑Fi 和网络……）。','Explain the difference between two things people often mix up (weather and climate, Wi‑Fi and the internet…).'],
+      ['写一道你拿手的菜的做法 —— 不准一直用 "then"。','Write a recipe you know well, step by step — without using "then" again and again.'],
+      ['解释怎么解决一个常见问题（电脑变慢、App 卡住、自行车掉链）。','Explain how to fix a common problem (a slow computer, a frozen app, a bike chain that fell off).'],
+      ['给新同学解释学校怎么选课、注册。','Explain to a new student how class registration works at your college.'],
+      ['解释一个你母语里很难翻成英文的词。','Explain a word from your first language that has no good English translation.'],
+      ['解释什么是预算，以及学生怎么做一份预算。','Explain what a budget is and how a student could make one.'],
+      ['写一段路线说明，让访客从你家走到学校不会迷路。','Give directions from your home to your school so a visitor won\'t get lost.'],
+      ['解释一个你离不开的工具或 App，说明为什么。','Explain one tool or app you can\'t live without, and why.'],
+      ['向从没玩过的人解释一项运动或游戏的规则。','Explain the rules of a sport or game to someone who has never played.'],
+      ['给出五条上网安全建议，每条都说明原因。','Give five tips for staying safe online, with a reason for each.'],
+      ['解释你现在在学的东西，以及为什么学它。','Explain what you are studying now, and why.']
+    ]},
+    {zh:'讲故事', en:'Story', list:[
+      ['描述这个月吃过最好的一顿饭 —— 用上五种感官。','Describe the best meal you had this month. Use all five senses.'],
+      ['讲一次出了问题、最后被你解决的经历。','Tell the story of a time something went wrong and you fixed it.'],
+      ['描述一个你常见到、却从没说过话的人。','Describe someone you see often but have never spoken to.'],
+      ['写一个童年时的地方。你最先想起的是什么？','Write about a place from your childhood. What do you remember first?'],
+      ['把今天早上发生的事一分钟一分钟地写下来。','Describe this morning in exact detail, minute by minute.'],
+      ['讲一次你迷路的经历。','Tell the story of a time you got lost.'],
+      ['描述手机里的一张照片，以及它背后的故事。','Describe one photo on your phone and the story behind it.'],
+      ['写你第一天去新学校或新工作的经历。','Write about your first day at a new school or a new job.'],
+      ['描述窗外的景色 —— 不准用 good、nice、very。','Describe the view from your window — without good, nice or very.'],
+      ['讲一样对你很重要的东西的故事。','Tell the story of something you own that matters to you.'],
+      ['写一次你对某个人改变看法的经历。','Write about a time you changed your mind about someone.'],
+      ['描述一个你每天都会听到的声音，它对你意味着什么？','Describe a sound you hear every day. What does it mean to you?'],
+      ['写这周的一个小胜利。','Write about one small win you had this week.'],
+      ['讲一个发生在公交车、火车或车里的故事。','Tell a story that happened on a bus, a train or in a car.'],
+      ['描述今天的天气，假装读者从没见过这种天气。','Describe today\'s weather for a reader who has never seen it.'],
+      ['写一次你帮助陌生人、或陌生人帮助你的经历。','Write about a time you helped a stranger, or a stranger helped you.']
+    ]},
+    {zh:'历史', en:'History', list:[
+      ['印刷术（约 1440 年，古腾堡）改变了谁能读书。今天有什么发明在做同样的事？','The printing press (Gutenberg, around 1440) changed who could read and learn. What invention is doing the same thing today?'],
+      ['1969 年人类第一次登月。为什么人们到现在还在谈论它？','People first walked on the Moon in 1969. Why do people still talk about it today?'],
+      ['丝绸之路连接中国和欧洲好几百年。今天有哪些东西在「新的丝绸之路」上流动？','The Silk Road linked China and Europe for centuries. What travels along today\'s "silk roads"?'],
+      ['想象一个没有电的晚上，100 多年前的人是怎么过的？','Imagine an evening more than 100 years ago, before homes had electricity. How did people spend it?'],
+      ['挑一位你敬佩的历史人物：他/她做了什么？你想问他/她什么？','Pick a person from history you admire. What did they do, and what would you ask them?'],
+      ['柏林墙在 1989 年倒下。人与人之间的墙为什么会被建起来，又为什么会被推倒？','The Berlin Wall fell in 1989. Why do walls between people get built — and why do they come down?'],
+      ['问一位长辈经历过的一件大事，把他/她的故事写下来。','Ask an older family member about a big event they lived through. Write their story.'],
+      ['你对自己家乡或所在城市的历史了解多少？你想知道什么？','What do you know about the history of your hometown or city? What would you like to find out?'],
+      ['长城修了好几个世纪。值得吗？','The Great Wall of China took centuries to build. Was it worth it?'],
+      ['互联网最早是 1969 年的一个小网络（ARPANET）。它在你的一生里变了多少？','The internet began as a small network called ARPANET in 1969. How has it changed during your own life?'],
+      ['过去 200 年的发明里，哪一样你最离不开？','Of all the inventions of the past 200 years, which could you least live without?'],
+      ['古埃及人没有现代机器也建成了金字塔。你觉得他们是怎么做到的？','The ancient Egyptians built the pyramids without modern machines. How do you think they did it?'],
+      ['奥运会起源于古希腊。为什么今天各国还这么在乎它？','The Olympic Games began in ancient Greece. Why do countries still care so much about them?'],
+      ['如果能回到历史上任何一个时代待一天，你选哪个？为什么？','If you could spend one day in any period of history, which would you choose, and why?'],
+      ['美国女性在 1920 年获得投票权（第 19 条修正案）。为什么权利的改变常常需要很长时间？','U.S. women won the right to vote in 1920 (the 19th Amendment). Why do changes in rights often take so long?'],
+      ['工业革命让人们从农场走进工厂。今天有什么类似的大变化正在发生？','The Industrial Revolution moved people from farms to factories. What similar big change is happening now?'],
+      ['写一个你家的传统：它是怎么来的？','Write about a family tradition. Where did it come from?'],
+      ['我们为什么要学历史？说出你真实的想法。','Why should we study history at all? Give your honest answer.']
+    ]}
+  ];
+  var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var td={day:-1, kind:0, shift:0},
+      tdBox=document.getElementById('today'), tdQ=document.getElementById('tdQ'), tdExtra=document.getElementById('tdExtra'),
+      tdDate=document.getElementById('tdDate'), tdKinds=document.getElementById('tdKinds'),
+      tdGo=document.getElementById('tdGo'), tdNext=document.getElementById('tdNext'), kindBtns=[];
+  function both(zh,en){ return '<span class="zh">'+zh+'</span><span class="en">'+en+'</span>' }
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+  // Day number from the visitor's own calendar date, so the topic changes at their midnight.
+  function today(){ var d=new Date(); return {d:d, n:Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)} }
+  function showTopic(){
+    var k=KINDS[td.kind], week=Math.floor((td.day+4)/7);   // weeks start on Sunday
+    var t=k.list[(week+td.shift)%k.list.length];
+    tdQ.innerHTML=both(esc(t[0]),esc(t[1]));
+    kindBtns.forEach(function(b,i){ b.setAttribute('aria-pressed',String(i===td.kind)) });
+    if(k.en==='History'){
+      var d=today().d, md=MONTHS[d.getMonth()]+'_'+d.getDate();
+      var a='<a href="https://en.wikipedia.org/wiki/Wikipedia:Selected_anniversaries/'+md+'" target="_blank" rel="noopener">';
+      tdExtra.innerHTML=both('或者：看看 '+a+'历史上的今天</a>（英文维基百科），挑一件事写。','Or: see '+a+'what happened on this day in history</a> (Wikipedia) and write about one event.');
+    } else tdExtra.innerHTML='';
+  }
+  function setDay(){
+    var t=today(); if(t.n===td.day) return;
+    td.day=t.n; td.kind=t.d.getDay(); td.shift=0;
+    tdDate.innerHTML=both((t.d.getMonth()+1)+' 月 '+t.d.getDate()+' 日', MONTHS[t.d.getMonth()]+' '+t.d.getDate());
+    showTopic();
+  }
+  KINDS.forEach(function(k,i){
+    var b=document.createElement('button');
+    b.type='button'; b.className='td-kind'; b.innerHTML=both(k.zh,k.en);
+    b.addEventListener('click',function(){ td.kind=i; td.shift=0; showTopic() });
+    tdKinds.appendChild(b); kindBtns.push(b);
+  });
+  tdNext.addEventListener('click',function(){ td.shift++; showTopic() });
+  // "Write now" uses the writing time of the level you picked (10 / 15 / 20 min).
+  function writeMins(){
+    var t=document.querySelector('.tier.chosen .tbtn') || document.querySelector('.tier.rec .tbtn');
+    return t ? t._mins : 15;
+  }
+  tdGo._task=tdQ;
+  function goLabel(){
+    tdGo._mins=writeMins();
+    tdGo.innerHTML=both('✍️ 现在写 · '+tdGo._mins+' 分钟','✍️ Write now · '+tdGo._mins+' min');
+  }
+  tdGo.addEventListener('click',function(){
+    if(tdGo.getAttribute('aria-pressed')==='true'){ stop(); return }
+    goLabel(); start(tdGo);
+  });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) setDay() });   // left open past midnight
+  setDay(); goLabel(); tdBox.hidden=false;
 
   /* ---------- switching language without losing a running timer ---------- */
   function setLang(l){

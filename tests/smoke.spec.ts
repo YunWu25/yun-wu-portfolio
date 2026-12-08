@@ -78,12 +78,15 @@ test('Math and Writing Lab frames load and follow the language switch', async ({
 
   await page.goto('/writing-lab');
   const lab = page.frameLocator('#content-container iframe');
-  await expect(lab.locator('.intro')).toContainText('Pick a level');
+  await expect(lab.locator('.intro .en')).toBeVisible();
+  await expect(lab.locator('.intro .en')).toContainText('Pick the level');
   await page
     .locator('button:visible', { hasText: /^中文$/ })
     .first()
     .click();
-  await expect(lab.locator('.intro')).toContainText('挑一个强度');
+  await expect(lab.locator('.intro .zh')).toBeVisible();
+  await expect(lab.locator('.intro .zh')).toContainText('最累的那天');
+  await expect(lab.locator('.intro .en')).toBeHidden();
 });
 
 // Every page in the menu must be reachable. The desktop Home sub-menu has a height limit
