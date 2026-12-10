@@ -24,12 +24,6 @@ npm run build && npx wrangler pages dev dist  # Test Cloudflare Pages Functions 
 
 ## Architecture
 
-### Frontend Stack
-- React 19 + TypeScript with Vite
-- Tailwind CSS v4 (via @tailwindcss/vite plugin)
-- React Router v7 for client-side routing
-- Three.js with @react-three/fiber for 3D elements
-
 ### Backend / Infrastructure
 - Cloudflare Pages for hosting (deployed at yunwustudio.com)
 - Cloudflare Pages Functions (serverless API in `functions/` directory)
@@ -47,30 +41,6 @@ npm run build && npx wrangler pages dev dist  # Test Cloudflare Pages Functions 
 - Splash screen shown state: `sessionStorage`
 
 **Splash/Content Transition**: The app uses scroll/swipe gesture detection in `App.tsx` to transition between splash screen overlay and main content. Thresholds are configured in `constants.ts`.
-
-### Project Layout
-- `components/` - React components (page views, UI elements)
-- `components/admin/` - Admin portal for photo metadata management
-- `functions/api/` - Cloudflare Pages Functions (serverless API endpoints)
-- `public/images/` - Static assets
-- `styles.ts` - Design system constants
-- `types.ts` - TypeScript type definitions
-- `constants.ts` - App configuration values
-
-### TypeScript Configuration
-Strict mode with additional checks enabled:
-- `noUnusedLocals`, `noUnusedParameters`
-- `noImplicitReturns`, `noFallthroughCasesInSwitch`
-- `noUncheckedIndexedAccess`
-- Path alias: `@/*` maps to project root
-
-### ESLint Rules
-Uses typescript-eslint strict type-checked config with:
-- `@typescript-eslint/no-explicit-any`: error
-- `@typescript-eslint/prefer-nullish-coalescing`: error
-- `@typescript-eslint/prefer-optional-chain`: error
-- `@typescript-eslint/no-floating-promises`: error (ignoreVoid: true)
-- React Hooks and React Refresh plugins enabled
 
 ## Dependency maintenance
 

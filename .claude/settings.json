@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env*)",
+      "Bash(git push -f*)",
+      "Bash(git push --force*)",
+      "Bash(npm audit fix --force*)"
+    ]
+  }
+}
