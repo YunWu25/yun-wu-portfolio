@@ -58,6 +58,7 @@ main 分支即线上。合并后自动部署，有 build 检查。
 
 - 不进构建的（CLAUDE.md、README、注释、.gitignore）→ 直接提交 main
 - 只改内容（文字、图片、链接）→ 直接提交 main
+  - 直接提交的 JSON（如 `public/special-days.json`、手改的 `events.json`）提交前先检查一次格式：`python3 -m json.tool 文件 > /dev/null`。build 不检查 `public/` 里的文件，少一个逗号线上就坏
 - 新增或删除页面、改组件或样式、动 package.json 或构建配置 → 开分支 + PR，等 build 绿了再合
 - 推完把 PR 链接给我
 - 大改动（新页面、一次改很多文件）前，先给我分步计划，等我确认再动手（我也可以按 Shift+Tab 进 Plan Mode）
@@ -65,7 +66,7 @@ main 分支即线上。合并后自动部署，有 build 检查。
 - 工作记录只写在这个 CLAUDE.md（不另建工作日志或其他文档）：每做完一件事，在「页面」下对应页面补一两行 —— 做了什么、为什么、以后要注意什么
 
 ## 页面
-- 各工具页（/math、/writing-lab 等）顶部介绍要长得一样：一段文字、同样大小和灰色、重点词用珊瑚色粗体，不要再加一行小字。改完和 /math 截图对比
+- 各工具页（/math、/writing-lab 等）顶部介绍要长得一样：一段文字、同样大小和灰色、重点词用珊瑚色粗体，不要再加一行小字。改完和 /math 截图对比。样式在各页面自己的 HTML 里（不在 TSX 或 `styles.ts`）：照抄 `public/math-drill/index.html` 的 `.intro` CSS
 - /math — 数学反应速度测试，单文件，无依赖（`public/math-drill/index.html`，由 `components/MathDrill.tsx` 用 iframe 嵌入）
   - 题库写在页面代码里（各 `xxxBank()`），不会自动更新，也**不做自动加题**（错的答案会让人记错）。加题/改题：写进对应 bank，跑 `npx playwright test tests/math-answers.spec.ts`（自动重算能算的答案），并把页面上的「题库更新于」日期（`updated:` 文案）改成当月；走分支 + PR
   - 记录只存在访客自己的浏览器（`mathdrill.v1`），网站不收集任何答题数据；「按类别看」、下载记录、相关题（同一组数）、下一步建议都只用本地记录
