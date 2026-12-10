@@ -122,7 +122,10 @@ body {
   }
   45%,
   55% {
-    transform: translateY(calc(-100% + 100px));
+    /* Stop when the picture's bottom meets the screen's bottom (100cqh = the
+       laptop screen's height; the screen is a size container in Design.tsx).
+       A fixed 100px went too far and left the screen half white. */
+    transform: translateY(calc(-100% + 100cqh));
   }
   90%,
   100% {

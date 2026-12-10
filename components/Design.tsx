@@ -45,7 +45,7 @@ const LaptopMockup: React.FC<{ project: Project }> = ({ project }) => {
             display, which doesn't switch color scheme with the page */}
         <div
           className="relative overflow-hidden bg-white rounded-md flex items-center justify-center"
-          style={{ aspectRatio: '16/10' }}
+          style={{ aspectRatio: '16/10', containerType: 'size' }}
         >
           {project.displayText ? (
             <div className="flex flex-col items-center justify-center text-center px-2">
