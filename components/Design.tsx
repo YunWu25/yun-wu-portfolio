@@ -162,8 +162,8 @@ const Design: React.FC<DesignProps> = ({ language }) => {
       type: 'Web',
       role: 'Designer',
       link: '/math',
-      imageType: 'png',
-      image: '/images/design/math-web.png',
+      imageType: 'gif',
+      image: '/images/design/math-web.gif',
     },
     {
       title: 'Eye Care',
