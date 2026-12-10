@@ -34,3 +34,5 @@ dist-ssr
 # Wrangler (Cloudflare local dev)
 .wrangler/
 .dev.vars
+# Personal Claude Code settings (stay on this computer)
+.claude/settings.local.json
