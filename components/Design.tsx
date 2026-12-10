@@ -287,7 +287,7 @@ const Design: React.FC<DesignProps> = ({ language }) => {
       title: 'CGH',
       type: 'EHCS',
       role: 'UI/UX Designer',
-      link: 'https://media.yunwustudio.com/public/design/CGH%20EHCS.jpg',
+      link: null,
       imageType: 'jpg',
     },
     {
