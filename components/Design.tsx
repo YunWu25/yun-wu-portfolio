@@ -139,6 +139,14 @@ const Design: React.FC<DesignProps> = ({ language }) => {
   // Project data
   const projects: Project[] = [
     {
+      title: 'Trouble Maker',
+      type: 'Web',
+      role: 'Designer',
+      link: '/trouble-maker',
+      imageType: 'jpg',
+      image: '/images/design/trouble-maker-web.jpg',
+    },
+    {
       title: 'Math',
       type: 'Web',
       role: 'Designer',
