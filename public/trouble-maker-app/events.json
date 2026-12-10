@@ -268,5 +268,55 @@
   "text_en": "Make the most of a rare winter warm spell: walk one complete route in your city (a riverbank, an old street or a whole bus line) and take a photo every half mile.",
   "from": "2027-01-01",
   "to": "2027-01-15"
+ },
+ {
+  "id": "auto-2026-12-mid-01",
+  "lv": "s",
+  "ev": "本月热点",
+  "ev_en": "This month's buzz",
+  "text": "“夯爆了”入选年度十大流行语：挑一件家里最不起眼的东西（拖鞋、漏勺都行），一本正经地给它写一段三句话的颁奖词，最后一句必须是“夯爆了”。",
+  "text_en": "“Hang bao le” (roughly, “absolutely killing it”) made China's top 10 buzzwords of 2026: pick the humblest object in your home, like a slipper or a colander, and write it a solemn three-sentence award speech that ends with “absolutely killing it.”",
+  "from": "2026-12-10",
+  "to": "2026-12-31"
+ },
+ {
+  "id": "auto-2026-12-mid-02",
+  "lv": "s",
+  "ev": "本月热点",
+  "ev_en": "This month's buzz",
+  "text": "“中国购物开箱”成了年度流行语，但你不许买新的：找一件在家里放了三年以上的东西，装进盒子，录一段 1 分钟的开箱视频，假装第一次见到它。",
+  "text_en": "“China Haul” unboxing videos are one of the year's big buzzwords, but you can't buy anything: put something you've owned for 3+ years in a box and film a 1-minute unboxing as if you've never seen it before.",
+  "from": "2026-12-10",
+  "to": "2026-12-31"
+ },
+ {
+  "id": "auto-2026-12-mid-03",
+  "lv": "m",
+  "ev": "本月热点",
+  "ev_en": "This month's buzz",
+  "text": "年度流行语“手搓”挑战：本来打算花钱买的一样小东西（书签、收纳盒、手机支架），改用家里的废纸盒手搓一个，并且真的用上一整天。",
+  "text_en": "China's buzzword “shoucuo” means making it by hand from scratch: take one small thing you'd normally buy (a bookmark, an organizer, a phone stand), build it from scrap cardboard, and actually use it for a whole day.",
+  "from": "2026-12-10",
+  "to": "2026-12-31"
+ },
+ {
+  "id": "auto-2026-12-mid-04",
+  "lv": "m",
+  "ev": "本月热点",
+  "ev_en": "This month's buzz",
+  "text": "《复仇者联盟》和《沙丘》的新片在美国定在 12 月 18 日同一天上映，网友叫它“Dunesday”。你也来一次硬凑：挑两部完全不搭的老电影，合成一部新片，画一张海报，再用 30 秒把剧情讲给朋友听。",
+  "text_en": "The new Avengers and Dune movies are both set for December 18, and fans call it “Dunesday.” Make your own mash-up: pick two old movies that don't belong together, merge them into one, draw the poster, and pitch the plot to a friend in 30 seconds.",
+  "from": "2026-12-10",
+  "to": "2026-12-31"
+ },
+ {
+  "id": "auto-2026-12-mid-05",
+  "lv": "m",
+  "ev": "本月热点",
+  "ev_en": "This month's buzz",
+  "text": "12 月是流星季，双子座流星雨 13 到 14 日夜里最旺：挑一个晴朗的晚上穿暖和，在阳台或院子里看 20 分钟天。看到流星就许一个特别小的愿望；没看到，就把最亮的那颗星用你的名字命名。",
+  "text_en": "December is meteor season, with the Geminids peaking on the night of December 13–14: pick a clear night, bundle up, and watch the sky from your balcony or yard for 20 minutes. If you spot a meteor, make a very tiny wish; if not, name the brightest star after yourself.",
+  "from": "2026-12-10",
+  "to": "2026-12-31"
  }
 ]
