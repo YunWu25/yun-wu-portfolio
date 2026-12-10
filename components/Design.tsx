@@ -170,7 +170,8 @@ const Design: React.FC<DesignProps> = ({ language }) => {
       type: 'Web',
       role: 'Designer',
       link: '/eye-care',
-      imageType: 'png',
+      imageType: 'gif',
+      image: '/images/design/eye-care-web.gif',
     },
     {
       title: 'Let\'s Game',
