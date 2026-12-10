@@ -12,7 +12,9 @@
    All 570 words, in 10 sublists. Sublist 1 is written in this page; 2–10 come from
    awl-words.json the first time one is opened (then the browser keeps it).
    Progress is kept in this browser, one key per sublist: "awl1.local" … "awl10.local";
-   the open sublist is "awl.sublist". */
+   the open sublist is "awl.sublist" (a number, or "mine").
+   The "Mine" tab holds the visitor's own words: "mywords.v1" = {v:1, list:[[word, similar words, how they differ]], state}.
+   Like everything else here it never leaves the browser; Download / Load my words make a backup file. */
 [hidden]{display:none!important}
 /* ---- two languages: each text is written as <span class="zh"> + <span class="en"> ---- */
 html[lang="en"] .zh{display:none!important}
@@ -109,6 +111,38 @@ textarea::placeholder{color:var(--faint)}
 .sbtn[data-v="1"][aria-pressed="true"]{background:var(--learn);border-color:var(--learn);color:#fff}
 .sbtn[data-v="0"][aria-pressed="true"]{background:var(--soft);border-color:var(--line2);color:var(--fg)}
 
+/* ---- My words (tab "Mine"): your own words, saved as "mywords.v1" ---- */
+.addbox{border:1px solid var(--line2);border-radius:12px;padding:24px;margin:32px 0 0}
+.addbox h2{font-size:20px;font-weight:400;color:var(--fg);margin:0 0 4px;line-height:1.4}
+.addbox .hint{font-size:16px;color:var(--muted);margin:0 0 18px;line-height:1.7}
+.addform{display:grid;grid-template-columns:1fr 2fr;gap:0 16px}
+.fld{display:block;min-width:0}
+.fld.wide{grid-column:1/-1}
+.fld .lbl{display:block}
+.fld input{font-family:var(--font);font-size:16px;font-weight:300;width:100%;background:var(--bg);color:var(--fg);
+  border:1px solid var(--line2);border-radius:8px;padding:9px 12px;margin:0 0 16px}
+.fld input:focus{border-color:var(--coral);outline:none}
+.fld input::placeholder{color:var(--faint)}
+.fld textarea{min-height:3.2rem;margin-bottom:12px}
+.add-acts{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.go{font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;line-height:1.5;background:var(--coral);color:var(--on-coral);
+  border:1px solid var(--coral);border-radius:8px;padding:7px 20px}
+.mini{font-family:var(--font);font-size:14px;font-weight:400;cursor:pointer;line-height:1.5;background:transparent;color:var(--muted);
+  border:none;padding:2px 0}
+.mini:hover,.lnk:hover{color:var(--coral)}
+.mine-tools{display:flex;gap:20px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);margin:20px 0 0;padding:14px 0 0;font-size:14px;color:var(--faint)}
+.mine-tools label{cursor:pointer}
+.mine-msg{font-size:14px;color:var(--coral);margin:8px 0 0;min-height:1.5em}
+.awlhit{font-size:14px;color:var(--muted);margin:-4px 0 14px;line-height:1.7}
+.lnk{font-family:var(--font);font-size:14px;cursor:pointer;background:var(--coral-soft);color:var(--coral);border:none;border-radius:6px;padding:1px 8px;margin:2px 4px 2px 0}
+.mine-acts{display:flex;gap:16px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin:10px 0 0}
+.mine-acts .look{margin-right:auto;display:flex;gap:16px}
+.look a,.add-look a{font-size:14px;font-weight:400}
+.add-look{font-size:14px;color:var(--faint)}
+.add-look a{margin-left:10px}
+.go:focus-visible,.mini:focus-visible,.lnk:focus-visible,.fld input:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+@media (max-width:640px){ .addform{grid-template-columns:1fr} .addbox{padding:20px} }
+
 .empty{color:var(--muted);font-size:16px;padding:40px 0;text-align:center;grid-column:1/-1}
 .sync{font-size:14px;color:var(--faint);margin:28px 0 0}
 
@@ -131,11 +165,28 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
 <div class="wrap">
   <a class="back" href="index.html"><span class="zh">← 回到 Writing Lab</span><span class="en">← Back to Writing Lab</span></a>
 
-  <h1>AWL Sublist <span id="num">1</span></h1>
+  <h1 id="h1">AWL Sublist 1</h1>
   <p class="intro"><span class="zh">一周挑 <strong>5 个</strong>按「在练」，整周硬塞进每天的写作里。周日不看笔记造句 —— 写得出来就按「拿下」，写不出来留着下周。<strong>你的句子自己写</strong>，这一栏不给答案。</span><span class="en">Each week, pick <strong>5 words</strong> and mark them "Practicing", then force them into every day's writing. On Sunday, write a sentence for each without notes — if you can, mark it "Mastered"; if not, keep it for next week. <strong>Write your own sentences</strong> — this page doesn't give answers.</span></p>
 
   <div class="tabs" id="tabs" role="group" aria-label="Sublist"></div>
   <p class="tabs-note"><span class="zh">570 个词分 10 组，1 最常用。一组一组往下学，每组的进度分开保存。</span><span class="en">570 words in 10 sublists; 1 is the most common. Work down in order — each sublist keeps its own progress.</span></p>
+
+  <section class="addbox" id="addBox" hidden>
+    <h2><span class="zh">加一个你新学的词</span><span class="en">Add a word you just learned</span></h2>
+    <p class="hint"><span class="zh">意思相近的词常常不是完全一样 —— 写下<strong>它们有什么不同</strong>，比只记「差不多」有用得多。</span><span class="en">Words with a similar meaning are rarely exactly the same — writing down <strong>how they're different</strong> helps much more than "they're about the same".</span></p>
+    <form class="addform" id="addForm" autocomplete="off">
+      <label class="fld"><span class="lbl"><span class="zh">新词</span><span class="en">New word</span></span><input id="fW" maxlength="60" required></label>
+      <label class="fld"><span class="lbl"><span class="zh">意思相近的词（用逗号隔开）</span><span class="en">Similar words (separate with commas)</span></span><input id="fS" maxlength="200"></label>
+      <label class="fld wide"><span class="lbl"><span class="zh">有什么不同（可以不填）</span><span class="en">How they're different (optional)</span></span><textarea id="fD" maxlength="300"></textarea></label>
+      <div class="add-acts"><button class="go" type="submit" id="fGo"></button><button class="mini" type="button" id="fCancel" hidden></button><span class="add-look" id="fLook" hidden></span></div>
+    </form>
+    <div class="mine-tools">
+      <button class="mini" type="button" id="mDown"><span class="zh">⬇ 下载我的词（备份）</span><span class="en">⬇ Download my words (backup)</span></button>
+      <label class="mini"><span class="zh">⬆ 载入我的词</span><span class="en">⬆ Load my words</span><input type="file" id="mLoad" accept=".json,application/json" hidden></label>
+      <span><span class="zh">只存在这台设备的浏览器里，换设备时用这两个按钮。</span><span class="en">Saved only in this device's browser — use these to keep a copy or move to another device.</span></span>
+    </div>
+    <p class="mine-msg" id="mineMsg" role="status"></p>
+  </section>
 
   <div class="bar">
     <div class="bar-top">
@@ -224,30 +275,45 @@ var WORDS=[
 var LANG=document.documentElement.lang==='en'?'en':'zh';
 var STR={
   zh:{fam:'词族',col:'搭配',mine:'你的句子',ph:'用这个词写一句关于你自己的话…',st:['没学','在练','拿下'],
-      noFam:'（没有常用的其他词形）',empty:'这一类还没有词。换个筛选看看。',offline:'词表没加载出来。检查一下网络，再点一次这一组。',noSave:'这台浏览器不让保存，刷新后改动会丢。'},
+      noFam:'（没有常用的其他词形）',empty:'这一类还没有词。换个筛选看看。',offline:'词表没加载出来。检查一下网络，再点一次这一组。',noSave:'这台浏览器不让保存，刷新后改动会丢。',
+      mineTab:'我的',mineTitle:'我的词',sim:'意思相近',diff:'有什么不同',none:'（还没写）',inAwl:'在 AWL 里：',sub:'第 %n 组',
+      edit:'修改',del:'删除',delAsk:'删除「%s」？',add:'加进去',save:'保存修改',cancel:'取消',look:'查词典',cmp:'比较近义词',lookW:'查「%s」：',
+      phW:'例如 schedule',phS:'例如 calendar, agenda',phD:'例如 schedule = 什么时候做什么；calendar = 日期；agenda = 会议要讨论的事',
+      added:'加好了：%s',saved:'改好了：%s',mineEmpty:'还没有你的词。在上面加第一个吧。',loaded:'载入完成：新增 %n 个词。',badFile:'这个文件读不了。请选之前「下载我的词」存下的 .json 文件。'},
   en:{fam:'Word family',col:'Collocations',mine:'Your sentence',ph:'Write a sentence about yourself with this word…',st:['Not started','Practicing','Mastered'],
-      noFam:'(no other common forms)',empty:'No words here yet. Try another filter.',offline:"Couldn't load the words. Check your connection and tap this sublist again.",noSave:"This browser won't let the page save; changes will be lost on refresh."}
+      noFam:'(no other common forms)',empty:'No words here yet. Try another filter.',offline:"Couldn't load the words. Check your connection and tap this sublist again.",noSave:"This browser won't let the page save; changes will be lost on refresh.",
+      mineTab:'Mine',mineTitle:'My words',sim:'Similar words',diff:"How they're different",none:'(not written yet)',inAwl:'In the AWL:',sub:'Sublist %n',
+      edit:'Edit',del:'Delete',delAsk:'Delete "%s"?',add:'Add word',save:'Save changes',cancel:'Cancel',look:'Look it up',cmp:'Compare',lookW:'Look up "%s":',
+      phW:'e.g. schedule',phS:'e.g. calendar, agenda',phD:'e.g. schedule = when things happen; calendar = the days and dates; agenda = topics for a meeting',
+      added:'Added: %s',saved:'Saved: %s',mineEmpty:'No words of your own yet. Add your first one above.',loaded:'Loaded: %n new words.',badFile:"Can't read this file. Choose a .json file saved with \"Download my words\"."}
 };
 function t(k){ return STR[LANG][k] }
 
 /* ---------- sublists ---------- */
 var LISTS={1:WORDS}, SIZE={1:60,2:60,3:60,4:60,5:60,6:60,7:60,8:60,9:60,10:30};
-var cur=1, LS='awl1.local';
+var cur=1, LS='awl1.local', MINE='mywords.v1';   // cur 0 = the "Mine" tab
 var state={}, filter='all', timers={};
-function key(n){ return 'awl'+n+'.local' }
-function load(n){ try{ return JSON.parse(localStorage.getItem(key(n))||'{}')||{} }catch(e){ return {} } }
+function key(n){ return n===0 ? MINE : 'awl'+n+'.local' }
+function readMine(){
+  try{ var o=JSON.parse(localStorage.getItem(MINE)||'{}')||{};
+       return {list:Array.isArray(o.list)?o.list:[], state:(o.state&&typeof o.state==='object')?o.state:{}} }
+  catch(e){ return {list:[],state:{}} }
+}
+function load(n){ if(n===0) return readMine().state; try{ return JSON.parse(localStorage.getItem(key(n))||'{}')||{} }catch(e){ return {} } }
+function size(n){ return n===0 ? readMine().list.length : SIZE[n] }
 function masteredIn(n){ var st=load(n), d=0; Object.keys(st).forEach(function(w){ if(st[w]&&st[w].s===2) d++ }); return d }
 function tabs(){
   var box=document.getElementById('tabs'); box.innerHTML='';
-  for(var n=1;n<=10;n++){
-    var b=document.createElement('button'), d=masteredIn(n);
-    b.type='button'; b.className='tab'+(d>=SIZE[n]?' done':'');
+  [1,2,3,4,5,6,7,8,9,10,0].forEach(function(n){
+    var b=document.createElement('button'), d=masteredIn(n), z=size(n);
+    b.type='button'; b.className='tab'+(z&&d>=z?' done':'');
+    b.setAttribute('data-n',String(n));
     b.setAttribute('aria-pressed',String(n===cur));
-    b.setAttribute('aria-label','Sublist '+n+' · '+d+' / '+SIZE[n]);
-    b.innerHTML=n+'<small>'+d+'/'+SIZE[n]+'</small>';
+    b.setAttribute('aria-label',(n===0?'My words':'Sublist '+n)+' · '+d+' / '+z);
+    b.innerHTML=(n===0?'<span class="zh">我的</span><span class="en">Mine</span>':n)+'<small>'+d+'/'+z+'</small>';
     (function(n){ b.addEventListener('click',function(){ openList(n,true) }) })(n);
     box.appendChild(b);
-  }
+  });
 }
 var wordsFile=null;   // one download for sublists 2–10, kept for the visit
 function getList(n){
@@ -261,22 +327,150 @@ function openList(n,save){
   document.getElementById('grid').innerHTML='';   // nothing typed while loading lands in the wrong list
   cur=n; LS=key(n); state=load(n); filter='all';
   document.querySelectorAll('.chip').forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-f')==='all' ? 'true':'false') });
-  document.getElementById('num').textContent=n;
-  document.getElementById('total1').textContent=SIZE[n];
-  document.getElementById('total2').textContent=SIZE[n];
-  document.title='AWL Sublist '+n+' · Writing Lab';
-  if(save){ try{ localStorage.setItem('awl.sublist',String(n)) }catch(e){} }
+  heading();
+  document.getElementById('total1').textContent=size(n);
+  document.getElementById('total2').textContent=size(n);
+  document.getElementById('addBox').hidden = n!==0;
+  if(n!==0) endEdit();
+  if(save){ try{ localStorage.setItem('awl.sublist',n===0?'mine':String(n)) }catch(e){} }
   tabs();
+  if(n===0){ WORDS=readMine().list; build(); awlIndex(); return }
   getList(n).then(function(list){ if(cur===n){ WORDS=list; build() } },
     function(){ if(cur===n){ document.getElementById('grid').innerHTML='<li class="empty">'+t('offline')+'</li>' } });
 }
+
+function heading(){
+  var h=cur===0 ? t('mineTitle') : 'AWL Sublist '+cur;
+  document.getElementById('h1').textContent=h;
+  document.title=h+' · Writing Lab';
+}
+
+/* ---------- My words ---------- */
+var AWLIX=null;   // every AWL headword and family form → [headword, sublist]; built once, for the "In the AWL" line
+function awlIndex(){
+  if(AWLIX) return;
+  getList(2).then(function(){
+    var ix={};
+    for(var n=1;n<=10;n++) (LISTS[n]||[]).forEach(function(r){
+      ix[r[0].toLowerCase()]=[r[0],n];
+      (r[1]||'').split(/\s*[·\/]\s*/).forEach(function(f){ f=f.trim().toLowerCase(); if(f && !ix[f]) ix[f]=[r[0],n] });
+    });
+    AWLIX=ix;
+    if(cur===0){ flush(); build() }
+  },function(){});
+}
+function awlFind(x){   // also finds American spellings of the (British) AWL forms
+  x=x.toLowerCase().trim();
+  return AWLIX[x] || AWLIX[x.replace(/iz/g,'is').replace(/yz/g,'ys')] || AWLIX[x.replace(/or(s|er|ers|ed|ing)?$/,'our$1')] || null;
+}
+function parts(s){ return String(s||'').split(/[,，、;；·\/]+/).map(function(x){ return x.trim() }).filter(Boolean) }
+function awlHits(row){
+  if(!AWLIX) return '';
+  var seen={}, out=[];
+  [row[0]].concat(parts(row[1])).forEach(function(x){
+    var h=awlFind(x); if(!h || seen[x.toLowerCase()]) return; seen[x.toLowerCase()]=1;
+    out.push('<button class="lnk" type="button" data-n="'+h[1]+'">'+esc(x)+(h[0].toLowerCase()!==x.toLowerCase()?' ('+esc(h[0])+')':'')+' · '+esc(t('sub').replace('%n',h[1]))+'</button>');
+  });
+  return out.length ? '<p class="awlhit">'+t('inAwl')+' '+out.join('')+'</p>' : '';
+}
+/* Dictionary links (open in a new tab; nothing is sent anywhere unless the learner clicks).
+   Cambridge: learner definitions, examples, US/UK sound; English–Chinese when the page is in Chinese.
+   Merriam-Webster: American, and many entries explain how near-synonyms differ ("Choose the Right Synonym"). */
+function dictLinks(w){
+  var c='https://dictionary.cambridge.org/dictionary/'+(LANG==='en'?'english':'english-chinese-simplified')+'/'+encodeURIComponent(w.toLowerCase().trim().replace(/\s+/g,'-'));
+  var m='https://www.merriam-webster.com/dictionary/'+encodeURIComponent(w.toLowerCase().trim());
+  return '<a href="'+esc(c)+'" target="_blank" rel="noopener noreferrer">'+t('look')+' ↗</a>'+
+         '<a href="'+esc(m)+'" target="_blank" rel="noopener noreferrer">'+t('cmp')+' ↗</a>';
+}
+function lookForm(){
+  var w=clean(document.getElementById('fW').value,60), box=document.getElementById('fLook');
+  box.hidden=!w;
+  box.innerHTML=w ? esc(t('lookW').replace('%s',w))+dictLinks(w) : '';
+}
+document.getElementById('fW').addEventListener('input',lookForm);
+function clean(s,max){ return String(s==null?'':s).replace(/\s+/g,' ').trim().slice(0,max) }
+function findWord(w){ w=String(w).toLowerCase(); for(var i=0;i<WORDS.length;i++) if(String(WORDS[i][0]).toLowerCase()===w) return i; return -1 }
+function msg(x){ document.getElementById('mineMsg').textContent=x }
+function persist(){
+  try{ localStorage.setItem(LS, JSON.stringify(cur===0 ? {v:1,list:WORDS,state:state} : state)) }
+  catch(e){ document.getElementById('sync').textContent=t('noSave') }
+}
+var editing=null;
+function formText(){
+  document.getElementById('fW').placeholder=t('phW');
+  document.getElementById('fS').placeholder=t('phS');
+  document.getElementById('fD').placeholder=t('phD');
+  document.getElementById('fGo').textContent=t(editing?'save':'add');
+  document.getElementById('fCancel').textContent=t('cancel');
+  lookForm();
+}
+function endEdit(){
+  editing=null; document.getElementById('addForm').reset();
+  document.getElementById('fCancel').hidden=true; formText();
+}
+function startEdit(w){
+  var i=findWord(w); if(i<0) return;
+  editing=WORDS[i][0];
+  document.getElementById('fW').value=WORDS[i][0];
+  document.getElementById('fS').value=WORDS[i][1]||'';
+  document.getElementById('fD').value=WORDS[i][2]||'';
+  document.getElementById('fCancel').hidden=false; formText(); msg('');
+  document.getElementById('addBox').scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('fW').focus({preventScroll:true});
+}
+document.getElementById('addForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var w=clean(document.getElementById('fW').value,60), sim=clean(document.getElementById('fS').value,200), d=clean(document.getElementById('fD').value,300);
+  if(!w) return;
+  flush();
+  var i=findWord(editing||w), j=findWord(w), was=editing;
+  if(j>=0 && j!==i && i>=0){ if(!state[WORDS[i][0]] && state[WORDS[j][0]]) state[WORDS[i][0]]=state[WORDS[j][0]]; delete state[WORDS[j][0]]; WORDS.splice(j,1); i=findWord(editing||w) }
+  if(i>=0){
+    var old=WORDS[i][0]; WORDS[i]=[w,sim,d];
+    if(old!==w && state[old]){ state[w]=state[old]; delete state[old] }
+  } else WORDS.unshift([w,sim,d]);
+  persist(); endEdit(); filter='all';
+  document.querySelectorAll('.chip').forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-f')==='all' ? 'true':'false') });
+  build(); tabs(); msg(t(was||i>=0?'saved':'added').replace('%s',w));
+});
+document.getElementById('fCancel').addEventListener('click',function(){ endEdit(); msg('') });
+document.getElementById('mDown').addEventListener('click',function(){
+  flush();
+  var m=readMine(), day=new Date(), ds=day.getFullYear()+'-'+('0'+(day.getMonth()+1)).slice(-2)+'-'+('0'+day.getDate()).slice(-2);
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'writing-lab-my-words',v:1,saved:ds,list:m.list,state:m.state},null,1)],{type:'application/json'}));
+  a.download='my-words-'+ds+'.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove() },1000);
+});
+document.getElementById('mLoad').addEventListener('change',function(e){
+  var input=e.target, f=input.files&&input.files[0];
+  input.value='';
+  if(!f) return;
+  if(f.size>2e6){ msg(t('badFile')); return }
+  f.text().then(function(txt){
+    var o=JSON.parse(txt), st=(o&&o.state&&typeof o.state==='object')?o.state:{}, added=0;
+    if(!o || !Array.isArray(o.list)) throw new Error('format');
+    flush();
+    o.list.forEach(function(r){
+      if(!Array.isArray(r)) return;
+      var w=clean(r[0],60); if(!w) return;
+      var sim=clean(r[1],200), d=clean(r[2],300), i=findWord(w);
+      if(i>=0){ WORDS[i]=[WORDS[i][0], sim||WORDS[i][1], d||WORDS[i][2]]; w=WORDS[i][0] }
+      else { WORDS.push([w,sim,d]); added++ }
+      var s2=st[r[0]], have=state[w];
+      if(s2 && (s2.s===0||s2.s===1||s2.s===2) && (!have || s2.s>have.s)) state[w]={s:s2.s, t:(have&&have.t)||clean(s2.t,2000)};
+    });
+    persist(); build(); tabs(); msg(t('loaded').replace('%n',added));
+  }).catch(function(){ msg(t('badFile')) });
+});
 
 function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
 
 function build(){
   var g=document.getElementById('grid');
   g.innerHTML='';
-  var shown=0;
+  var shown=0, mine=cur===0;
   WORDS.forEach(function(row){
     var w=row[0], st=state[w]||{s:0,t:''};
     if(filter!=='all' && String(st.s)!==filter) return;
@@ -286,15 +480,21 @@ function build(){
     li.setAttribute('data-s',String(st.s));
     li.innerHTML=
       '<p class="w">'+esc(w)+'</p>'+
-      '<p class="lbl">'+t('fam')+'</p><p class="fam">'+esc(row[1]||t('noFam'))+'</p>'+
-      '<p class="lbl">'+t('col')+'</p><p class="col">'+esc(row[2])+'</p>'+
+      (mine ?
+        '<p class="lbl">'+t('sim')+'</p><p class="fam">'+esc(row[1]||t('none'))+'</p>'+
+        (row[2] ? '<p class="lbl">'+t('diff')+'</p><p class="col">'+esc(row[2])+'</p>' : '')+
+        awlHits(row)
+      :
+        '<p class="lbl">'+t('fam')+'</p><p class="fam">'+esc(row[1]||t('noFam'))+'</p>'+
+        '<p class="lbl">'+t('col')+'</p><p class="col">'+esc(row[2])+'</p>')+
       '<p class="lbl">'+t('mine')+'</p>'+
       '<textarea placeholder="'+esc(t('ph'))+'" aria-label="'+esc(w+' · '+t('mine'))+'"></textarea>'+
       '<div class="states">'+
         '<button class="sbtn" data-v="0">'+t('st')[0]+'</button>'+
         '<button class="sbtn" data-v="1">'+t('st')[1]+'</button>'+
         '<button class="sbtn" data-v="2">'+t('st')[2]+'</button>'+
-      '</div>';
+      '</div>'+
+      (mine ? '<div class="mine-acts"><span class="look">'+dictLinks(w)+'</span><button class="mini" type="button" data-a="edit">'+t('edit')+'</button><button class="mini" type="button" data-a="del">'+t('del')+'</button></div>' : '');
     var ta=li.querySelector('textarea');
     ta.value=st.t||'';
     ta.addEventListener('input',function(){
@@ -304,12 +504,24 @@ function build(){
     li.querySelectorAll('.sbtn').forEach(function(b){
       var v=+b.getAttribute('data-v');
       b.setAttribute('aria-pressed', st.s===v ? 'true':'false');
-      b.addEventListener('click',function(){ clearTimeout(timers[w]); set(w,{s:v,t:ta.value}); build() });
+      b.addEventListener('click',function(){ flush(); set(w,{s:v}); build() });   // flush: keep sentences typed on any card
     });
+    li.querySelectorAll('.lnk').forEach(function(b){
+      b.addEventListener('click',function(){ openList(+b.getAttribute('data-n'),true); window.scrollTo({top:0,behavior:'smooth'}) });
+    });
+    if(mine){
+      li.querySelector('[data-a="edit"]').addEventListener('click',function(){ flush(); startEdit(w) });
+      li.querySelector('[data-a="del"]').addEventListener('click',function(){
+        if(!confirm(t('delAsk').replace('%s',w))) return;
+        flush(); var i=findWord(w); if(i>=0) WORDS.splice(i,1); delete state[w];
+        if(editing===w) endEdit();
+        persist(); build(); tabs();
+      });
+    }
     g.appendChild(li);
   });
   if(!shown){
-    g.innerHTML='<li class="empty">'+t('empty')+'</li>';
+    g.innerHTML='<li class="empty">'+t(mine&&!WORDS.length?'mineEmpty':'empty')+'</li>';
   }
   tally();
 }
@@ -322,17 +534,19 @@ function tally(){
   });
   document.getElementById('done').textContent=d;
   document.getElementById('learning').textContent=l;
-  document.getElementById('fill').style.width=(d/WORDS.length*100)+'%';
-  var tb=document.querySelectorAll('#tabs .tab')[cur-1];
-  if(tb){ tb.querySelector('small').textContent=d+'/'+SIZE[cur]; tb.classList.toggle('done',d>=SIZE[cur]) }
+  var z=WORDS.length;
+  document.getElementById('total1').textContent=z;
+  document.getElementById('total2').textContent=z;
+  document.getElementById('fill').style.width=(z?d/z*100:0)+'%';
+  var tb=document.querySelector('#tabs .tab[data-n="'+cur+'"]');
+  if(tb){ tb.querySelector('small').textContent=d+'/'+z; tb.classList.toggle('done',z>0&&d>=z) }
 }
 
 function set(w,patch){
-  var cur=state[w]||{s:0,t:''};
-  state[w]={s:(patch.s!==undefined?patch.s:cur.s), t:(patch.t!==undefined?patch.t:cur.t)};
+  var old=state[w]||{s:0,t:''};
+  state[w]={s:(patch.s!==undefined?patch.s:old.s), t:(patch.t!==undefined?patch.t:old.t)};
   tally();
-  try{ localStorage.setItem(LS,JSON.stringify(state)) }
-  catch(e){ document.getElementById('sync').textContent=t('noSave') }
+  persist();
 }
 
 /* Save sentences typed in the last 400 ms (before leaving, or before the cards are rebuilt). */
@@ -351,6 +565,7 @@ function setLang(l){
   flush();
   LANG=l;
   document.documentElement.lang = l==='zh' ? 'zh-CN' : 'en';
+  heading(); formText();
   build();
 }
 window.addEventListener('message',function(e){
@@ -370,9 +585,11 @@ document.querySelectorAll('.chip').forEach(function(c){
 });
 
 (function(){
-  var n=parseInt((location.search.match(/[?&]list=(\d+)/)||[])[1],10);
-  if(!(n>=1&&n<=10)){ try{ n=parseInt(localStorage.getItem('awl.sublist'),10) }catch(e){} }
-  openList(n>=1&&n<=10 ? n : 1, false);
+  function num(v){ return v==='mine' ? 0 : parseInt(v,10) }
+  var n=num((location.search.match(/[?&]list=(\w+)/)||[])[1]);
+  if(!(n>=0&&n<=10)){ try{ n=num(localStorage.getItem('awl.sublist')) }catch(e){} }
+  formText();
+  openList(n>=0&&n<=10 ? n : 1, false);
 })();
 </script>
 </body>
