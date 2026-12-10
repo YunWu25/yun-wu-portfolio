@@ -79,7 +79,8 @@ main 分支即线上。合并后自动部署，有 build 检查。
   - 网站不自动解释新词（AI 可能错、要把词发到外部、要花钱；自己写区别才记得住）。每张卡和「新词」框旁有两个链接，点了才打开新分页：「查词典」→ Cambridge（中文页面用英汉版，英文页面用英英版）、「比较近义词」→ Merriam-Webster（很多词有 Choose the Right Synonym 段）。Merriam-Webster 挡自动检查（403），要人在浏览器里点开确认
   - 注意：点某张卡的状态按钮会重画所有卡，之前先 `flush()` 保存所有卡上刚打的句子（以前会丢）
   - 「今日题目」卡：按日期自动换题，不用更新。星期决定类别（日 回顾、一 学校、二 想一想、三 新闻话题、四 讲清楚、五 讲故事、六 历史），周数决定是哪一题（每类约 16 题，约 4 个月一轮）。题库在页面代码的 `KINDS`；新闻和「历史上的今天」靠链接到每天更新的网站，页面本身不抓新闻。什么都不存
-- /design 页的 Eye Care 卡用屏幕录像动图 `public/images/design/eye-care-web.gif`（512 宽、每秒 10 格、39 秒、约 0.7 MB）；以前用 R2 上的 `Eye Care Web.png`，那张还在 R2 没删
+- /design 页的 Eye Care 卡用屏幕录像动图 `public/images/design/eye-care-web.gif`（512 宽、每秒 10 格、39 秒、约 0.7 MB）；以前用 R2 上的 `Eye Care Web.png`，那张还在 R2 没删。Let's Game 卡同样换成 `lets-game-web.gif`（48 秒、约 2.7 MB）
+  - 录像转动图（`/design` 卡片）：512 宽、每秒 10 格、全片共用一套 256 色。颜色多的画面（如游戏）要从多帧取色、用 octree 取法，不然亮色（黄按钮、绿水管）会变灰；每帧各自取色颜色最准但文件会大好几倍（17 MB）
 - 时间到提示音：/writing-lab 和 /eye-care 共用同一个提示音 `public/shared/chime.js`（代码现场生成，没有音频文件）；🔊/🔇 各自记住（`writinglab.tone`、`eyecare.tone`）
 - /trouble-maker — 麻烦公司（Trouble Maker），React 页面 `components/TroubleMaker.tsx`，四张等级卡片，中英双语。点任何一张都进入游戏 `public/trouble-maker-app/index.html`（水晶球，claude.ai artifact「麻烦公司 原型」的独立版，中英双语，跟网站同一个 localStorage `language`）。规则：每天 3 次，用完后每 6 小时再送 2 次；进度存在访客浏览器 `trouble-v1`。背景音乐是页面用代码现场生成的原创曲子（没有音乐文件），🔊/🔇 开关记在 `trouble-music`。「你的麻烦星座」：完成的麻烦一颗颗点亮图案。图案按家族轮流出现（身体、魔法、动物、天空、数学、恐龙、北斗、科技、命令行、英雄、兔子、代码、星星），每个家族逐步成长：简单版 → 精细版 → 新成员 → 合照（如动物朋友、身体、英雄小队）。节日开始新图案时会换成节日图案（圣诞树、烟花、灯笼、两颗心、月饼、南瓜灯、枫叶、生日蛋糕）；完成超级麻烦会召唤下一位英雄。再次出现的图案大小、位置、朝向会变。每个玩家的图案顺序存在 `trouble-v1` 的 `seq`。图案定义在游戏页的 `def(...)` / `FAMILIES`。不要用有版权的角色（例如复仇者联盟）当图案。节日和生日主题按日期自动切换，生日和农历日期在 `public/special-days.json`（Let's Game 也用这个文件）。
   - 限时麻烦在 `public/trouble-maker-app/events.json`（每条：id、lv s/m/b、ev/ev_en 活动名、text/text_en 任务、from/to 日期 YYYY-MM-DD）。每月定时任务只往里**新增**，不改不删；属于内容改动，可直接提交 main

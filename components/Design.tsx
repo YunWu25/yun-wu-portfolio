@@ -178,7 +178,8 @@ const Design: React.FC<DesignProps> = ({ language }) => {
       type: 'Web',
       role: 'Designer',
       link: '/game',
-      imageType: 'png',
+      imageType: 'gif',
+      image: '/images/design/lets-game-web.gif',
     },
     {
       title: '创客集成',
