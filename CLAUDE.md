@@ -70,7 +70,6 @@ main 分支即线上。合并后自动部署，有 build 检查。
 - /math — 数学反应速度测试，单文件，无依赖（`public/math-drill/index.html`，由 `components/MathDrill.tsx` 用 iframe 嵌入）
   - 题库写在页面代码里（各 `xxxBank()`），不会自动更新，也**不做自动加题**（错的答案会让人记错）。加题/改题：写进对应 bank，跑 `npx playwright test tests/math-answers.spec.ts`（自动重算能算的答案），并把页面上的「题库更新于」日期（`updated:` 文案）改成当月；走分支 + PR
   - 记录只存在访客自己的浏览器（`mathdrill.v1`），网站不收集任何答题数据；「按类别看」、下载记录、相关题（同一组数）、下一步建议都只用本地记录
-  - /design 页的 Math 卡用屏幕录像动图 `public/images/design/math-web.gif`（512 宽、每秒 10 格、37 秒、约 2 MB；原档 28 MB）
   - Mac 上每学期前提醒检查课程内容：`~/Library/LaunchAgents/com.yunwustudio.math-quarter-reminder.plist`（12/28、3/23、6/15、9/14 10:00，只弹提示，不改任何东西）
 - /writing-lab — 写作练习，两个独立页面（`public/writing-lab-app/index.html` 和 `awl.html`，由 `components/WritingLab.tsx` 用 iframe 嵌入）。文件夹名不能和页面路径相同，否则直接打开 /writing-lab 会进到文件夹，不是网站页面
   - 连接词（`#connect`，在错题本和单词之间）：8 组按用途分 + 常见错误表。「今日题目」卡每天从表里不同的两组各挑一个词（读的是表里 `td.cw`，只有这一份词表，改表就行）。页面用美式拼写
@@ -79,10 +78,10 @@ main 分支即线上。合并后自动部署，有 build 检查。
   - 网站不自动解释新词（AI 可能错、要把词发到外部、要花钱；自己写区别才记得住）。每张卡和「新词」框旁有两个链接，点了才打开新分页：「查词典」→ Cambridge（中文页面用英汉版，英文页面用英英版）、「比较近义词」→ Merriam-Webster（很多词有 Choose the Right Synonym 段）。Merriam-Webster 挡自动检查（403），要人在浏览器里点开确认
   - 注意：点某张卡的状态按钮会重画所有卡，之前先 `flush()` 保存所有卡上刚打的句子（以前会丢）
   - 「今日题目」卡：按日期自动换题，不用更新。星期决定类别（日 回顾、一 学校、二 想一想、三 新闻话题、四 讲清楚、五 讲故事、六 历史），周数决定是哪一题（每类约 16 题，约 4 个月一轮）。题库在页面代码的 `KINDS`；新闻和「历史上的今天」靠链接到每天更新的网站，页面本身不抓新闻。什么都不存
-- /design 页的 Eye Care 卡用屏幕录像动图 `public/images/design/eye-care-web.gif`（512 宽、每秒 10 格、39 秒、约 0.7 MB）；以前用 R2 上的 `Eye Care Web.png`，那张还在 R2 没删。Let's Game 卡同样换成 `lets-game-web.gif`（48 秒、约 2.7 MB）
+- /design 页卡片的图都在 R2：`photography` 桶 `public/design/`，文件名＝「标题 类型.扩展名」（如 `Math Web.gif`），`Design.tsx` 按 title/type/imageType 自动拼网址。换图：在 Cloudflare 后台上传同名文件，代码不用改；换扩展名才要改 `imageType`。Trouble Maker、Math、Eye Care、Let's Game 四张是屏幕录像动图（各约 0.7–2.8 MB）
   - 录像转动图（`/design` 卡片）：512 宽、每秒 10 格、全片共用一套 256 色。颜色多的画面（如游戏）要从多帧取色、用 octree 取法，不然亮色（黄按钮、绿水管）会变灰；每帧各自取色颜色最准但文件会大好几倍（17 MB）
 - 时间到提示音：/writing-lab 和 /eye-care 共用同一个提示音 `public/shared/chime.js`（代码现场生成，没有音频文件）；🔊/🔇 各自记住（`writinglab.tone`、`eyecare.tone`）
 - /trouble-maker — 麻烦公司（Trouble Maker），React 页面 `components/TroubleMaker.tsx`，四张等级卡片，中英双语。点任何一张都进入游戏 `public/trouble-maker-app/index.html`（水晶球，claude.ai artifact「麻烦公司 原型」的独立版，中英双语，跟网站同一个 localStorage `language`）。规则：每天 3 次，用完后每 6 小时再送 2 次；进度存在访客浏览器 `trouble-v1`。背景音乐是页面用代码现场生成的原创曲子（没有音乐文件），🔊/🔇 开关记在 `trouble-music`。「你的麻烦星座」：完成的麻烦一颗颗点亮图案。图案按家族轮流出现（身体、魔法、动物、天空、数学、恐龙、北斗、科技、命令行、英雄、兔子、代码、星星），每个家族逐步成长：简单版 → 精细版 → 新成员 → 合照（如动物朋友、身体、英雄小队）。节日开始新图案时会换成节日图案（圣诞树、烟花、灯笼、两颗心、月饼、南瓜灯、枫叶、生日蛋糕）；完成超级麻烦会召唤下一位英雄。再次出现的图案大小、位置、朝向会变。每个玩家的图案顺序存在 `trouble-v1` 的 `seq`。图案定义在游戏页的 `def(...)` / `FAMILIES`。不要用有版权的角色（例如复仇者联盟）当图案。节日和生日主题按日期自动切换，生日和农历日期在 `public/special-days.json`（Let's Game 也用这个文件）。
   - 限时麻烦在 `public/trouble-maker-app/events.json`（每条：id、lv s/m/b、ev/ev_en 活动名、text/text_en 任务、from/to 日期 YYYY-MM-DD）。每月定时任务只往里**新增**，不改不删；属于内容改动，可直接提交 main
-  - /design 页第一张卡就是 Trouble Maker（`components/Design.tsx` 的 `projects`，最新的放最前），图是 `public/images/design/trouble-maker-web.gif`（屏幕录像转的动图：512 宽、每秒 10 格、约 2.8 MB；原档 31 MB 太大）。动图缩小要用多帧一起做调色板，只用一帧颜色会变灰
+  - /design 页第一张卡就是 Trouble Maker（`components/Design.tsx` 的 `projects`，最新的放最前），图是 R2 的 `Trouble Maker Web.gif`
   - /design 卡片里的图：只有长图（高 ÷ 宽 > 1.2，整页截图）会上下滚动，其他图（含 gif）铺满小屏幕、不动 —— 短图滚动会滑出屏幕、很怪。判断在 `Design.tsx` 的 `LONG_PICTURE_RATIO`，图载入后自动量，不用每张标。长图滚到底刚好停在图的底边（`src/index.css` 的 `laptop-scroll` 用 `100cqh` = 小屏幕高度；以前写死 100px，滚过头、下半截白）

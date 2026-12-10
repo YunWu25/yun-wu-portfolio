@@ -155,7 +155,6 @@ const Design: React.FC<DesignProps> = ({ language }) => {
       role: 'Designer',
       link: '/trouble-maker',
       imageType: 'gif',
-      image: '/images/design/trouble-maker-web.gif',
     },
     {
       title: 'Math',
@@ -163,7 +162,6 @@ const Design: React.FC<DesignProps> = ({ language }) => {
       role: 'Designer',
       link: '/math',
       imageType: 'gif',
-      image: '/images/design/math-web.gif',
     },
     {
       title: 'Eye Care',
@@ -171,7 +169,6 @@ const Design: React.FC<DesignProps> = ({ language }) => {
       role: 'Designer',
       link: '/eye-care',
       imageType: 'gif',
-      image: '/images/design/eye-care-web.gif',
     },
     {
       title: 'Let\'s Game',
@@ -179,7 +176,6 @@ const Design: React.FC<DesignProps> = ({ language }) => {
       role: 'Designer',
       link: '/game',
       imageType: 'gif',
-      image: '/images/design/lets-game-web.gif',
     },
     {
       title: '创客集成',
