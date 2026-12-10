@@ -135,7 +135,11 @@ textarea::placeholder{color:var(--faint)}
 .mine-msg{font-size:14px;color:var(--coral);margin:8px 0 0;min-height:1.5em}
 .awlhit{font-size:14px;color:var(--muted);margin:-4px 0 14px;line-height:1.7}
 .lnk{font-family:var(--font);font-size:14px;cursor:pointer;background:var(--coral-soft);color:var(--coral);border:none;border-radius:6px;padding:1px 8px;margin:2px 4px 2px 0}
-.mine-acts{display:flex;gap:16px;justify-content:flex-end;margin:10px 0 0}
+.mine-acts{display:flex;gap:16px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin:10px 0 0}
+.mine-acts .look{margin-right:auto;display:flex;gap:16px}
+.look a,.add-look a{font-size:14px;font-weight:400}
+.add-look{font-size:14px;color:var(--faint)}
+.add-look a{margin-left:10px}
 .go:focus-visible,.mini:focus-visible,.lnk:focus-visible,.fld input:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
 @media (max-width:640px){ .addform{grid-template-columns:1fr} .addbox{padding:20px} }
 
@@ -174,7 +178,7 @@ document.documentElement.lang=l==='zh'?'zh-CN':'en'})();
       <label class="fld"><span class="lbl"><span class="zh">新词</span><span class="en">New word</span></span><input id="fW" maxlength="60" required></label>
       <label class="fld"><span class="lbl"><span class="zh">意思相近的词（用逗号隔开）</span><span class="en">Similar words (separate with commas)</span></span><input id="fS" maxlength="200"></label>
       <label class="fld wide"><span class="lbl"><span class="zh">有什么不同（可以不填）</span><span class="en">How they're different (optional)</span></span><textarea id="fD" maxlength="300"></textarea></label>
-      <div class="add-acts"><button class="go" type="submit" id="fGo"></button><button class="mini" type="button" id="fCancel" hidden></button></div>
+      <div class="add-acts"><button class="go" type="submit" id="fGo"></button><button class="mini" type="button" id="fCancel" hidden></button><span class="add-look" id="fLook" hidden></span></div>
     </form>
     <div class="mine-tools">
       <button class="mini" type="button" id="mDown"><span class="zh">⬇ 下载我的词（备份）</span><span class="en">⬇ Download my words (backup)</span></button>
@@ -273,13 +277,13 @@ var STR={
   zh:{fam:'词族',col:'搭配',mine:'你的句子',ph:'用这个词写一句关于你自己的话…',st:['没学','在练','拿下'],
       noFam:'（没有常用的其他词形）',empty:'这一类还没有词。换个筛选看看。',offline:'词表没加载出来。检查一下网络，再点一次这一组。',noSave:'这台浏览器不让保存，刷新后改动会丢。',
       mineTab:'我的',mineTitle:'我的词',sim:'意思相近',diff:'有什么不同',none:'（还没写）',inAwl:'在 AWL 里：',sub:'第 %n 组',
-      edit:'修改',del:'删除',delAsk:'删除「%s」？',add:'加进去',save:'保存修改',cancel:'取消',
+      edit:'修改',del:'删除',delAsk:'删除「%s」？',add:'加进去',save:'保存修改',cancel:'取消',look:'查词典',cmp:'比较近义词',lookW:'查「%s」：',
       phW:'例如 schedule',phS:'例如 calendar, agenda',phD:'例如 schedule = 什么时候做什么；calendar = 日期；agenda = 会议要讨论的事',
       added:'加好了：%s',saved:'改好了：%s',mineEmpty:'还没有你的词。在上面加第一个吧。',loaded:'载入完成：新增 %n 个词。',badFile:'这个文件读不了。请选之前「下载我的词」存下的 .json 文件。'},
   en:{fam:'Word family',col:'Collocations',mine:'Your sentence',ph:'Write a sentence about yourself with this word…',st:['Not started','Practicing','Mastered'],
       noFam:'(no other common forms)',empty:'No words here yet. Try another filter.',offline:"Couldn't load the words. Check your connection and tap this sublist again.",noSave:"This browser won't let the page save; changes will be lost on refresh.",
       mineTab:'Mine',mineTitle:'My words',sim:'Similar words',diff:"How they're different",none:'(not written yet)',inAwl:'In the AWL:',sub:'Sublist %n',
-      edit:'Edit',del:'Delete',delAsk:'Delete "%s"?',add:'Add word',save:'Save changes',cancel:'Cancel',
+      edit:'Edit',del:'Delete',delAsk:'Delete "%s"?',add:'Add word',save:'Save changes',cancel:'Cancel',look:'Look it up',cmp:'Compare',lookW:'Look up "%s":',
       phW:'e.g. schedule',phS:'e.g. calendar, agenda',phD:'e.g. schedule = when things happen; calendar = the days and dates; agenda = topics for a meeting',
       added:'Added: %s',saved:'Saved: %s',mineEmpty:'No words of your own yet. Add your first one above.',loaded:'Loaded: %n new words.',badFile:"Can't read this file. Choose a .json file saved with \"Download my words\"."}
 };
@@ -369,6 +373,21 @@ function awlHits(row){
   });
   return out.length ? '<p class="awlhit">'+t('inAwl')+' '+out.join('')+'</p>' : '';
 }
+/* Dictionary links (open in a new tab; nothing is sent anywhere unless the learner clicks).
+   Cambridge: learner definitions, examples, US/UK sound; English–Chinese when the page is in Chinese.
+   Merriam-Webster: American, and many entries explain how near-synonyms differ ("Choose the Right Synonym"). */
+function dictLinks(w){
+  var c='https://dictionary.cambridge.org/dictionary/'+(LANG==='en'?'english':'english-chinese-simplified')+'/'+encodeURIComponent(w.toLowerCase().trim().replace(/\s+/g,'-'));
+  var m='https://www.merriam-webster.com/dictionary/'+encodeURIComponent(w.toLowerCase().trim());
+  return '<a href="'+esc(c)+'" target="_blank" rel="noopener noreferrer">'+t('look')+' ↗</a>'+
+         '<a href="'+esc(m)+'" target="_blank" rel="noopener noreferrer">'+t('cmp')+' ↗</a>';
+}
+function lookForm(){
+  var w=clean(document.getElementById('fW').value,60), box=document.getElementById('fLook');
+  box.hidden=!w;
+  box.innerHTML=w ? esc(t('lookW').replace('%s',w))+dictLinks(w) : '';
+}
+document.getElementById('fW').addEventListener('input',lookForm);
 function clean(s,max){ return String(s==null?'':s).replace(/\s+/g,' ').trim().slice(0,max) }
 function findWord(w){ w=String(w).toLowerCase(); for(var i=0;i<WORDS.length;i++) if(String(WORDS[i][0]).toLowerCase()===w) return i; return -1 }
 function msg(x){ document.getElementById('mineMsg').textContent=x }
@@ -383,6 +402,7 @@ function formText(){
   document.getElementById('fD').placeholder=t('phD');
   document.getElementById('fGo').textContent=t(editing?'save':'add');
   document.getElementById('fCancel').textContent=t('cancel');
+  lookForm();
 }
 function endEdit(){
   editing=null; document.getElementById('addForm').reset();
@@ -474,7 +494,7 @@ function build(){
         '<button class="sbtn" data-v="1">'+t('st')[1]+'</button>'+
         '<button class="sbtn" data-v="2">'+t('st')[2]+'</button>'+
       '</div>'+
-      (mine ? '<div class="mine-acts"><button class="mini" type="button" data-a="edit">'+t('edit')+'</button><button class="mini" type="button" data-a="del">'+t('del')+'</button></div>' : '');
+      (mine ? '<div class="mine-acts"><span class="look">'+dictLinks(w)+'</span><button class="mini" type="button" data-a="edit">'+t('edit')+'</button><button class="mini" type="button" data-a="del">'+t('del')+'</button></div>' : '');
     var ta=li.querySelector('textarea');
     ta.value=st.t||'';
     ta.addEventListener('input',function(){

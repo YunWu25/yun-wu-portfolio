@@ -29,6 +29,7 @@ test('My words: add, AWL check, mark, edit, delete, survives reload', async ({ p
   await expect(page.locator('#grid .empty')).toContainText('No words of your own yet');
 
   await page.fill('#fW', 'schedule');
+  await expect(page.locator('#fLook a').first()).toHaveAttribute('href', 'https://dictionary.cambridge.org/dictionary/english/schedule');
   await page.fill('#fS', 'calendar, agenda, analyze');
   await page.fill('#fD', 'schedule = when; calendar = dates; agenda = meeting topics');
   await page.click('#fGo');
@@ -39,6 +40,10 @@ test('My words: add, AWL check, mark, edit, delete, survives reload', async ({ p
   // "analyze" is found as the AWL word "analyse" (Sublist 1), American spelling and all
   await expect(card.locator('.awlhit')).toContainText('analyze (analyse) · Sublist 1');
   await expect(page.locator('#tabs .tab[data-n="0"] small')).toHaveText('0/1');
+  // dictionary links: Cambridge for the meaning, Merriam-Webster to compare similar words
+  await expect(card.locator('.look a')).toHaveCount(2);
+  await expect(card.locator('.look a').nth(1)).toHaveAttribute('href', 'https://www.merriam-webster.com/dictionary/schedule');
+  await expect(card.locator('.look a').first()).toHaveAttribute('target', '_blank');
 
   await card.locator('.sbtn[data-v="2"]').click();
   await expect(page.locator('#tabs .tab[data-n="0"] small')).toHaveText('1/1');
