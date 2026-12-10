@@ -154,8 +154,8 @@ const Design: React.FC<DesignProps> = ({ language }) => {
       type: 'Web',
       role: 'Designer',
       link: '/trouble-maker',
-      imageType: 'jpg',
-      image: '/images/design/trouble-maker-web.jpg',
+      imageType: 'gif',
+      image: '/images/design/trouble-maker-web.gif',
     },
     {
       title: 'Math',
