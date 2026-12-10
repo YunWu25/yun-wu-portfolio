@@ -266,7 +266,7 @@ const Design: React.FC<DesignProps> = ({ language }) => {
       type: 'System',
       role: 'Designer',
       link: null,
-      imageType: 'jpg',
+      imageType: 'gif',
     },
     {
       title: 'Other',
