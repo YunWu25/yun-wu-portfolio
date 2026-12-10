@@ -23,9 +23,16 @@ const getScreenshotUrl = (title: string, type: string, imageType: 'jpg' | 'gif' 
   return `https://media.yunwustudio.com/public/design/${encodeURIComponent(filename)}`;
 };
 
+// Only a long screenshot (a whole page, much taller than the 16:10 screen)
+// scrolls up and down. Anything else just fills the screen and stays still:
+// scrolling a short picture slid it out of the screen and looked broken.
+const LONG_PICTURE_RATIO = 1.2; // height / width
+
 const LaptopMockup: React.FC<{ project: Project }> = ({ project }) => {
   const screenshotUrl =
     project.image ?? getScreenshotUrl(project.title, project.type, project.imageType);
+  const [isLong, setIsLong] = React.useState(false);
+  const scrolls = isLong && project.imageType !== 'gif';
 
   return (
     <div className="w-48 md:w-56 lg:w-64 shrink-0">
@@ -56,8 +63,12 @@ const LaptopMockup: React.FC<{ project: Project }> = ({ project }) => {
             <img
               src={screenshotUrl}
               alt={`${project.title} screenshot`}
-              className={`w-full absolute top-0 left-0 ${project.imageType !== 'gif' ? 'animate-scroll-up' : ''}`}
+              className={`w-full absolute top-0 left-0 ${scrolls ? 'animate-scroll-up' : 'h-full object-cover object-top'}`}
               loading="lazy"
+              onLoad={(e) => {
+                const img = e.currentTarget;
+                setIsLong(img.naturalHeight / img.naturalWidth > LONG_PICTURE_RATIO);
+              }}
             />
           )}
         </div>
